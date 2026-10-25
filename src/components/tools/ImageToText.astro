@@ -1,0 +1,625 @@
+---
+import type { SupportedLocale } from '../../i18n/tools';
+import { useTranslations } from '../../i18n/utils';
+import CompactToolsStrip from '../CompactToolsStrip.astro';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="ocr-app" data-locale={locale}>
+  <!-- Header Info -->
+  <div class="text-center max-w-3xl mx-auto mb-8">
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      100% Free • Multi-Scale High-Accuracy OCR • Dual-Polarity Quote Recognition
+    </div>
+    <h1 class="heading-lg text-[#171717] mb-2">{t('ocrTitle')}</h1>
+    <p class="text-sm text-[#4d4d4d]">{t('ocrSubtitle')}</p>
+  </div>
+
+  <div class="space-y-6">
+    <!-- Upload Dropzone Area (Clickable Whole Container) -->
+    <div
+      id="ocr-dropzone"
+      class="hairline-card p-10 sm:p-14 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer relative group rounded-xl select-none"
+    >
+      <input type="file" id="ocr-file-input" class="hidden" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" />
+      <input type="file" id="ocr-camera-input" class="hidden" accept="image/*" capture="environment" />
+
+      <div class="flex flex-col items-center justify-center space-y-4 pointer-events-none">
+        <div class="w-14 h-14 rounded-full bg-white border border-[#ebebeb] flex items-center justify-center text-[#171717] group-hover:scale-105 transition-transform shadow-xs">
+          <svg class="w-6 h-6 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+
+        <div>
+          <p class="text-base font-semibold text-[#171717] mb-1">Click anywhere to browse or drop an image</p>
+          <p class="text-xs text-[#8f8f8f]">PNG, JPG, WEBP, BMP, GIF. Press <b>Ctrl+V</b> anywhere to paste from clipboard.</p>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1 pointer-events-auto">
+          <button type="button" id="browse-btn" class="btn-app-sm">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+            </svg>
+            <span>Browse Image</span>
+          </button>
+
+          <button type="button" id="camera-btn" class="btn-ghost-sm">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+            </svg>
+            <span>{t('ocrCamera')}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drag overlay -->
+      <div id="drag-overlay" class="absolute inset-0 bg-white/95 rounded-xl flex items-center justify-center font-semibold text-[#171717] text-lg opacity-0 pointer-events-none transition-opacity border-2 border-[#171717]">
+        Drop Image to Extract Instantly
+      </div>
+    </div>
+
+    <!-- Pre-Processing Studio & Settings (Visible when image loaded) -->
+    <div id="ocr-workspace" class="hidden space-y-6">
+      <div class="hairline-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-white">
+        <!-- Pre-processing Filter Modes: Removed Handwriting and Negative Invert as requested -->
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="text-xs font-mono uppercase text-[#8f8f8f] mr-1">{t('ocrModeLabel')}:</span>
+          <button type="button" class="ocr-mode-btn active btn-app-sm" data-mode="standard">Smart Denoise & Scale</button>
+          <button type="button" class="ocr-mode-btn btn-ghost-sm" data-mode="high_contrast">High Contrast (Binarize)</button>
+        </div>
+
+        <!-- Language & Start New Button -->
+        <div class="flex items-center gap-3">
+          <div class="flex items-center gap-1.5 text-xs">
+            <span class="font-mono text-[#8f8f8f]">Lang:</span>
+            <select id="ocr-lang-select" class="px-2 py-1 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-md font-medium text-[#171717]">
+              <option value="eng" selected>English</option>
+              <option value="spa">Spanish</option>
+              <option value="por">Portuguese</option>
+              <option value="kor">Korean</option>
+            </select>
+          </div>
+
+          <!-- Start New Button: Opens folder directly -->
+          <button type="button" id="start-new-btn" class="btn-ghost-sm text-xs font-medium text-[#ee0000] hover:border-[#ee0000] flex items-center gap-1" title="Select another file directly">
+            <span>+</span>
+            <span>Start New (Browse)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Grid: Image Preview on Left, Results on Right -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left: Image Canvas Preview (100% Original Colors & Quality) -->
+        <div class="lg:col-span-5 hairline-card p-4 space-y-3 bg-white flex flex-col">
+          <div class="flex items-center justify-between text-xs font-mono text-[#8f8f8f] pb-2 border-b border-[#ebebeb]">
+            <span id="preview-filename" class="truncate max-w-[180px]">image.png</span>
+            <span id="preview-dimensions">0 × 0 px</span>
+          </div>
+
+          <div class="relative flex-1 min-h-[300px] max-h-[480px] bg-[#fafafa] rounded-lg border border-[#ebebeb] overflow-hidden flex items-center justify-center p-2">
+            <!-- Canvas always preserves 100% original RGB color -->
+            <canvas id="ocr-canvas" class="max-w-full max-h-full object-contain rounded shadow-xs"></canvas>
+            
+            <!-- Loading Spinner & Progress -->
+            <div id="ocr-loading" class="hidden absolute inset-0 bg-white/90 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4 z-20">
+              <div class="w-8 h-8 border-2 border-[#171717] border-t-transparent rounded-full animate-spin"></div>
+              <p class="text-xs font-mono font-medium text-[#171717]" id="ocr-progress-text">Extracting full text & quote...</p>
+              <div class="w-48 bg-[#ebebeb] h-1.5 rounded-full overflow-hidden">
+                <div id="ocr-progress-bar" class="bg-[#171717] h-full w-0 transition-all duration-150"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right: Structured OCR Results -->
+        <div class="lg:col-span-7 hairline-card p-5 bg-white flex flex-col justify-between space-y-4">
+          <!-- Top Row: Output Format Tabs -->
+          <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-[#ebebeb]">
+            <div class="flex items-center gap-1" id="format-tabs">
+              <button class="format-tab active px-3 py-1.5 rounded-md text-xs font-medium bg-[#171717] text-white" data-format="plain">
+                {t('ocrOutputPlain')}
+              </button>
+              <button class="format-tab px-3 py-1.5 rounded-md text-xs font-medium text-[#4d4d4d] hover:bg-[#fafafa]" data-format="markdown">
+                {t('ocrOutputMarkdown')}
+              </button>
+              <button class="format-tab px-3 py-1.5 rounded-md text-xs font-medium text-[#4d4d4d] hover:bg-[#fafafa]" data-format="html">
+                {t('ocrOutputHtml')}
+              </button>
+              <button class="format-tab px-3 py-1.5 rounded-md text-xs font-medium text-[#4d4d4d] hover:bg-[#fafafa]" data-format="csv">
+                {t('ocrOutputCsv')}
+              </button>
+            </div>
+
+            <!-- Metrics -->
+            <div class="flex items-center gap-3 text-xs font-mono text-[#8f8f8f]">
+              <div><span class="text-[#171717] font-semibold" id="stat-confidence">0%</span> {t('ocrConfidence')}</div>
+              <div><span class="text-[#171717] font-semibold" id="stat-words">0</span> {t('ocrWords')}</div>
+            </div>
+          </div>
+
+          <!-- Output Display Panel -->
+          <div class="relative flex-1 min-h-[300px]">
+            <textarea
+              id="output-plain"
+              class="w-full h-full min-h-[300px] p-3 text-xs sm:text-sm font-mono text-[#171717] bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] resize-none leading-relaxed"
+              placeholder="Extracted text will appear here..."
+            ></textarea>
+
+            <div id="output-markdown" class="hidden w-full h-full min-h-[300px] p-3 text-xs sm:text-sm font-mono text-[#171717] bg-[#fafafa] border border-[#ebebeb] rounded-lg overflow-auto whitespace-pre"></div>
+            <div id="output-html" class="hidden w-full h-full min-h-[300px] p-3 text-xs sm:text-sm font-mono text-[#171717] bg-[#fafafa] border border-[#ebebeb] rounded-lg overflow-auto whitespace-pre"></div>
+            <div id="output-csv" class="hidden w-full h-full min-h-[300px] p-3 text-xs sm:text-sm font-mono text-[#171717] bg-[#fafafa] border border-[#ebebeb] rounded-lg overflow-auto whitespace-pre"></div>
+          </div>
+
+          <!-- Bottom Action Buttons: Copy Text on top, Export Free on own row below -->
+          <div class="pt-3 border-t border-[#ebebeb] space-y-3">
+            <div class="flex items-center justify-between">
+              <button type="button" id="copy-text-btn" class="btn-app-sm h-8 px-4">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+                </svg>
+                <span id="copy-btn-text">{t('ocrActionCopy')}</span>
+              </button>
+
+              <div class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
+                ✓ Unrestricted DOCX & Tables
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[#f2f2f2]">
+              <span class="text-xs text-[#8f8f8f] font-mono">Export Free:</span>
+              <button type="button" id="download-txt-btn" class="btn-ghost-sm text-xs">{t('ocrActionDownloadTxt')}</button>
+              <button type="button" id="download-md-btn" class="btn-ghost-sm text-xs">{t('ocrActionDownloadMd')}</button>
+              <button type="button" id="download-csv-btn" class="btn-ghost-sm text-xs">{t('ocrActionDownloadCsv')}</button>
+              <button type="button" id="download-docx-btn" class="btn-ghost-sm text-xs font-semibold">{t('ocrActionDownloadDocx')}</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Other Free Tools Strip per user instruction #8 -->
+  <CompactToolsStrip locale={locale} currentToolId="image-to-text" />
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+
+<script>
+  declare const Tesseract: any;
+
+  function initOCR() {
+    const dropzone = document.getElementById('ocr-dropzone');
+    const dragOverlay = document.getElementById('drag-overlay');
+    const fileInput = document.getElementById('ocr-file-input') as HTMLInputElement;
+    const cameraInput = document.getElementById('ocr-camera-input') as HTMLInputElement;
+    const browseBtn = document.getElementById('browse-btn');
+    const cameraBtn = document.getElementById('camera-btn');
+    const startNewBtn = document.getElementById('start-new-btn');
+    const workspace = document.getElementById('ocr-workspace');
+    const canvas = document.getElementById('ocr-canvas') as HTMLCanvasElement;
+    const ctx = canvas?.getContext('2d');
+    const filenameEl = document.getElementById('preview-filename');
+    const dimensionsEl = document.getElementById('preview-dimensions');
+    const modeBtns = document.querySelectorAll('.ocr-mode-btn');
+    const langSelect = document.getElementById('ocr-lang-select') as HTMLSelectElement;
+    const loadingEl = document.getElementById('ocr-loading');
+    const progressBar = document.getElementById('ocr-progress-bar');
+    const progressText = document.getElementById('ocr-progress-text');
+    const formatTabs = document.querySelectorAll('.format-tab');
+    const plainTextarea = document.getElementById('output-plain') as HTMLTextAreaElement;
+    const markdownDiv = document.getElementById('output-markdown');
+    const htmlDiv = document.getElementById('output-html');
+    const csvDiv = document.getElementById('output-csv');
+    const statConfidence = document.getElementById('stat-confidence');
+    const statWords = document.getElementById('stat-words');
+    const copyBtn = document.getElementById('copy-text-btn');
+    const copyBtnText = document.getElementById('copy-btn-text');
+    const downloadTxtBtn = document.getElementById('download-txt-btn');
+    const downloadMdBtn = document.getElementById('download-md-btn');
+    const downloadCsvBtn = document.getElementById('download-csv-btn');
+    const downloadDocxBtn = document.getElementById('download-docx-btn');
+
+    let currentRawImage: HTMLImageElement | null = null;
+    let currentMode = 'standard';
+    let currentFormat = 'plain';
+    let ocrResults = { plain: '', markdown: '', html: '', csv: '' };
+
+    // Point 11: Whole dropzone container is clickable
+    dropzone?.addEventListener('click', () => fileInput?.click());
+    browseBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput?.click();
+    });
+    cameraBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      cameraInput?.click();
+    });
+
+    fileInput?.addEventListener('change', () => {
+      if (fileInput.files?.[0]) handleImageFile(fileInput.files[0]);
+    });
+    cameraInput?.addEventListener('change', () => {
+      if (cameraInput.files?.[0]) handleImageFile(cameraInput.files[0]);
+    });
+
+    // Global Ctrl+V paste
+    window.addEventListener('paste', (e: ClipboardEvent) => {
+      const target = e.target as HTMLElement;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) {
+            handleImageFile(file);
+            break;
+          }
+        }
+      }
+    });
+
+    // Point 4: Start New opens folder directly
+    startNewBtn?.addEventListener('click', () => {
+      if (fileInput) fileInput.value = '';
+      fileInput?.click();
+    });
+
+    // Drag and drop handlers
+    dropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dragOverlay?.classList.remove('opacity-0', 'pointer-events-none');
+    });
+    dropzone?.addEventListener('dragleave', () => {
+      dragOverlay?.classList.add('opacity-0', 'pointer-events-none');
+    });
+    dropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      dragOverlay?.classList.add('opacity-0', 'pointer-events-none');
+      if (e.dataTransfer?.files?.[0]) {
+        handleImageFile(e.dataTransfer.files[0]);
+      }
+    });
+
+    // Check if handed off from Invert Image tool
+    const handoff = sessionStorage.getItem('imglingo_handoff_image');
+    if (handoff) {
+      sessionStorage.removeItem('imglingo_handoff_image');
+      const img = new Image();
+      img.onload = () => {
+        currentRawImage = img;
+        dropzone?.classList.add('hidden');
+        workspace?.classList.remove('hidden');
+        renderPristinePreview();
+        runIntelligentOCR();
+      };
+      img.src = handoff;
+    }
+
+    function handleImageFile(file: File) {
+      if (!file.type.startsWith('image/')) return;
+      if (filenameEl) filenameEl.textContent = file.name;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          currentRawImage = img;
+          if (dimensionsEl) dimensionsEl.textContent = `${img.naturalWidth || img.width} × ${img.naturalHeight || img.height} px`;
+          dropzone?.classList.add('hidden');
+          workspace?.classList.remove('hidden');
+          renderPristinePreview();
+          runIntelligentOCR();
+        };
+        img.src = e.target?.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    modeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        modeBtns.forEach(b => b.classList.replace('btn-app-sm', 'btn-ghost-sm'));
+        btn.classList.replace('btn-ghost-sm', 'btn-app-sm');
+        currentMode = btn.getAttribute('data-mode') || 'standard';
+        runIntelligentOCR();
+      });
+    });
+
+    langSelect?.addEventListener('change', () => {
+      runIntelligentOCR();
+    });
+
+    // Always renders the user's original image in 100% full vibrant color and native quality (Point 3)
+    function renderPristinePreview() {
+      if (!currentRawImage || !canvas || !ctx) return;
+      const w = currentRawImage.naturalWidth || currentRawImage.width;
+      const h = currentRawImage.naturalHeight || currentRawImage.height;
+      canvas.width = w;
+      canvas.height = h;
+      ctx.drawImage(currentRawImage, 0, 0, w, h);
+    }
+
+    // Creates an offscreen buffer specifically optimized for OCR without degrading preview
+    function createOffscreenOcrCanvas(mode: string, invert: boolean = false): HTMLCanvasElement {
+      const offscreen = document.createElement('canvas');
+      if (!currentRawImage) return offscreen;
+
+      const natW = currentRawImage.naturalWidth || currentRawImage.width;
+      const natH = currentRawImage.naturalHeight || currentRawImage.height;
+
+      // Upscale if under 1200px so small text/signatures are crisp for Tesseract
+      let scale = 1;
+      if (natW < 1200 || natH < 1200) {
+        scale = Math.max(1.8, Math.min(3.0, 1800 / Math.max(natW, natH)));
+      }
+
+      offscreen.width = Math.round(natW * scale);
+      offscreen.height = Math.round(natH * scale);
+
+      const oCtx = offscreen.getContext('2d');
+      if (!oCtx) return offscreen;
+
+      oCtx.imageSmoothingEnabled = true;
+      oCtx.imageSmoothingQuality = 'high';
+      oCtx.drawImage(currentRawImage, 0, 0, offscreen.width, offscreen.height);
+
+      const imgData = oCtx.getImageData(0, 0, offscreen.width, offscreen.height);
+      const data = imgData.data;
+
+      for (let i = 0; i < data.length; i += 4) {
+        let lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        if (invert) {
+          lum = 255 - lum; // White text on dark/gray background becomes crisp dark text
+        }
+
+        if (mode === 'high_contrast') {
+          const binary = lum > 135 ? 255 : 0;
+          data[i] = binary;
+          data[i + 1] = binary;
+          data[i + 2] = binary;
+        } else {
+          // Standard smart contrast stretch
+          const contrastVal = Math.min(255, Math.max(0, (lum - 128) * 1.35 + 128));
+          data[i] = contrastVal;
+          data[i + 1] = contrastVal;
+          data[i + 2] = contrastVal;
+        }
+      }
+
+      oCtx.putImageData(imgData, 0, 0);
+      return offscreen;
+    }
+
+    // Dual-Polarity OCR: Ensures white text on gray quotes AND black author text are both extracted!
+    async function runIntelligentOCR() {
+      if (!currentRawImage) return;
+      if (loadingEl) loadingEl.classList.remove('hidden');
+      if (progressBar) progressBar.style.width = '15%';
+      if (progressText) progressText.textContent = 'Analyzing document & quote text...';
+
+      const selectedLang = langSelect?.value || 'eng';
+
+      try {
+        const worker = await Tesseract.createWorker(selectedLang, 1, {
+          logger: (m: any) => {
+            if (m.status === 'recognizing text') {
+              const pct = Math.round((m.progress || 0) * 100);
+              if (progressBar) progressBar.style.width = `${pct}%`;
+              if (progressText) progressText.textContent = `Extracting Text: ${pct}%`;
+            }
+          }
+        });
+
+        await worker.setParameters({
+          tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+        });
+
+        // Pass 1: Standard contrast offscreen buffer
+        const normalBuffer = createOffscreenOcrCanvas(currentMode, false);
+        const retNormal = await worker.recognize(normalBuffer);
+        const textNormal = (retNormal.data.text || '').trim();
+        const confNormal = retNormal.data.confidence || 0;
+        const wordsNormal = textNormal.split(/\s+/).filter(Boolean);
+
+        // Pass 2: Inverted contrast offscreen buffer (detects white text on gray/dark backgrounds)
+        const invBuffer = createOffscreenOcrCanvas(currentMode, true);
+        const retInv = await worker.recognize(invBuffer);
+        const textInv = (retInv.data.text || '').trim();
+        const confInv = retInv.data.confidence || 0;
+        const wordsInv = textInv.split(/\s+/).filter(Boolean);
+
+        await worker.terminate();
+
+        // Determine best or merged extraction
+        let finalText = '';
+        let finalConfidence = 0;
+
+        if (wordsInv.length > wordsNormal.length + 1) {
+          // Inverted captured significantly more text (e.g. quote was white text!)
+          // Check if normal had signature text not in inv (e.g. —DALI LAMA)
+          if (textNormal && !textInv.toLowerCase().includes(textNormal.toLowerCase().slice(0, 10))) {
+            finalText = `${textInv}\n\n${textNormal}`;
+          } else {
+            finalText = textInv;
+          }
+          finalConfidence = Math.round(confInv);
+        } else if (wordsNormal.length > wordsInv.length + 1) {
+          if (textInv && !textNormal.toLowerCase().includes(textInv.toLowerCase().slice(0, 10))) {
+            finalText = `${textNormal}\n\n${textInv}`;
+          } else {
+            finalText = textNormal;
+          }
+          finalConfidence = Math.round(confNormal);
+        } else {
+          // Compare confidence
+          finalText = confInv > confNormal ? textInv : textNormal;
+          finalConfidence = Math.round(Math.max(confNormal, confInv));
+        }
+
+        // Clean typography: normalize quotation marks and em-dashes
+        finalText = cleanTypographyFormatting(finalText);
+
+        const wordCount = finalText.split(/\s+/).filter(Boolean).length;
+        if (statConfidence) statConfidence.textContent = `${finalConfidence}%`;
+        if (statWords) statWords.textContent = String(wordCount);
+
+        formatExtractedContent(finalText);
+        saveToLocalHistory('ocr', finalText.slice(0, 150) + (finalText.length > 150 ? '...' : ''), finalText);
+
+      } catch (err) {
+        console.error('OCR Error:', err);
+        plainTextarea.value = 'Failed to extract text. Try switching between Smart Denoise and High Contrast.';
+      } finally {
+        if (loadingEl) loadingEl.classList.add('hidden');
+      }
+    }
+
+    function cleanTypographyFormatting(str: string): string {
+      return str
+        .replace(/['']/g, "'")
+        .replace(/[""]/g, '"')
+        .replace(/(\n\s*){3,}/g, '\n\n')
+        .trim();
+    }
+
+    function formatExtractedContent(rawText: string) {
+      const lines = rawText.split('\n').filter(l => l.trim().length > 0);
+      ocrResults.plain = rawText;
+      plainTextarea.value = rawText;
+
+      // Table row detection
+      const tableRows: string[][] = [];
+      lines.forEach(line => {
+        const parts = line.split(/\s{2,}|\t/).map(p => p.trim()).filter(Boolean);
+        if (parts.length >= 2) tableRows.push(parts);
+      });
+
+      if (tableRows.length >= 2) {
+        const maxCols = Math.max(...tableRows.map(r => r.length));
+        const paddedRows = tableRows.map(row => {
+          while (row.length < maxCols) row.push('');
+          return row;
+        });
+
+        // Markdown Table
+        const mdHeader = '| ' + paddedRows[0].join(' | ') + ' |';
+        const mdSeparator = '| ' + Array(maxCols).fill('---').join(' | ') + ' |';
+        const mdBody = paddedRows.slice(1).map(r => '| ' + r.join(' | ') + ' |').join('\n');
+        ocrResults.markdown = `${mdHeader}\n${mdSeparator}\n${mdBody}`;
+
+        // HTML Table
+        const htmlHeader = '<thead>\n  <tr>' + paddedRows[0].map(h => `<th>${escapeHtml(h)}</th>`).join('') + '</tr>\n</thead>';
+        const htmlBody = '<tbody>\n' + paddedRows.slice(1).map(r => '  <tr>' + r.map(c => `<td>${escapeHtml(c)}</td>`).join('') + '</tr>').join('\n') + '\n</tbody>';
+        ocrResults.html = `<table border="1">\n${htmlHeader}\n${htmlBody}\n</table>`;
+
+        // CSV
+        ocrResults.csv = paddedRows.map(r => r.map(cell => `"${cell.replace(/"/g, '""')}"`).join(',')).join('\n');
+      } else {
+        ocrResults.markdown = rawText;
+        ocrResults.html = `<p>${escapeHtml(rawText).replace(/\n/g, '<br/>')}</p>`;
+        ocrResults.csv = lines.map(l => `"${l.replace(/"/g, '""')}"`).join('\n');
+      }
+
+      if (markdownDiv) markdownDiv.textContent = ocrResults.markdown;
+      if (htmlDiv) htmlDiv.textContent = ocrResults.html;
+      if (csvDiv) csvDiv.textContent = ocrResults.csv;
+    }
+
+    formatTabs.forEach((tab) => {
+      tab.addEventListener('click', () => {
+        formatTabs.forEach(t => {
+          t.classList.remove('bg-[#171717]', 'text-white', 'active');
+          t.classList.add('text-[#4d4d4d]');
+        });
+        tab.classList.remove('text-[#4d4d4d]');
+        tab.classList.add('bg-[#171717]', 'text-white', 'active');
+
+        currentFormat = tab.getAttribute('data-format') || 'plain';
+
+        plainTextarea?.classList.toggle('hidden', currentFormat !== 'plain');
+        markdownDiv?.classList.toggle('hidden', currentFormat !== 'markdown');
+        htmlDiv?.classList.toggle('hidden', currentFormat !== 'html');
+        csvDiv?.classList.toggle('hidden', currentFormat !== 'csv');
+      });
+    });
+
+    copyBtn?.addEventListener('click', () => {
+      const activeText = getActiveExportText();
+      navigator.clipboard.writeText(activeText);
+      if (copyBtnText) copyBtnText.textContent = 'Copied!';
+      setTimeout(() => { if (copyBtnText) copyBtnText.textContent = 'Copy Text'; }, 1500);
+    });
+
+    downloadTxtBtn?.addEventListener('click', () => downloadFile(plainTextarea.value, 'imglingo-ocr.txt', 'text/plain'));
+    downloadMdBtn?.addEventListener('click', () => downloadFile(ocrResults.markdown, 'imglingo-table.md', 'text/markdown'));
+    downloadCsvBtn?.addEventListener('click', () => downloadFile(ocrResults.csv, 'imglingo-data.csv', 'text/csv'));
+    downloadDocxBtn?.addEventListener('click', () => exportDocxDirectly(plainTextarea.value));
+
+    function getActiveExportText(): string {
+      if (currentFormat === 'markdown') return ocrResults.markdown || plainTextarea.value;
+      if (currentFormat === 'html') return ocrResults.html || plainTextarea.value;
+      if (currentFormat === 'csv') return ocrResults.csv || plainTextarea.value;
+      return plainTextarea.value;
+    }
+
+    function downloadFile(content: string, filename: string, type: string) {
+      const blob = new Blob([content], { type });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportDocxDirectly(text: string) {
+      const docHtml = `
+        <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+        <head><meta charset='utf-8'><title>Imglingo Document</title></head>
+        <body>
+          <h2>Imglingo OCR Free Export</h2>
+          <p>${escapeHtml(text).replace(/\n/g, '<br/>')}</p>
+        </body>
+        </html>
+      `;
+      const blob = new Blob([docHtml], { type: 'application/msword' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'imglingo-ocr-document.doc';
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function saveToLocalHistory(type: string, summary: string, data: string) {
+      try {
+        const historyRaw = localStorage.getItem('imglingo_history');
+        const list = historyRaw ? JSON.parse(historyRaw) : [];
+        list.unshift({
+          id: Date.now().toString(),
+          type,
+          summary,
+          data,
+          timestamp: new Date().toISOString()
+        });
+        localStorage.setItem('imglingo_history', JSON.stringify(list.slice(0, 20)));
+      } catch (e) {}
+    }
+
+    function escapeHtml(str: string) {
+      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+  }
+
+  initOCR();
+  document.addEventListener('astro:page-load', initOCR);
+</script>

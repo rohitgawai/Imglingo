@@ -1,0 +1,13 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import HandwritingToText from '../../components/tools/HandwritingToText.astro';
+---
+
+<Layout
+  locale="ko"
+  title="손글씨 텍스트 변환기 — 필기 노트 및 영수증 자동 교정 | Imglingo"
+  description="필기 노트 및 영수증을 위한 가우시안 적응형 그림자 제거 및 사전 기반 철자 자동 교정 추출."
+  currentToolId="handwriting-to-text"
+>
+  <HandwritingToText locale="ko" />
+</Layout>

@@ -1,0 +1,101 @@
+---
+import type { SupportedLocale } from '../i18n/tools';
+import { useTranslations, supportedLocales, LOCALE_NAMES, getEquivalentUrl } from '../i18n/utils';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const currentPath = Astro.url.pathname;
+---
+
+<header class="sticky top-0 z-40 w-full bg-[#fafafa]/90 backdrop-blur-md border-b border-[#ebebeb]">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <!-- Brand Logo -->
+    <a href={`/${locale}/`} class="flex items-center gap-2.5 group">
+      <div class="w-8 h-8 rounded-lg bg-[#171717] flex items-center justify-center text-white font-mono font-semibold text-sm shadow-xs transition-transform group-hover:scale-105">
+        IL
+      </div>
+      <div class="flex flex-col">
+        <span class="font-semibold text-lg tracking-tight text-[#171717]">imglingo</span>
+        <span class="font-mono text-[9px] -mt-1 text-[#8f8f8f] uppercase tracking-wider">100% Non-AI</span>
+      </div>
+    </a>
+
+    <!-- Nav Items -->
+    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#4d4d4d]">
+      <a href={`/${locale}/#tools`} class="hover:text-[#171717] transition-colors">{t('navTools')}</a>
+      <a href={`/${locale}/#why-non-ai`} class="hover:text-[#171717] transition-colors">{t('navPricing')}</a>
+      <button id="open-history-header-btn" class="hover:text-[#171717] transition-colors flex items-center gap-1.5 cursor-pointer">
+        <svg class="w-4 h-4 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>{t('navHistory')}</span>
+      </button>
+      <a href="https://github.com/imglingo" target="_blank" rel="noopener noreferrer" class="hover:text-[#171717] transition-colors">
+        GitHub
+      </a>
+    </nav>
+
+    <!-- Language Selector & Action -->
+    <div class="flex items-center gap-3">
+      <!-- Locale Switcher Dropdown -->
+      <div class="relative group">
+        <button type="button" class="btn-ghost-sm text-xs font-mono flex items-center gap-1.5 px-2.5 h-8">
+          <span>{LOCALE_NAMES[locale].flag}</span>
+          <span class="uppercase font-semibold">{locale}</span>
+          <svg class="w-3.5 h-3.5 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div class="absolute right-0 mt-1 w-44 bg-white border border-[#ebebeb] rounded-lg shadow-lg opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto transition-all duration-150 z-50 p-1">
+          {supportedLocales.map((loc) => {
+            const targetUrl = getEquivalentUrl(currentPath, loc);
+            const isSelected = loc === locale;
+            return (
+              <a
+                href={targetUrl}
+                class={`flex items-center justify-between px-3 py-2 text-xs rounded-md transition-colors ${
+                  isSelected ? 'bg-[#f5f5f5] font-semibold text-[#171717]' : 'text-[#4d4d4d] hover:bg-[#fafafa] hover:text-[#171717]'
+                }`}
+              >
+                <div class="flex items-center gap-2">
+                  <span>{LOCALE_NAMES[loc].flag}</span>
+                  <span>{LOCALE_NAMES[loc].native}</span>
+                </div>
+                {isSelected && <span class="text-[#0070f3] font-bold">✓</span>}
+              </a>
+            );
+          })}
+        </div>
+      </div>
+
+      <!-- Quick History Trigger on Mobile -->
+      <button id="open-history-mobile-btn" class="md:hidden btn-ghost-sm p-1.5 h-8 w-8" aria-label="History">
+        <svg class="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </button>
+
+      <!-- Primary Action CTA -->
+      <a href={`/${locale}/#tools`} class="hidden sm:inline-flex btn-pill-primary text-xs h-8 px-3.5">
+        Explore 8 Tools
+      </a>
+    </div>
+  </div>
+</header>
+
+<script>
+  function setupHeaderTriggers() {
+    const headerBtn = document.getElementById('open-history-header-btn');
+    const mobileBtn = document.getElementById('open-history-mobile-btn');
+    const trigger = () => window.dispatchEvent(new CustomEvent('open-history-drawer'));
+    headerBtn?.addEventListener('click', trigger);
+    mobileBtn?.addEventListener('click', trigger);
+  }
+  setupHeaderTriggers();
+  document.addEventListener('astro:page-load', setupHeaderTriggers);
+</script>

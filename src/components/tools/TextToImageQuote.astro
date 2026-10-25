@@ -1,0 +1,413 @@
+---
+import type { SupportedLocale } from '../../i18n/tools';
+import { useTranslations } from '../../i18n/utils';
+import CompactToolsStrip from '../CompactToolsStrip.astro';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="quote-app" data-locale={locale}>
+  <!-- Header Info -->
+  <div class="text-center max-w-3xl mx-auto mb-8">
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-800 text-[11px] font-mono mb-3">
+      <span class="w-2 h-2 rounded-full bg-purple-600"></span>
+      100% Client-Side Canvas • Ultra-HD Retina Typography • Social Aspect Ratios
+    </div>
+    <h1 class="heading-lg text-[#171717] mb-2">Text to Image (Social Quote Generator)</h1>
+    <p class="text-sm text-[#4d4d4d]">
+      Design stunning typography cards for Twitter/X, LinkedIn, and Instagram with modern gradients and ultra-crisp 2K resolution export.
+    </p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Left Column: Controls (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+      <!-- Quote Content Card -->
+      <div class="hairline-card p-5 sm:p-6 bg-white space-y-4">
+        <div class="flex items-center justify-between">
+          <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Quote Content</label>
+          <button type="button" id="quote-random-btn" class="text-xs font-mono text-[#0070f3] hover:underline cursor-pointer">
+            Random Quote ⚄
+          </button>
+        </div>
+        <div>
+          <label for="quote-text" class="block text-xs font-medium text-[#171717] mb-1.5">Text / Quote</label>
+          <textarea
+            id="quote-text"
+            rows="3"
+            class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] resize-none"
+            placeholder="Type your quote or thought here..."
+          >Change the world by being yourself.</textarea>
+        </div>
+        <div>
+          <label for="quote-author" class="block text-xs font-medium text-[#171717] mb-1.5">Author / Attribution</label>
+          <input
+            type="text"
+            id="quote-author"
+            class="w-full px-3 py-2 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]"
+            value="Amy Poehler"
+          />
+        </div>
+      </div>
+
+      <!-- Gradient Themes Card -->
+      <div class="hairline-card p-5 sm:p-6 bg-white space-y-4">
+        <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Gradient Backdrop</label>
+        <div class="grid grid-cols-3 gap-2.5" id="gradient-presets">
+          <button type="button" class="grad-btn active p-2.5 rounded-lg border-2 border-[#171717] text-xs font-medium bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 text-white cursor-pointer" data-grad="ocean">Ocean</button>
+          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-orange-400 via-rose-500 to-purple-600 text-white cursor-pointer" data-grad="sunset">Sunset</button>
+          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-emerald-400 to-teal-700 text-white cursor-pointer" data-grad="emerald">Emerald</button>
+          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-pink-500 via-red-500 to-amber-400 text-white cursor-pointer" data-grad="hyper">Hyper</button>
+          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-zinc-800 to-zinc-950 text-white cursor-pointer" data-grad="midnight">Midnight</button>
+          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-[#f2f2f2] text-[#171717] cursor-pointer" data-grad="minimal">Minimal</button>
+        </div>
+      </div>
+
+      <!-- Aspect Ratio & Layout Card (Spacious, well-padded layout per Point 2) -->
+      <div class="hairline-card p-5 sm:p-6 bg-white space-y-5">
+        <div>
+          <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold mb-2">Aspect Ratio & Canvas Sizing</label>
+          <div class="grid grid-cols-3 gap-2" id="ratio-selector">
+            <button type="button" class="ratio-btn active flex flex-col items-center justify-center p-2 rounded-lg bg-[#171717] text-white border border-[#171717] transition-all cursor-pointer" data-ratio="1:1">
+              <span class="text-xs font-semibold">1:1 Square</span>
+              <span class="text-[10px] opacity-75">1600 × 1600</span>
+            </button>
+            <button type="button" class="ratio-btn flex flex-col items-center justify-center p-2 rounded-lg bg-[#fafafa] hover:bg-[#f0f0f0] text-[#171717] border border-[#ebebeb] transition-all cursor-pointer" data-ratio="16:9">
+              <span class="text-xs font-semibold">16:9 Social</span>
+              <span class="text-[10px] text-[#8f8f8f]">1920 × 1080</span>
+            </button>
+            <button type="button" class="ratio-btn flex flex-col items-center justify-center p-2 rounded-lg bg-[#fafafa] hover:bg-[#f0f0f0] text-[#171717] border border-[#ebebeb] transition-all cursor-pointer" data-ratio="9:16">
+              <span class="text-xs font-semibold">9:16 Story</span>
+              <span class="text-[10px] text-[#8f8f8f]">1080 × 1920</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Typography & Theme Sub-section with generous spacing -->
+        <div class="pt-4 border-t border-[#ebebeb] space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="card-theme" class="block text-xs font-medium text-[#171717] mb-1.5">Card Theme</label>
+              <select id="card-theme" class="w-full px-3 py-2 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg font-medium cursor-pointer">
+                <option value="dark" selected>Dark Glass</option>
+                <option value="light">Light Glass</option>
+                <option value="solid-dark">Solid Black</option>
+                <option value="solid-light">Solid White</option>
+              </select>
+            </div>
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label for="font-size-slider" class="text-xs font-medium text-[#171717]">Font Size</label>
+                <span id="font-size-val" class="font-mono text-xs text-[#0070f3] font-semibold">80px</span>
+              </div>
+              <input type="range" id="font-size-slider" min="44" max="128" value="80" class="w-full accent-[#171717] cursor-pointer mt-1" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Live High-Res Canvas Preview (7 cols) -->
+    <div class="lg:col-span-7 hairline-card p-6 bg-white space-y-5 flex flex-col items-center">
+      <div class="w-full flex items-center justify-between border-b border-[#ebebeb] pb-3 text-xs font-mono text-[#8f8f8f]">
+        <span>Live Canvas Card Preview</span>
+        <div class="flex items-center gap-2">
+          <span class="text-emerald-600 font-semibold" id="res-badge">1600 × 1600 Ultra HD</span>
+          <button type="button" id="quote-reset-btn" class="btn-ghost-sm text-[11px] h-6 px-2">
+            Reset ⎘
+          </button>
+        </div>
+      </div>
+
+      <div class="w-full flex items-center justify-center p-4 bg-[#fafafa] rounded-xl border border-[#ebebeb] overflow-hidden min-h-[460px]">
+        <canvas id="quote-canvas" class="max-w-full max-h-[520px] object-contain rounded-xl shadow-md"></canvas>
+      </div>
+
+      <!-- Action buttons -->
+      <div class="w-full flex flex-wrap items-center justify-between gap-3 pt-2">
+        <div class="flex items-center gap-3">
+          <button type="button" id="copy-quote-img" class="btn-pill-primary text-xs h-9 px-5">
+            Copy Ultra-HD Image
+          </button>
+          <button type="button" id="download-quote-btn" class="btn-pill-secondary text-xs h-9 px-5">
+            Download PNG (Ultra HD)
+          </button>
+        </div>
+        <span class="text-xs font-mono text-[#8f8f8f]">Zero Watermarks • 100% Free</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Tools Strip at Bottom -->
+  <CompactToolsStrip locale={locale} currentToolId="text-to-image-quote" />
+</div>
+
+<script>
+  function initQuoteGenerator() {
+    const canvas = document.getElementById('quote-canvas') as HTMLCanvasElement;
+    const textInput = document.getElementById('quote-text') as HTMLTextAreaElement;
+    const authorInput = document.getElementById('quote-author') as HTMLInputElement;
+    const gradBtns = document.querySelectorAll('.grad-btn');
+    const ratioBtns = document.querySelectorAll('.ratio-btn');
+    const themeSelect = document.getElementById('card-theme') as HTMLSelectElement;
+    const fontSlider = document.getElementById('font-size-slider') as HTMLInputElement;
+    const fontVal = document.getElementById('font-size-val');
+    const resBadge = document.getElementById('res-badge');
+    const downloadBtn = document.getElementById('download-quote-btn');
+    const copyBtn = document.getElementById('copy-quote-img');
+    const randomBtn = document.getElementById('quote-random-btn');
+    const resetBtn = document.getElementById('quote-reset-btn');
+
+    let currentGrad = 'ocean';
+    let currentRatio = '1:1';
+
+    const sampleQuotes = [
+      { text: "Change the world by being yourself.", author: "Amy Poehler" },
+      { text: "Simplicity is prerequisite for reliability.", author: "Edsger W. Dijkstra" },
+      { text: "We see things they will never see.", author: "Oasis" },
+      { text: "Make it work, make it right, make it fast.", author: "Kent Beck" },
+      { text: "Focus is saying no to 1,000 other good ideas.", author: "Steve Jobs" },
+      { text: "Choose to be optimistic, it feels better.", author: "Dalai Lama" }
+    ];
+
+    randomBtn?.addEventListener('click', () => {
+      const pick = sampleQuotes[Math.floor(Math.random() * sampleQuotes.length)];
+      if (textInput) textInput.value = pick.text;
+      if (authorInput) authorInput.value = pick.author;
+      drawCanvas();
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (textInput) textInput.value = 'Change the world by being yourself.';
+      if (authorInput) authorInput.value = 'Amy Poehler';
+      if (fontSlider) {
+        fontSlider.value = '80';
+        if (fontVal) fontVal.textContent = '80px';
+      }
+      drawCanvas();
+    });
+
+    gradBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        gradBtns.forEach(b => b.classList.remove('border-[#171717]', 'border-2'));
+        btn.classList.add('border-[#171717]', 'border-2');
+        currentGrad = btn.getAttribute('data-grad') || 'ocean';
+        drawCanvas();
+      });
+    });
+
+    ratioBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        ratioBtns.forEach(b => {
+          b.classList.remove('bg-[#171717]', 'text-white', 'border-[#171717]', 'active');
+          b.classList.add('bg-[#fafafa]', 'text-[#171717]', 'border-[#ebebeb]');
+        });
+        btn.classList.remove('bg-[#fafafa]', 'text-[#171717]', 'border-[#ebebeb]');
+        btn.classList.add('bg-[#171717]', 'text-white', 'border-[#171717]', 'active');
+        currentRatio = btn.getAttribute('data-ratio') || '1:1';
+        drawCanvas();
+      });
+    });
+
+    [textInput, authorInput].forEach(inp => inp?.addEventListener('input', drawCanvas));
+    themeSelect?.addEventListener('change', drawCanvas);
+    fontSlider?.addEventListener('input', () => {
+      if (fontVal) fontVal.textContent = `${fontSlider.value}px`;
+      drawCanvas();
+    });
+
+    function drawCanvas() {
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      // Ultra-HD dimensions to ensure zero quality degradation
+      let width = 1600;
+      let height = 1600;
+      if (currentRatio === '16:9') {
+        width = 1920;
+        height = 1080;
+      } else if (currentRatio === '9:16') {
+        width = 1080;
+        height = 1920;
+      }
+
+      if (resBadge) {
+        resBadge.textContent = `${width} × ${height} Ultra HD`;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      // 1. Draw Gradient Backdrop
+      const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+      if (currentGrad === 'ocean') {
+        bgGrad.addColorStop(0, '#06b6d4');
+        bgGrad.addColorStop(0.5, '#3b82f6');
+        bgGrad.addColorStop(1, '#7c3aed');
+      } else if (currentGrad === 'sunset') {
+        bgGrad.addColorStop(0, '#f97316');
+        bgGrad.addColorStop(0.5, '#f43f5e');
+        bgGrad.addColorStop(1, '#8b5cf6');
+      } else if (currentGrad === 'emerald') {
+        bgGrad.addColorStop(0, '#34d399');
+        bgGrad.addColorStop(1, '#065f46');
+      } else if (currentGrad === 'hyper') {
+        bgGrad.addColorStop(0, '#ec4899');
+        bgGrad.addColorStop(0.5, '#ef4444');
+        bgGrad.addColorStop(1, '#f59e0b');
+      } else if (currentGrad === 'midnight') {
+        bgGrad.addColorStop(0, '#27272a');
+        bgGrad.addColorStop(1, '#09090b');
+      } else {
+        bgGrad.addColorStop(0, '#f4f4f5');
+        bgGrad.addColorStop(1, '#e4e4e7');
+      }
+
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, width, height);
+
+      // 2. Draw Center Card with proportional margins
+      const cardMarginX = currentRatio === '16:9' ? width * 0.14 : width * 0.1;
+      const cardMarginY = currentRatio === '9:16' ? height * 0.18 : height * 0.1;
+      const cardW = width - cardMarginX * 2;
+      const cardH = height - cardMarginY * 2;
+      const cardX = cardMarginX;
+      const cardY = cardMarginY;
+      const cardRadius = 36;
+
+      const theme = themeSelect.value;
+      let cardBg = 'rgba(23, 23, 23, 0.90)';
+      let textColor = '#ffffff';
+      let authorColor = '#a1a1a1';
+      let borderColor = 'rgba(255, 255, 255, 0.16)';
+
+      if (theme === 'light') {
+        cardBg = 'rgba(255, 255, 255, 0.94)';
+        textColor = '#171717';
+        authorColor = '#71717a';
+        borderColor = 'rgba(0, 0, 0, 0.09)';
+      } else if (theme === 'solid-dark') {
+        cardBg = '#171717';
+        textColor = '#ffffff';
+        authorColor = '#8f8f8f';
+        borderColor = '#262626';
+      } else if (theme === 'solid-light') {
+        cardBg = '#ffffff';
+        textColor = '#171717';
+        authorColor = '#71717a';
+        borderColor = '#ebebeb';
+      }
+
+      // Card shadow
+      ctx.shadowColor = 'rgba(0, 0, 0, 0.28)';
+      ctx.shadowBlur = 60;
+      ctx.shadowOffsetX = 0;
+      ctx.shadowOffsetY = 28;
+
+      // Rounded card
+      ctx.fillStyle = cardBg;
+      ctx.beginPath();
+      ctx.roundRect(cardX, cardY, cardW, cardH, cardRadius);
+      ctx.fill();
+
+      // Card border
+      ctx.shadowColor = 'transparent';
+      ctx.strokeStyle = borderColor;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      // 3. Card Typography - Proportional & balanced
+      const baseFontSize = parseInt(fontSlider.value || '80');
+      // Scale slightly for 16:9 or 9:16
+      const fontSize = currentRatio === '16:9' ? Math.round(baseFontSize * 0.88) : baseFontSize;
+
+      ctx.font = `600 ${fontSize}px Geist, -apple-system, sans-serif`;
+      ctx.fillStyle = textColor;
+      ctx.textBaseline = 'top';
+
+      const paddingX = Math.round(cardW * 0.1);
+      const maxTextWidth = cardW - paddingX * 2;
+      const text = textInput.value || 'Type your quote here...';
+      const lines = wrapText(ctx, `“${text}”`, maxTextWidth);
+
+      const lineHeight = fontSize * 1.35;
+      const totalQuoteH = lines.length * lineHeight;
+      const authorText = authorInput.value.trim();
+      const authorH = authorText ? Math.round(fontSize * 0.5) + 36 : 0;
+      const totalBlockH = totalQuoteH + authorH;
+
+      const textStartY = cardY + (cardH - totalBlockH) / 2;
+
+      lines.forEach((line, i) => {
+        ctx.fillText(line, cardX + paddingX, textStartY + i * lineHeight);
+      });
+
+      // 4. Author / Source
+      if (authorText) {
+        const authorFontSize = Math.max(22, Math.round(fontSize * 0.45));
+        ctx.font = `500 ${authorFontSize}px Geist Mono, monospace`;
+        ctx.fillStyle = authorColor;
+        ctx.fillText(`— ${authorText}`, cardX + paddingX, textStartY + totalQuoteH + 28);
+      }
+    }
+
+    function wrapText(ctx: CanvasRenderingContext2D, text: string, maxWidth: number): string[] {
+      const words = text.split(' ');
+      const lines: string[] = [];
+      let currentLine = words[0];
+
+      for (let i = 1; i < words.length; i++) {
+        const word = words[i];
+        const width = ctx.measureText(currentLine + ' ' + word).width;
+        if (width < maxWidth) {
+          currentLine += ' ' + word;
+        } else {
+          lines.push(currentLine);
+          currentLine = word;
+        }
+      }
+      lines.push(currentLine);
+      return lines;
+    }
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!canvas) return;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `imglingo-quote-card-ultrahd.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    });
+
+    copyBtn?.addEventListener('click', () => {
+      if (!canvas) return;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        try {
+          navigator.clipboard.write([
+            new ClipboardItem({ 'image/png': blob })
+          ]);
+          copyBtn.textContent = 'Copied Ultra-HD!';
+          setTimeout(() => { copyBtn.textContent = 'Copy Ultra-HD Image'; }, 1500);
+        } catch (e) {
+          alert('Clipboard image copy not supported in this browser. Use Download instead.');
+        }
+      }, 'image/png');
+    });
+
+    drawCanvas();
+  }
+
+  initQuoteGenerator();
+  document.addEventListener('astro:page-load', initQuoteGenerator);
+</script>

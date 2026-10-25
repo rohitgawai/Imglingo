@@ -1,0 +1,394 @@
+---
+import type { SupportedLocale } from '../../i18n/tools';
+import { useTranslations } from '../../i18n/utils';
+import CompactToolsStrip from '../CompactToolsStrip.astro';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="qr-app" data-locale={locale}>
+  <!-- Header Info -->
+  <div class="text-center max-w-3xl mx-auto mb-8">
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      100% Static Lifetime • Zero Expiration • No Redirect Traps (Better than the-qrcode-generator.com)
+    </div>
+    <h1 class="heading-lg text-[#171717] mb-2">{t('qrTitle')}</h1>
+    <p class="text-sm text-[#4d4d4d]">{t('qrSubtitle')}</p>
+  </div>
+
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Left Column: Settings and Inputs (7 cols) -->
+    <div class="lg:col-span-7 space-y-6">
+      <!-- Data Type Selection Tabs (Fixed Button Layout per Point 5) -->
+      <div class="hairline-card p-4 sm:p-5 bg-white space-y-4">
+        <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Select QR Content Type</label>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="qr-type-selector">
+          <button type="button" class="qr-type-btn active px-2 py-2 rounded-md text-xs font-medium bg-[#171717] text-white text-center flex items-center justify-center transition-all cursor-pointer" data-type="url">
+            Website URL
+          </button>
+          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="text">
+            Plain Text
+          </button>
+          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="wifi">
+            Wi-Fi Network
+          </button>
+          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="vcard">
+            Contact Card
+          </button>
+          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="email">
+            Email Address
+          </button>
+          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="phone">
+            Phone / SMS
+          </button>
+        </div>
+
+        <!-- Dynamic Form Fields -->
+        <div class="pt-2">
+          <!-- URL Form -->
+          <div id="form-url" class="qr-form-panel space-y-2">
+            <label for="input-url" class="text-xs font-medium text-[#171717]">Website URL</label>
+            <input
+              type="url"
+              id="input-url"
+              class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]"
+              placeholder="https://example.com"
+              value="https://imglingo.com"
+            />
+          </div>
+
+          <!-- Text Form -->
+          <div id="form-text" class="qr-form-panel hidden space-y-2">
+            <label for="input-text" class="text-xs font-medium text-[#171717]">Plain Text</label>
+            <textarea
+              id="input-text"
+              rows="3"
+              class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717] resize-none"
+              placeholder="Type any message, text, or instructions here..."
+            >Welcome to Imglingo!</textarea>
+          </div>
+
+          <!-- Wi-Fi Form -->
+          <div id="form-wifi" class="qr-form-panel hidden space-y-3">
+            <div>
+              <label for="input-wifi-ssid" class="text-xs font-medium text-[#171717]">{t('qrWifiSsid')}</label>
+              <input type="text" id="input-wifi-ssid" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Office-Guest-5G" value="Office_Guest" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-wifi-password" class="text-xs font-medium text-[#171717]">{t('qrWifiPassword')}</label>
+                <input type="text" id="input-wifi-password" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Network password" value="SecureWiFiPass123" />
+              </div>
+              <div>
+                <label for="input-wifi-encryption" class="text-xs font-medium text-[#171717]">{t('qrWifiEncryption')}</label>
+                <select id="input-wifi-encryption" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]">
+                  <option value="WPA" selected>WPA/WPA2/WPA3</option>
+                  <option value="WEP">WEP</option>
+                  <option value="nopass">None (Open)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- vCard Form -->
+          <div id="form-vcard" class="qr-form-panel hidden space-y-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-vcard-name" class="text-xs font-medium text-[#171717]">{t('qrVcardName')}</label>
+                <input type="text" id="input-vcard-name" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Jane Doe" value="Alex Smith" />
+              </div>
+              <div>
+                <label for="input-vcard-phone" class="text-xs font-medium text-[#171717]">{t('qrVcardPhone')}</label>
+                <input type="tel" id="input-vcard-phone" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="+1 555-0199" value="+1 555-0142" />
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="input-vcard-email" class="text-xs font-medium text-[#171717]">{t('qrVcardEmail')}</label>
+                <input type="email" id="input-vcard-email" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="jane@example.com" value="alex@example.com" />
+              </div>
+              <div>
+                <label for="input-vcard-org" class="text-xs font-medium text-[#171717]">{t('qrVcardOrg')}</label>
+                <input type="text" id="input-vcard-org" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Acme Corp" value="Imglingo Team" />
+              </div>
+            </div>
+          </div>
+
+          <!-- Email Form -->
+          <div id="form-email" class="qr-form-panel hidden space-y-3">
+            <div>
+              <label for="input-email-to" class="text-xs font-medium text-[#171717]">Recipient Email</label>
+              <input type="email" id="input-email-to" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="hello@imglingo.com" value="contact@imglingo.com" />
+            </div>
+            <div>
+              <label for="input-email-subject" class="text-xs font-medium text-[#171717]">Subject</label>
+              <input type="text" id="input-email-subject" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Inquiry" value="Imglingo Inquiry" />
+            </div>
+          </div>
+
+          <!-- Phone Form -->
+          <div id="form-phone" class="qr-form-panel hidden space-y-2">
+            <label for="input-phone-number" class="text-xs font-medium text-[#171717]">Phone Number</label>
+            <input type="tel" id="input-phone-number" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="+1 234 567 8900" value="+1 800 555 0199" />
+          </div>
+        </div>
+      </div>
+
+      <!-- Customization Options -->
+      <div class="hairline-card p-4 sm:p-5 bg-white space-y-4">
+        <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Visual Styling & Resilience</label>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <!-- Foreground Color -->
+          <div>
+            <label for="qr-fg-color" class="block text-xs font-medium text-[#171717] mb-1">{t('qrFgColor')}</label>
+            <div class="flex items-center gap-2">
+              <input type="color" id="qr-fg-color" value="#171717" class="w-8 h-8 rounded border border-[#ebebeb] cursor-pointer p-0.5" />
+              <span id="qr-fg-hex" class="text-xs font-mono text-[#4d4d4d]">#171717</span>
+            </div>
+          </div>
+
+          <!-- Background Color -->
+          <div>
+            <label for="qr-bg-color" class="block text-xs font-medium text-[#171717] mb-1">{t('qrBgColor')}</label>
+            <div class="flex items-center gap-2">
+              <input type="color" id="qr-bg-color" value="#ffffff" class="w-8 h-8 rounded border border-[#ebebeb] cursor-pointer p-0.5" />
+              <span id="qr-bg-hex" class="text-xs font-mono text-[#4d4d4d]">#FFFFFF</span>
+            </div>
+          </div>
+
+          <!-- Error Correction Level -->
+          <div>
+            <label for="qr-ecc" class="block text-xs font-medium text-[#171717] mb-1">{t('qrEccLevel')}</label>
+            <select id="qr-ecc" class="w-full px-2.5 py-1.5 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]">
+              <option value="M" selected>{t('qrEccMedium')}</option>
+              <option value="L">{t('qrEccLow')}</option>
+              <option value="Q">{t('qrEccQuartile')}</option>
+              <option value="H">{t('qrEccHigh')}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right Column: Live Interactive QR Preview & Instant Free Downloads (5 cols) -->
+    <div class="lg:col-span-5 hairline-card p-6 bg-white flex flex-col items-center justify-between space-y-6">
+      <div class="w-full flex items-center justify-between border-b border-[#ebebeb] pb-3 text-xs font-mono text-[#8f8f8f]">
+        <span>Live Canvas Preview</span>
+        <span class="text-emerald-600 font-semibold">100% Static Lifetime</span>
+      </div>
+
+      <!-- QR Code Canvas Display (Guaranteed Instant Rendering via Bundled QRCode) -->
+      <div class="relative p-6 bg-[#fafafa] rounded-xl border border-[#ebebeb] shadow-xs flex items-center justify-center min-h-[280px]">
+        <canvas id="qr-canvas" class="w-[240px] h-[240px] max-w-full rounded shadow-xs block bg-white"></canvas>
+      </div>
+
+      <!-- Guarantee callout -->
+      <div class="p-3 bg-[#fafafa] rounded-lg border border-[#ebebeb] w-full text-center">
+        <p class="text-xs text-[#4d4d4d]">
+          {t('qrBadgeLifetime')}
+        </p>
+      </div>
+
+      <!-- Download buttons -->
+      <div class="w-full space-y-2.5">
+        <button type="button" id="download-png-btn" class="btn-pill-primary w-full shadow-xs justify-center">
+          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>{t('qrDownloadPng')}</span>
+        </button>
+
+        <button type="button" id="download-svg-btn" class="btn-pill-secondary w-full justify-center">
+          <svg class="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
+          </svg>
+          <span>{t('qrDownloadSvg')}</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <CompactToolsStrip locale={locale} currentToolId="qr-code-generator" />
+</div>
+
+<script>
+  import QRCode from 'qrcode';
+
+  function initQR() {
+    const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
+    const typeBtns = document.querySelectorAll('.qr-type-btn');
+    const formPanels = document.querySelectorAll('.qr-form-panel');
+
+    const fgInput = document.getElementById('qr-fg-color') as HTMLInputElement;
+    const bgInput = document.getElementById('qr-bg-color') as HTMLInputElement;
+    const fgHex = document.getElementById('qr-fg-hex');
+    const bgHex = document.getElementById('qr-bg-hex');
+    const eccSelect = document.getElementById('qr-ecc') as HTMLSelectElement;
+
+    const inputUrl = document.getElementById('input-url') as HTMLInputElement;
+    const inputText = document.getElementById('input-text') as HTMLTextAreaElement;
+    const inputWifiSsid = document.getElementById('input-wifi-ssid') as HTMLInputElement;
+    const inputWifiPass = document.getElementById('input-wifi-password') as HTMLInputElement;
+    const inputWifiEnc = document.getElementById('input-wifi-encryption') as HTMLSelectElement;
+    const inputVcardName = document.getElementById('input-vcard-name') as HTMLInputElement;
+    const inputVcardPhone = document.getElementById('input-vcard-phone') as HTMLInputElement;
+    const inputVcardEmail = document.getElementById('input-vcard-email') as HTMLInputElement;
+    const inputVcardOrg = document.getElementById('input-vcard-org') as HTMLInputElement;
+    const inputEmailTo = document.getElementById('input-email-to') as HTMLInputElement;
+    const inputEmailSubject = document.getElementById('input-email-subject') as HTMLInputElement;
+    const inputPhoneNumber = document.getElementById('input-phone-number') as HTMLInputElement;
+
+    const downloadPngBtn = document.getElementById('download-png-btn');
+    const downloadSvgBtn = document.getElementById('download-svg-btn');
+
+    let currentType = 'url';
+
+    typeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        typeBtns.forEach(b => {
+          b.classList.remove('bg-[#171717]', 'text-white', 'active');
+          b.classList.add('bg-[#fafafa]', 'text-[#171717]');
+        });
+        btn.classList.remove('bg-[#fafafa]', 'text-[#171717]');
+        btn.classList.add('bg-[#171717]', 'text-white', 'active');
+
+        currentType = btn.getAttribute('data-type') || 'url';
+
+        formPanels.forEach(panel => panel.classList.add('hidden'));
+        const activePanel = document.getElementById(`form-${currentType}`);
+        activePanel?.classList.remove('hidden');
+
+        renderQRCode();
+      });
+    });
+
+    fgInput?.addEventListener('input', () => {
+      if (fgHex) fgHex.textContent = fgInput.value.toUpperCase();
+      renderQRCode();
+    });
+    bgInput?.addEventListener('input', () => {
+      if (bgHex) bgHex.textContent = bgInput.value.toUpperCase();
+      renderQRCode();
+    });
+    eccSelect?.addEventListener('change', renderQRCode);
+
+    [
+      inputUrl, inputText, inputWifiSsid, inputWifiPass, inputWifiEnc,
+      inputVcardName, inputVcardPhone, inputVcardEmail, inputVcardOrg,
+      inputEmailTo, inputEmailSubject, inputPhoneNumber
+    ].forEach(input => {
+      input?.addEventListener('input', renderQRCode);
+    });
+
+    function getFormattedContent(): string {
+      switch (currentType) {
+        case 'url':
+          return inputUrl?.value.trim() || 'https://imglingo.com';
+        case 'text':
+          return inputText?.value.trim() || 'Hello from Imglingo!';
+        case 'wifi': {
+          const ssid = inputWifiSsid?.value.trim() || 'MyNetwork';
+          const pass = inputWifiPass?.value.trim() || '';
+          const enc = inputWifiEnc?.value || 'WPA';
+          return `WIFI:S:${ssid};T:${enc};P:${pass};;`;
+        }
+        case 'vcard': {
+          const name = inputVcardName?.value.trim() || 'John Doe';
+          const phone = inputVcardPhone?.value.trim() || '';
+          const email = inputVcardEmail?.value.trim() || '';
+          const org = inputVcardOrg?.value.trim() || '';
+          return `BEGIN:VCARD\nVERSION:3.0\nN:${name}\nFN:${name}\nORG:${org}\nTEL:${phone}\nEMAIL:${email}\nEND:VCARD`;
+        }
+        case 'email': {
+          const to = inputEmailTo?.value.trim() || 'hello@imglingo.com';
+          const sub = encodeURIComponent(inputEmailSubject?.value.trim() || '');
+          return `mailto:${to}?subject=${sub}`;
+        }
+        case 'phone': {
+          const phone = inputPhoneNumber?.value.trim() || '+1234567890';
+          return `tel:${phone}`;
+        }
+        default:
+          return 'https://imglingo.com';
+      }
+    }
+
+    // Direct bundled QRCode.toCanvas call
+    function renderQRCode() {
+      if (!canvas) return;
+      const content = getFormattedContent();
+      const fg = fgInput?.value || '#171717';
+      const bg = bgInput?.value || '#ffffff';
+      const ecc = (eccSelect?.value || 'M') as 'L' | 'M' | 'Q' | 'H';
+
+      QRCode.toCanvas(canvas, content, {
+        width: 300,
+        margin: 2,
+        color: { dark: fg, light: bg },
+        errorCorrectionLevel: ecc
+      }, (err) => {
+        if (err) console.error('QR Render error:', err);
+      });
+    }
+
+    // High-Res PNG Download (1024x1024)
+    downloadPngBtn?.addEventListener('click', () => {
+      const content = getFormattedContent();
+      const fg = fgInput?.value || '#171717';
+      const bg = bgInput?.value || '#ffffff';
+      const ecc = (eccSelect?.value || 'M') as 'L' | 'M' | 'Q' | 'H';
+
+      const offscreen = document.createElement('canvas');
+      QRCode.toCanvas(offscreen, content, {
+        width: 1024,
+        margin: 3,
+        color: { dark: fg, light: bg },
+        errorCorrectionLevel: ecc
+      }, () => {
+        const url = offscreen.toDataURL('image/png', 1.0);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `imglingo-qr-${currentType}-hd.png`;
+        a.click();
+      });
+    });
+
+    // Vector SVG Download
+    downloadSvgBtn?.addEventListener('click', () => {
+      const content = getFormattedContent();
+      const fg = fgInput?.value || '#171717';
+      const bg = bgInput?.value || '#ffffff';
+      const ecc = (eccSelect?.value || 'M') as 'L' | 'M' | 'Q' | 'H';
+
+      QRCode.toString(content, {
+        type: 'svg',
+        margin: 2,
+        color: { dark: fg, light: bg },
+        errorCorrectionLevel: ecc
+      }, (err, svgString) => {
+        if (err || !svgString) return;
+        const blob = new Blob([svgString], { type: 'image/svg+xml' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `imglingo-qr-${currentType}.svg`;
+        a.click();
+        URL.revokeObjectURL(url);
+      });
+    });
+
+    // Immediate initial render
+    renderQRCode();
+  }
+
+  initQR();
+  document.addEventListener('astro:page-load', initQR);
+</script>

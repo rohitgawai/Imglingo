@@ -1,23 +1,72 @@
-<!doctype html>
-<html lang="en">
-	<head>
-		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width" />
-		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<link rel="icon" href="/favicon.ico" />
-		<meta name="generator" content={Astro.generator} />
-		<title>Astro Basics</title>
-	</head>
-	<body>
-		<slot />
-	</body>
-</html>
+---
+import type { SupportedLocale } from '../i18n/tools';
+import { useTranslations, supportedLocales, getEquivalentUrl } from '../i18n/utils';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import HistoryDrawer from '../components/HistoryDrawer.astro';
+import '../styles/global.css';
 
-<style>
-	html,
-	body {
-		margin: 0;
-		width: 100%;
-		height: 100%;
-	}
-</style>
+interface Props {
+  title?: string;
+  description?: string;
+  locale?: SupportedLocale;
+  currentToolId?: string;
+}
+
+const {
+  title = 'Imglingo — 100% Non-AI High-Performance Visual & Document Tools',
+  description = 'Free, private, zero-server-cost visual and document tools. Image to text OCR, static lifetime QR codes, inpainting translator, and more.',
+  locale = 'en',
+  currentToolId,
+} = Astro.props;
+
+const t = useTranslations(locale);
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+---
+
+<!doctype html>
+<html lang={locale} class="bg-[#fafafa] text-[#171717] antialiased">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="generator" content={Astro.generator} />
+
+    <!-- SEO Meta Tags -->
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+
+    <!-- Multilingual Hreflang Tags for Global SEO -->
+    {supportedLocales.map((loc) => {
+      const href = new URL(getEquivalentUrl(Astro.url.pathname, loc), 'https://imglingo.com').href;
+      return <link rel="alternate" hreflang={loc} href={href} />;
+    })}
+    <link rel="alternate" hreflang="x-default" href={new URL(getEquivalentUrl(Astro.url.pathname, 'en'), 'https://imglingo.com').href} />
+
+    <!-- Open Graph / Social Cards -->
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:site_name" content="Imglingo" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <!-- Google Fonts: Geist & Geist Mono font family fallback -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500;600&family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  </head>
+  <body class="min-h-screen flex flex-col bg-[#fafafa]">
+    <Header locale={locale} />
+    
+    <main class="flex-1">
+      <slot />
+    </main>
+
+    <Footer locale={locale} />
+    <HistoryDrawer locale={locale} />
+  </body>
+</html>

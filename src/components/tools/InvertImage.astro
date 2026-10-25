@@ -1,0 +1,372 @@
+---
+import type { SupportedLocale } from '../../i18n/tools';
+import { useTranslations, getToolUrl } from '../../i18n/utils';
+import CompactToolsStrip from '../CompactToolsStrip.astro';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+const ocrToolUrl = getToolUrl('image-to-text', locale);
+---
+
+<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="invert-app" data-locale={locale}>
+  <!-- Header Info -->
+  <div class="text-center max-w-3xl mx-auto mb-8">
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      100% Client-Side • Dual Modes • 100% Native Resolution Output
+    </div>
+    <h1 class="heading-lg text-[#171717] mb-2">Invert Image & Binarize</h1>
+    <p class="text-sm text-[#4d4d4d]">
+      Perform real-time pixel inversion for photographic negatives or high-contrast binarization to make unreadable documents crystal clear for OCR.
+    </p>
+  </div>
+
+  <div class="space-y-6">
+    <!-- Upload Dropzone (Clickable Whole Box) -->
+    <div
+      id="invert-dropzone"
+      class="hairline-card p-10 sm:p-14 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer rounded-xl group relative select-none"
+    >
+      <input type="file" id="invert-file-input" class="hidden" accept="image/*" />
+      <div class="flex flex-col items-center justify-center space-y-4 pointer-events-none">
+        <div class="w-14 h-14 rounded-full bg-white border border-[#ebebeb] flex items-center justify-center text-[#171717] group-hover:scale-105 transition-transform shadow-xs">
+          <svg class="w-6 h-6 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+          </svg>
+        </div>
+        <div>
+          <p class="text-base font-medium text-[#171717] mb-1">Click to browse, drop image, or paste with Ctrl+V</p>
+          <p class="text-xs text-[#8f8f8f]">Zero compression loss — exports 100% native original dimensions</p>
+        </div>
+        <button type="button" id="invert-browse-btn" class="btn-app-sm pointer-events-auto">Browse Folder</button>
+      </div>
+    </div>
+
+    <!-- Workspace (Hidden until image selected) -->
+    <div id="invert-workspace" class="hidden space-y-6">
+      <!-- Toolbar Controls -->
+      <div class="hairline-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-white">
+        <!-- Mode switcher -->
+        <div class="flex items-center gap-2">
+          <span class="text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Mode:</span>
+          <button type="button" id="mode-photographic" class="mode-btn active btn-app-sm text-xs">
+            Photographic Invert
+          </button>
+          <button type="button" id="mode-binarize" class="mode-btn btn-ghost-sm text-xs">
+            High-Contrast Binarize
+          </button>
+        </div>
+
+        <!-- Action Handoffs & Start New -->
+        <div class="flex items-center gap-2">
+          <button type="button" id="download-inverted-btn" class="btn-pill-primary text-xs h-8 px-4 flex items-center gap-1.5 shadow-xs">
+            <span>Download HD PNG</span>
+          </button>
+          <button type="button" id="send-to-ocr-btn" class="btn-ghost-sm text-xs h-8 px-3">
+            Send to OCR →
+          </button>
+          <button type="button" id="invert-start-new-btn" class="btn-ghost-sm text-xs h-8 px-3 font-medium">
+            Start New ⎘
+          </button>
+        </div>
+      </div>
+
+      <!-- Sliders for Adjustment -->
+      <div class="hairline-card p-4 sm:p-5 bg-white grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
+        <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1">Threshold: <span id="thresh-val" class="font-mono text-[#8f8f8f]">128</span></label>
+          <input type="range" id="slider-threshold" min="1" max="254" value="128" class="w-full accent-[#171717]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1">Brightness: <span id="bright-val" class="font-mono text-[#8f8f8f]">0</span></label>
+          <input type="range" id="slider-brightness" min="-100" max="100" value="0" class="w-full accent-[#171717]" />
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-[#171717] mb-1">Contrast: <span id="contrast-val" class="font-mono text-[#8f8f8f]">0</span></label>
+          <input type="range" id="slider-contrast" min="-100" max="100" value="0" class="w-full accent-[#171717]" />
+        </div>
+        <div class="flex items-center gap-2 pt-4 sm:pt-0">
+          <button type="button" id="invert-polarity-btn" class="btn-ghost-sm text-xs h-8 w-full justify-center">
+            Flip Polarity ⇄
+          </button>
+          <button type="button" id="otsu-auto-btn" class="btn-ghost-sm text-xs h-8 whitespace-nowrap">
+            Auto Thresh
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Canvas Preview Box -->
+      <div class="hairline-card p-6 bg-white flex flex-col items-center justify-center">
+        <div class="w-full flex items-center justify-between pb-3 mb-3 border-b border-[#ebebeb] text-xs font-mono text-[#8f8f8f]">
+          <span id="canvas-dim-info">0 × 0 px</span>
+          <span class="text-emerald-600 font-semibold">100% Uncompressed Canvas Math</span>
+        </div>
+        <canvas id="invert-canvas" class="max-w-full max-h-[600px] object-contain rounded-lg border border-[#ebebeb] shadow-xs"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Compact Eye-Catching Tools Strip at Bottom -->
+  <CompactToolsStrip locale={locale} currentToolId="invert-image" />
+</div>
+
+<script>
+  function initInvert() {
+    const dropzone = document.getElementById('invert-dropzone');
+    const fileInput = document.getElementById('invert-file-input') as HTMLInputElement;
+    const browseBtn = document.getElementById('invert-browse-btn');
+    const workspace = document.getElementById('invert-workspace');
+    const canvas = document.getElementById('invert-canvas') as HTMLCanvasElement;
+    const modePhoto = document.getElementById('mode-photographic');
+    const modeBinarize = document.getElementById('mode-binarize');
+    const sliderThresh = document.getElementById('slider-threshold') as HTMLInputElement;
+    const sliderBright = document.getElementById('slider-brightness') as HTMLInputElement;
+    const sliderContrast = document.getElementById('slider-contrast') as HTMLInputElement;
+    const threshVal = document.getElementById('thresh-val');
+    const brightVal = document.getElementById('bright-val');
+    const contrastVal = document.getElementById('contrast-val');
+    const polarityBtn = document.getElementById('invert-polarity-btn');
+    const otsuBtn = document.getElementById('otsu-auto-btn');
+    const dimInfo = document.getElementById('canvas-dim-info');
+    const sendOcrBtn = document.getElementById('send-to-ocr-btn');
+    const downloadBtn = document.getElementById('download-inverted-btn');
+    const startNewBtn = document.getElementById('invert-start-new-btn');
+    const locale = document.getElementById('invert-app')?.getAttribute('data-locale') || 'en';
+
+    let rawImage: HTMLImageElement | null = null;
+    let currentMode = 'photographic';
+    let flipPolarity = false;
+
+    // Whole box container clickable to open folder
+    dropzone?.addEventListener('click', () => {
+      fileInput?.click();
+    });
+
+    browseBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      fileInput?.click();
+    });
+
+    // Start New directly opens OS file explorer
+    startNewBtn?.addEventListener('click', () => {
+      if (fileInput) fileInput.value = '';
+      fileInput?.click();
+    });
+
+    fileInput?.addEventListener('change', () => {
+      if (fileInput.files?.[0]) handleFile(fileInput.files[0]);
+    });
+
+    window.addEventListener('paste', (e: ClipboardEvent) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (let i = 0; i < items.length; i++) {
+        if (items[i].type.startsWith('image/')) {
+          const file = items[i].getAsFile();
+          if (file) handleFile(file);
+          break;
+        }
+      }
+    });
+
+    dropzone?.addEventListener('dragover', (e) => e.preventDefault());
+    dropzone?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]);
+    });
+
+    modePhoto?.addEventListener('click', () => {
+      currentMode = 'photographic';
+      modePhoto.classList.replace('btn-ghost-sm', 'btn-app-sm');
+      modeBinarize?.classList.replace('btn-app-sm', 'btn-ghost-sm');
+      applyPixelMath();
+    });
+
+    modeBinarize?.addEventListener('click', () => {
+      currentMode = 'binarize';
+      modeBinarize.classList.replace('btn-ghost-sm', 'btn-app-sm');
+      modePhoto?.classList.replace('btn-app-sm', 'btn-ghost-sm');
+      applyPixelMath();
+    });
+
+    polarityBtn?.addEventListener('click', () => {
+      flipPolarity = !flipPolarity;
+      applyPixelMath();
+    });
+
+    otsuBtn?.addEventListener('click', () => {
+      if (!rawImage) return;
+      const otsuThresh = computeOtsuThreshold();
+      if (sliderThresh) sliderThresh.value = otsuThresh.toString();
+      if (threshVal) threshVal.textContent = otsuThresh.toString();
+      if (currentMode !== 'binarize') {
+        modeBinarize?.click();
+      } else {
+        applyPixelMath();
+      }
+    });
+
+    [sliderThresh, sliderBright, sliderContrast].forEach((slider) => {
+      slider?.addEventListener('input', () => {
+        if (threshVal) threshVal.textContent = sliderThresh.value;
+        if (brightVal) brightVal.textContent = sliderBright.value;
+        if (contrastVal) contrastVal.textContent = sliderContrast.value;
+        applyPixelMath();
+      });
+    });
+
+    function handleFile(file: File) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          rawImage = img;
+          dropzone?.classList.add('hidden');
+          workspace?.classList.remove('hidden');
+          if (dimInfo) {
+            dimInfo.textContent = `${img.naturalWidth} × ${img.naturalHeight} px (Original Native)`;
+          }
+          applyPixelMath();
+        };
+        img.src = e.target?.result as string;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function computeOtsuThreshold(): number {
+      if (!rawImage) return 128;
+      const offCanvas = document.createElement('canvas');
+      offCanvas.width = rawImage.naturalWidth;
+      offCanvas.height = rawImage.naturalHeight;
+      const ctx = offCanvas.getContext('2d');
+      if (!ctx) return 128;
+      ctx.drawImage(rawImage, 0, 0);
+      const imgData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+      const data = imgData.data;
+
+      const histogram = new Array(256).fill(0);
+      const total = data.length / 4;
+
+      for (let i = 0; i < data.length; i += 4) {
+        const gray = Math.round(0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2]);
+        histogram[gray]++;
+      }
+
+      let sum = 0;
+      for (let i = 0; i < 256; i++) sum += i * histogram[i];
+
+      let sumB = 0;
+      let wB = 0;
+      let wF = 0;
+      let varMax = 0;
+      let threshold = 128;
+
+      for (let t = 0; t < 256; t++) {
+        wB += histogram[t];
+        if (wB === 0) continue;
+        wF = total - wB;
+        if (wF === 0) break;
+
+        sumB += t * histogram[t];
+        const mB = sumB / wB;
+        const mF = (sum - sumB) / wF;
+
+        const varBetween = wB * wF * (mB - mF) * (mB - mF);
+        if (varBetween > varMax) {
+          varMax = varBetween;
+          threshold = t;
+        }
+      }
+      return threshold;
+    }
+
+    function applyPixelMath() {
+      if (!canvas || !rawImage) return;
+
+      // Preserve 100% native resolution
+      const width = rawImage.naturalWidth || rawImage.width;
+      const height = rawImage.naturalHeight || rawImage.height;
+      canvas.width = width;
+      canvas.height = height;
+
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      ctx.drawImage(rawImage, 0, 0, width, height);
+      const imageData = ctx.getImageData(0, 0, width, height);
+      const data = imageData.data;
+
+      const threshold = parseInt(sliderThresh?.value || '128');
+      const brightness = parseInt(sliderBright?.value || '0');
+      const contrast = parseInt(sliderContrast?.value || '0');
+      const factor = (259 * (contrast + 255)) / (255 * (259 - contrast));
+
+      for (let i = 0; i < data.length; i += 4) {
+        // Apply brightness and contrast
+        let r = factor * (data[i] - 128) + 128 + brightness;
+        let g = factor * (data[i + 1] - 128) + 128 + brightness;
+        let b = factor * (data[i + 2] - 128) + 128 + brightness;
+
+        r = Math.min(255, Math.max(0, r));
+        g = Math.min(255, Math.max(0, g));
+        b = Math.min(255, Math.max(0, b));
+
+        if (currentMode === 'photographic') {
+          // Negative Inversion
+          let outR = 255 - r;
+          let outG = 255 - g;
+          let outB = 255 - b;
+          if (flipPolarity) {
+            outR = 255 - outR;
+            outG = 255 - outG;
+            outB = 255 - outB;
+          }
+          data[i] = outR;
+          data[i + 1] = outG;
+          data[i + 2] = outB;
+        } else {
+          // High contrast binarization (grayscale thresholding)
+          const gray = 0.299 * r + 0.587 * g + 0.114 * b;
+          let binary = gray >= threshold ? 255 : 0;
+          if (flipPolarity) {
+            binary = 255 - binary;
+          }
+          data[i] = binary;
+          data[i + 1] = binary;
+          data[i + 2] = binary;
+        }
+        data[i + 3] = 255; // Ensure full opacity
+      }
+
+      ctx.putImageData(imageData, 0, 0);
+    }
+
+    downloadBtn?.addEventListener('click', () => {
+      if (!canvas) return;
+      canvas.toBlob((blob) => {
+        if (!blob) return;
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `imglingo-${currentMode}-native.png`;
+        a.click();
+        URL.revokeObjectURL(url);
+      }, 'image/png');
+    });
+
+    // 1-Click Handoff: Save inverted image and navigate to Image to Text tool
+    sendOcrBtn?.addEventListener('click', () => {
+      if (!canvas) return;
+      const dataUrl = canvas.toDataURL('image/png');
+      sessionStorage.setItem('imglingo_handoff_image', dataUrl);
+      window.location.href = `/${locale}/image-to-text/`;
+    });
+  }
+
+  initInvert();
+  document.addEventListener('astro:page-load', initInvert);
+</script>

@@ -1,0 +1,69 @@
+---
+import type { SupportedLocale } from '../i18n/tools';
+import { ALL_TOOL_KEYS, TOOLS_CONFIG } from '../i18n/tools';
+import { getToolUrl, useTranslations } from '../i18n/utils';
+
+interface Props {
+  locale: SupportedLocale;
+  currentToolId?: string;
+}
+
+const { locale, currentToolId } = Astro.props;
+const t = useTranslations(locale);
+
+const TOOL_ICONS: Record<string, string> = {
+  'image-to-text': '📄',
+  'image-translator': '🌐',
+  'qr-code-generator': '📱',
+  'qr-code-scanner': '🔍',
+  'invert-image': '🌓',
+  'image-to-pdf': '📑',
+  'handwriting-to-text': '✍️',
+  'text-to-image-quote': '🎨',
+};
+---
+
+<div class="mt-16 pt-10 border-t border-[#ebebeb] max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+  <div class="flex items-center justify-between mb-4">
+    <div class="flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-[#0070f3]"></span>
+      <h3 class="text-xs font-mono uppercase tracking-wider text-[#171717] font-semibold">
+        Explore All Imglingo Free Tools (100% Non-AI)
+      </h3>
+    </div>
+    <span class="text-[11px] font-mono text-[#8f8f8f] hidden sm:inline">Zero Paywalls • Zero Subscriptions</span>
+  </div>
+
+  <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-4 gap-2.5">
+    {ALL_TOOL_KEYS.map((key) => {
+      const tool = TOOLS_CONFIG[key][locale];
+      const url = getToolUrl(key, locale);
+      const isCurrent = key === currentToolId;
+      const icon = TOOL_ICONS[key] || '⚡';
+
+      return (
+        <a
+          href={url}
+          class={`group flex items-center gap-2.5 p-2.5 rounded-lg border transition-all text-left ${
+            isCurrent
+              ? 'bg-[#171717] text-white border-[#171717] shadow-xs'
+              : 'bg-white hover:bg-[#fafafa] border-[#ebebeb] hover:border-[#171717] text-[#171717]'
+          }`}
+        >
+          <span class="text-base flex-shrink-0 group-hover:scale-110 transition-transform">{icon}</span>
+          <div class="min-w-0 flex-1">
+            <div class={`text-xs font-medium truncate ${isCurrent ? 'text-white' : 'text-[#171717]'}`}>
+              {tool.name}
+            </div>
+            <div class={`text-[10px] font-mono truncate ${isCurrent ? 'text-[#a1a1a1]' : 'text-[#8f8f8f]'}`}>
+              {key === 'image-to-pdf' || key === 'invert-image' || key === 'qr-code-generator' || key === 'qr-code-scanner' || key === 'text-to-image-quote'
+                ? 'Client WASM'
+                : 'OCR Engine'}
+            </div>
+          </div>
+          {isCurrent && <span class="text-[10px] font-mono font-bold text-emerald-400">●</span>}
+        </a>
+      );
+    })}
+  </div>
+</div>

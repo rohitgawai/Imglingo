@@ -1,0 +1,68 @@
+---
+import type { SupportedLocale } from '../i18n/tools';
+import { useTranslations } from '../i18n/utils';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const t = useTranslations(locale);
+---
+
+<section id="why-non-ai" class="py-16 md:py-24 bg-[#ffffff] border-t border-b border-[#ebebeb]">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center max-w-2xl mx-auto mb-12">
+      <span class="mono-eyebrow block mb-2">Architectural Comparison</span>
+      <h2 class="heading-lg text-[#171717] mb-3">Why Imglingo Crushes Legacy Ad-Filled Tools</h2>
+      <p class="text-sm text-[#4d4d4d]">
+        Competitors charge $10–$30/month subscriptions for basic features, display aggressive ad networks, and upload your sensitive data. Here is how Imglingo is different.
+      </p>
+    </div>
+
+    <!-- Comparison Table (Geist Clean Aesthetic) -->
+    <div class="overflow-x-auto">
+      <table class="w-full text-left text-xs sm:text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-[#ebebeb] text-[#8f8f8f] font-mono text-[11px] uppercase tracking-wider">
+            <th class="py-3 px-4">Feature / Capability</th>
+            <th class="py-3 px-4 text-[#8f8f8f]">Legacy Tools (e.g. imagetotext.info)</th>
+            <th class="py-3 px-4 text-[#171717] font-semibold bg-[#fafafa] rounded-t-lg">Imglingo</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#ebebeb] text-[#4d4d4d]">
+          <tr>
+            <td class="py-3.5 px-4 font-medium text-[#171717]">Document Privacy</td>
+            <td class="py-3.5 px-4 text-[#ee0000]">Sent to remote cloud servers</td>
+            <td class="py-3.5 px-4 font-semibold text-emerald-700 bg-[#fafafa]">100% Local Browser / Zero Data Retention</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 font-medium text-[#171717]">Table & Formatting Export</td>
+            <td class="py-3.5 px-4 text-[#ee0000]">Paywalled or restricted</td>
+            <td class="py-3.5 px-4 font-semibold text-emerald-700 bg-[#fafafa]">Free Markdown, HTML, CSV, DOCX</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 font-medium text-[#171717]">Draft & History Access</td>
+            <td class="py-3.5 px-4 text-[#ee0000]">Locked behind "Upgrade to Pro"</td>
+            <td class="py-3.5 px-4 font-semibold text-emerald-700 bg-[#fafafa]">100% Free Local Browser Storage</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 font-medium text-[#171717]">User Interface Quality</td>
+            <td class="py-3.5 px-4 text-[#ee0000]">Aggressive ad banners, popups, cookie walls</td>
+            <td class="py-3.5 px-4 font-semibold text-emerald-700 bg-[#fafafa]">Zero Ads, Vercel Geist Minimalist Design</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 font-medium text-[#171717]">QR Code Expiration</td>
+            <td class="py-3.5 px-4 text-[#ee0000]">Deceptive redirect traps that expire after 14 days</td>
+            <td class="py-3.5 px-4 font-semibold text-emerald-700 bg-[#fafafa]">100% Static Lifetime (Never Expire)</td>
+          </tr>
+          <tr>
+            <td class="py-3.5 px-4 font-medium text-[#171717]">Server Bandwidth Bill</td>
+            <td class="py-3.5 px-4 text-[#8f8f8f]">High multi-thousand $/mo cloud bills</td>
+            <td class="py-3.5 px-4 font-semibold text-emerald-700 bg-[#fafafa] rounded-b-lg">Zero Cost (Client-Side WASM / Canvas)</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
