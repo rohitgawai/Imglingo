@@ -91,7 +91,7 @@ const t = useTranslations(locale);
           <!-- Start New Button: Opens folder directly -->
           <button type="button" id="start-new-btn" class="btn-ghost-sm text-xs font-medium text-[#ee0000] hover:border-[#ee0000] flex items-center gap-1" title="Select another file directly">
             <span>+</span>
-            <span>Start New (Browse)</span>
+            <span>Start New</span>
           </button>
         </div>
       </div>
@@ -194,6 +194,7 @@ const t = useTranslations(locale);
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <script>
+  import { consumeHandoffFiles } from '../../utils/handoff';
   declare const Tesseract: any;
 
   function initOCR() {
@@ -290,20 +291,22 @@ const t = useTranslations(locale);
       }
     });
 
-    // Check if handed off from Invert Image tool
-    const handoff = sessionStorage.getItem('imglingo_handoff_image');
-    if (handoff) {
-      sessionStorage.removeItem('imglingo_handoff_image');
-      const img = new Image();
-      img.onload = () => {
-        currentRawImage = img;
-        dropzone?.classList.add('hidden');
-        workspace?.classList.remove('hidden');
-        renderPristinePreview();
-        runIntelligentOCR();
-      };
-      img.src = handoff;
-    }
+    // Global dynamic file-drop event listener
+    window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
+      const droppedFiles = e.detail?.files as File[];
+      if (droppedFiles?.[0]) {
+        handleImageFile(droppedFiles[0]);
+      }
+    }) as EventListener);
+
+    // Check if handed off from Invert Image tool or homepage drop
+    consumeHandoffFiles()
+      .then((handedFiles) => {
+        if (handedFiles && handedFiles[0]) {
+          handleImageFile(handedFiles[0]);
+        }
+      })
+      .catch((err) => console.error('Handoff error:', err));
 
     function handleImageFile(file: File) {
       if (!file.type.startsWith('image/')) return;

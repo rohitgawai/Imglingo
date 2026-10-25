@@ -115,6 +115,8 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
 </div>
 
 <script>
+  import { consumeHandoffFiles } from '../../utils/handoff';
+
   function initInvert() {
     const dropzone = document.getElementById('invert-dropzone');
     const fileInput = document.getElementById('invert-file-input') as HTMLInputElement;
@@ -173,11 +175,27 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
       }
     });
 
-    dropzone?.addEventListener('dragover', (e) => e.preventDefault());
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
       if (e.dataTransfer?.files?.[0]) handleFile(e.dataTransfer.files[0]);
     });
+
+    // Global dynamic file-drop event listener
+    window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
+      const droppedFiles = e.detail?.files as File[];
+      if (droppedFiles?.[0]) {
+        handleFile(droppedFiles[0]);
+      }
+    }) as EventListener);
+
+    // Check for handoff from homepage or other tools
+    consumeHandoffFiles()
+      .then((handedFiles) => {
+        if (handedFiles && handedFiles[0]) {
+          handleFile(handedFiles[0]);
+        }
+      })
+      .catch((err) => console.error('Handoff error:', err));
 
     modePhoto?.addEventListener('click', () => {
       currentMode = 'photographic';

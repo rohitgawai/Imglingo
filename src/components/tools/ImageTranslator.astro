@@ -81,7 +81,7 @@ const t = useTranslations(locale);
           </button>
           <button type="button" id="trans-clear-btn" class="btn-ghost-sm text-xs text-[#ee0000] hover:border-[#ee0000] flex items-center gap-1" title="Select another file directly">
             <span>+</span>
-            <span>Start New (Browse)</span>
+            <span>Start New</span>
           </button>
         </div>
       </div>
@@ -136,6 +136,7 @@ const t = useTranslations(locale);
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <script>
+  import { consumeHandoffFiles } from '../../utils/handoff';
   declare const Tesseract: any;
 
   function initTranslator() {
@@ -201,11 +202,27 @@ const t = useTranslations(locale);
       }
     });
 
-    dropzone?.addEventListener('dragover', (e) => e.preventDefault());
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
       if (e.dataTransfer?.files?.[0]) loadImage(e.dataTransfer.files[0]);
     });
+
+    // Global dynamic file-drop event listener
+    window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
+      const droppedFiles = e.detail?.files as File[];
+      if (droppedFiles?.[0]) {
+        loadImage(droppedFiles[0]);
+      }
+    }) as EventListener);
+
+    // Check for handoff from homepage or other tools
+    consumeHandoffFiles()
+      .then((handedFiles) => {
+        if (handedFiles && handedFiles[0]) {
+          loadImage(handedFiles[0]);
+        }
+      })
+      .catch((err) => console.error('Handoff error:', err));
 
     function loadImage(file: File) {
       const reader = new FileReader();

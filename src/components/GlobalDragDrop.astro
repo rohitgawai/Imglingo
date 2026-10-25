@@ -1,0 +1,352 @@
+---
+import type { SupportedLocale } from '../i18n/tools';
+import { TOOLS_CONFIG } from '../i18n/tools';
+
+interface Props {
+  locale: SupportedLocale;
+  currentToolId?: string;
+}
+
+const { locale, currentToolId } = Astro.props;
+
+// Tool titles and icons for localized context-aware overlay
+const TOOL_METADATA: Record<string, { title: string; subtitle: string; icon: string }> = {
+  'image-to-pdf': {
+    title: 'Drop Images into Image to PDF',
+    subtitle: 'Release anywhere to append pages directly to your PDF document',
+    icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z'
+  },
+  'image-to-text': {
+    title: 'Drop Image to Extract Text',
+    subtitle: 'Instant high-accuracy OCR text & table extraction',
+    icon: 'M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12'
+  },
+  'image-translator': {
+    title: 'Drop Image to Translate',
+    subtitle: 'Seamless inpainting and text translation without white boxes',
+    icon: 'M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129'
+  },
+  'invert-image': {
+    title: 'Drop Image to Invert Colors',
+    subtitle: 'Instant photographic negative and OCR binarization',
+    icon: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z'
+  },
+  'qr-code-scanner': {
+    title: 'Drop Image to Scan QR Code',
+    subtitle: 'Instant offline QR code reader & link inspector',
+    icon: 'M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z'
+  },
+  'handwriting-to-text': {
+    title: 'Drop Handwriting Image',
+    subtitle: 'Extract handwritten notes, cursive, and formulas',
+    icon: 'M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z'
+  }
+};
+
+const activeToolInfo = currentToolId ? TOOL_METADATA[currentToolId] : null;
+
+// All 6 image processing tools with localized paths
+const ALL_ROUTING_TOOLS = [
+  {
+    id: 'image-to-pdf',
+    name: TOOLS_CONFIG['image-to-pdf']?.[locale]?.name || 'Image to PDF',
+    desc: 'Multi-image PDF merge & reorder',
+    icon: '📄',
+    url: `/${locale}/${TOOLS_CONFIG['image-to-pdf']?.[locale]?.slug || 'image-to-pdf'}`
+  },
+  {
+    id: 'image-to-text',
+    name: TOOLS_CONFIG['image-to-text']?.[locale]?.name || 'Image to Text',
+    desc: 'OCR plain text, tables & DOCX',
+    icon: '📝',
+    url: `/${locale}/${TOOLS_CONFIG['image-to-text']?.[locale]?.slug || 'image-to-text'}`
+  },
+  {
+    id: 'image-translator',
+    name: TOOLS_CONFIG['image-translator']?.[locale]?.name || 'Image Translator',
+    desc: 'Telea inpainting translation',
+    icon: '🌐',
+    url: `/${locale}/${TOOLS_CONFIG['image-translator']?.[locale]?.slug || 'image-translator'}`
+  },
+  {
+    id: 'invert-image',
+    name: TOOLS_CONFIG['invert-image']?.[locale]?.name || 'Invert Image',
+    desc: 'Negative & OCR binarization',
+    icon: '🎨',
+    url: `/${locale}/${TOOLS_CONFIG['invert-image']?.[locale]?.slug || 'invert-image'}`
+  },
+  {
+    id: 'qr-code-scanner',
+    name: TOOLS_CONFIG['qr-code-scanner']?.[locale]?.name || 'QR Scanner',
+    desc: 'Scan QR from file or clipboard',
+    icon: '🔍',
+    url: `/${locale}/${TOOLS_CONFIG['qr-code-scanner']?.[locale]?.slug || 'qr-code-scanner'}`
+  },
+  {
+    id: 'handwriting-to-text',
+    name: TOOLS_CONFIG['handwriting-to-text']?.[locale]?.name || 'Handwriting OCR',
+    desc: 'Notes & cursive segmentation',
+    icon: '✍️',
+    url: `/${locale}/${TOOLS_CONFIG['handwriting-to-text']?.[locale]?.slug || 'handwriting-to-text'}`
+  },
+];
+
+const alternativeTools = currentToolId
+  ? ALL_ROUTING_TOOLS.filter(t => t.id !== currentToolId)
+  : ALL_ROUTING_TOOLS;
+---
+
+<!-- Global Dynamic Drag & Drop Overlay (Desktop & All Viewports) -->
+<div
+  id="imglingo-global-drag-overlay"
+  class="fixed inset-0 z-[100] bg-[#171717]/85 backdrop-blur-md flex flex-col items-center justify-center text-white opacity-0 pointer-events-none transition-all duration-200 select-none p-4 sm:p-6"
+  data-has-active-tool={currentToolId && activeToolInfo ? 'true' : 'false'}
+  data-current-tool-id={currentToolId || ''}
+  data-locale={locale}
+>
+  <div
+    id="global-drag-card"
+    class="p-6 sm:p-8 rounded-3xl border-2 border-dashed border-white/60 bg-white/10 flex flex-col items-center gap-5 max-w-2xl w-full text-center transform scale-95 transition-transform shadow-2xl backdrop-blur-sm"
+  >
+    {activeToolInfo ? (
+      <>
+        <!-- Tool-Specific Dynamic Drop Overlay -->
+        <div class="w-16 h-16 rounded-2xl bg-white text-[#171717] flex items-center justify-center shadow-lg animate-bounce">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={activeToolInfo.icon} />
+          </svg>
+        </div>
+        <div>
+          <h3 id="drag-overlay-heading" class="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">
+            {activeToolInfo.title}
+          </h3>
+          <p id="drag-overlay-subheading" class="text-sm sm:text-base text-white/80 max-w-md mx-auto">
+            {activeToolInfo.subtitle}
+          </p>
+        </div>
+
+        <div class="px-4 py-1.5 rounded-full bg-white/20 text-xs font-mono font-medium text-white/95 border border-white/20">
+          ✨ Release anywhere on the screen to process
+        </div>
+
+        <!-- Quick Switcher: Drop onto alternative tools if desired -->
+        <div class="w-full pt-4 border-t border-white/15 flex flex-col items-center gap-2.5">
+          <span class="text-xs font-medium text-white/60">Or drop directly onto another tool:</span>
+          <div class="flex flex-wrap items-center justify-center gap-2 w-full">
+            {alternativeTools.map((tool) => (
+              <div
+                class="global-tool-target px-3 py-1.5 rounded-xl border border-white/20 bg-white/10 hover:bg-white hover:text-[#171717] hover:border-white transition-all cursor-pointer flex items-center gap-1.5 text-xs font-semibold group"
+                data-target-tool={tool.id}
+                data-tool-name={tool.name}
+                data-tool-url={tool.url}
+              >
+                <span class="text-sm group-hover:scale-110 transition-transform">{tool.icon}</span>
+                <span>{tool.name}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </>
+    ) : (
+      <>
+        <!-- Homepage / Multi-Tool Dynamic Drop Overlay -->
+        <div class="w-16 h-16 rounded-2xl bg-white text-[#171717] flex items-center justify-center shadow-lg animate-bounce">
+          <svg class="w-8 h-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+          </svg>
+        </div>
+        <div>
+          <h3 id="drag-overlay-heading" class="text-2xl sm:text-3xl font-bold tracking-tight text-white mb-2">
+            Drop Image into Any Tool
+          </h3>
+          <p id="drag-overlay-subheading" class="text-xs sm:text-sm text-white/80 max-w-lg mx-auto">
+            Hover over a tool card to select, or release anywhere to open OCR
+          </p>
+        </div>
+
+        <!-- 6 Tool Drop Target Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-3 gap-3 w-full pt-2">
+          {ALL_ROUTING_TOOLS.map((tool) => (
+            <div
+              class="global-tool-target p-3.5 sm:p-4 rounded-2xl border border-white/20 bg-white/10 hover:bg-white hover:text-[#171717] hover:border-white transition-all cursor-pointer flex flex-col items-center justify-center gap-2 text-center group"
+              data-target-tool={tool.id}
+              data-tool-name={tool.name}
+              data-tool-url={tool.url}
+            >
+              <span class="text-2xl group-hover:scale-125 transition-transform">{tool.icon}</span>
+              <div class="flex flex-col items-center">
+                <span class="text-xs sm:text-sm font-bold tracking-tight">{tool.name}</span>
+                <span class="text-[10px] text-white/70 group-hover:text-[#737373] mt-0.5 line-clamp-1">{tool.desc}</span>
+              </div>
+            </div>
+          ))}
+        </div>
+      </>
+    )}
+  </div>
+</div>
+
+<script>
+  import { storeHandoffFiles } from '../utils/handoff';
+
+  function initGlobalDragDrop() {
+    const overlay = document.getElementById('imglingo-global-drag-overlay');
+    const card = document.getElementById('global-drag-card');
+    const heading = document.getElementById('drag-overlay-heading');
+    const initialHeadingText = heading?.textContent || '';
+    const hasActiveTool = overlay?.getAttribute('data-has-active-tool') === 'true';
+    const locale = overlay?.getAttribute('data-locale') || 'en';
+
+    let dragCounter = 0;
+    let hoveredToolTarget: HTMLElement | null = null;
+    let isInternalDrag = false;
+
+    // Track any drag operation that originates inside the web page (e.g. reordering thumbnails)
+    window.addEventListener('dragstart', () => {
+      isInternalDrag = true;
+    });
+
+    window.addEventListener('dragend', () => {
+      isInternalDrag = false;
+      hideOverlay();
+    });
+
+    // Safety resets
+    window.addEventListener('pointerup', () => { isInternalDrag = false; });
+    window.addEventListener('mouseup', () => { isInternalDrag = false; });
+    window.addEventListener('blur', () => { isInternalDrag = false; hideOverlay(); });
+
+    function isFilesDrag(e: DragEvent): boolean {
+      // 1. Never trigger on internal drags originating from within our own application
+      if (isInternalDrag) return false;
+      if (!e.dataTransfer) return false;
+
+      const types = Array.from(e.dataTransfer.types || []);
+
+      // 2. Reject internal card reordering custom type
+      if (types.includes('application/x-imglingo-card')) return false;
+
+      // 3. Must be an external file drag from the OS
+      return types.includes('Files');
+    }
+
+    function showOverlay() {
+      if (isInternalDrag) return;
+      overlay?.classList.remove('opacity-0', 'pointer-events-none');
+      overlay?.classList.add('pointer-events-auto');
+      card?.classList.remove('scale-95');
+      card?.classList.add('scale-100');
+    }
+
+    function hideOverlay() {
+      dragCounter = 0;
+      overlay?.classList.add('opacity-0', 'pointer-events-none');
+      overlay?.classList.remove('pointer-events-auto');
+      card?.classList.remove('scale-100');
+      card?.classList.add('scale-95');
+      clearHoveredTarget();
+    }
+
+    function clearHoveredTarget() {
+      if (hoveredToolTarget) {
+        hoveredToolTarget.classList.remove('bg-white', 'text-[#171717]', 'scale-105', 'shadow-2xl', 'ring-2', 'ring-white');
+        hoveredToolTarget = null;
+      }
+      if (heading) {
+        heading.textContent = initialHeadingText;
+      }
+    }
+
+    window.addEventListener('dragenter', (e) => {
+      if (!isFilesDrag(e)) return;
+      dragCounter++;
+      if (dragCounter === 1) {
+        showOverlay();
+      }
+    });
+
+    window.addEventListener('dragover', (e) => {
+      if (!isFilesDrag(e)) return;
+      e.preventDefault();
+      if (e.dataTransfer) {
+        e.dataTransfer.dropEffect = 'copy';
+      }
+
+      // Check which tool target card is under the dragging cursor
+      const elem = document.elementFromPoint(e.clientX, e.clientY);
+      const targetCard = elem?.closest('.global-tool-target') as HTMLElement | null;
+
+      if (targetCard !== hoveredToolTarget) {
+        clearHoveredTarget();
+        if (targetCard) {
+          hoveredToolTarget = targetCard;
+          targetCard.classList.add('bg-white', 'text-[#171717]', 'scale-105', 'shadow-2xl', 'ring-2', 'ring-white');
+          const toolName = targetCard.getAttribute('data-tool-name');
+          if (heading && toolName) {
+            heading.textContent = `Drop to Open in ${toolName}`;
+          }
+        }
+      }
+    });
+
+    window.addEventListener('dragleave', (e) => {
+      if (!isFilesDrag(e)) return;
+      dragCounter--;
+      // If cursor leaves viewport or counter reaches zero
+      if (dragCounter <= 0 || (e.clientX === 0 && e.clientY === 0)) {
+        hideOverlay();
+      }
+    });
+
+    window.addEventListener('drop', async (e) => {
+      if (!isFilesDrag(e)) return;
+      e.preventDefault();
+
+      const files = e.dataTransfer?.files ? Array.from(e.dataTransfer.files) : [];
+      const chosenTarget = hoveredToolTarget;
+      hideOverlay();
+
+      if (files.length === 0) return;
+
+      // 1. If dropped directly onto a specific tool card/chip
+      if (chosenTarget) {
+        const targetUrl = chosenTarget.getAttribute('data-tool-url');
+        if (targetUrl) {
+          await storeHandoffFiles(files);
+          window.location.href = targetUrl;
+          return;
+        }
+      }
+
+      // 2. If dropped anywhere on a tool page with no specific alternative tool targeted
+      if (hasActiveTool) {
+        window.dispatchEvent(
+          new CustomEvent('imglingo:file-drop', {
+            detail: { files },
+          })
+        );
+        return;
+      }
+
+      // 3. If dropped on homepage/non-tool page without targeting a card:
+      // Smart default: multiple files -> Image to PDF; single file -> Image to Text OCR
+      let targetSlug = 'image-to-text';
+      if (files.length > 1) {
+        targetSlug = 'image-to-pdf';
+      }
+      const targetUrl = `/${locale}/${targetSlug}`;
+
+      await storeHandoffFiles(files);
+      window.location.href = targetUrl;
+    });
+
+    // Cleanup listeners if window blurs or escape key is pressed
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideOverlay();
+    });
+    window.addEventListener('blur', hideOverlay);
+  }
+
+  initGlobalDragDrop();
+  document.addEventListener('astro:page-load', initGlobalDragDrop);
+</script>

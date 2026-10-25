@@ -156,6 +156,7 @@ const t = useTranslations(locale);
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 
 <script>
+  import { consumeHandoffFiles } from '../../utils/handoff';
   declare const Tesseract: any;
 
   function initHandwriting() {
@@ -216,11 +217,27 @@ const t = useTranslations(locale);
       }
     });
 
-    dropzone?.addEventListener('dragover', (e) => e.preventDefault());
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
       if (e.dataTransfer?.files?.[0]) loadFile(e.dataTransfer.files[0]);
     });
+
+    // Global dynamic file-drop event listener
+    window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
+      const droppedFiles = e.detail?.files as File[];
+      if (droppedFiles?.[0]) {
+        loadFile(droppedFiles[0]);
+      }
+    }) as EventListener);
+
+    // Check for handoff from homepage or other tools
+    consumeHandoffFiles()
+      .then((handedFiles) => {
+        if (handedFiles && handedFiles[0]) {
+          loadFile(handedFiles[0]);
+        }
+      })
+      .catch((err) => console.error('Handoff error:', err));
 
     [radiusSlider, offsetSlider].forEach(s => {
       s?.addEventListener('input', () => {

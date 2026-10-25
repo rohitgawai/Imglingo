@@ -4,6 +4,7 @@ import { useTranslations, supportedLocales, getEquivalentUrl } from '../i18n/uti
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import HistoryDrawer from '../components/HistoryDrawer.astro';
+import GlobalDragDrop from '../components/GlobalDragDrop.astro';
 import '../styles/global.css';
 
 interface Props {
@@ -68,5 +69,6 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
 
     <Footer locale={locale} />
     <HistoryDrawer locale={locale} />
+    <GlobalDragDrop locale={locale} currentToolId={currentToolId} />
   </body>
 </html>

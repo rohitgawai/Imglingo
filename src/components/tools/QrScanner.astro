@@ -130,6 +130,7 @@ const t = useTranslations(locale);
 
 <script>
   import jsQR from 'jsqr';
+  import { consumeHandoffFiles } from '../../utils/handoff';
 
   function initScanner() {
     const fileTab = document.getElementById('scanner-mode-file');
@@ -292,11 +293,27 @@ const t = useTranslations(locale);
       }
     }
 
-    dropzone?.addEventListener('dragover', (e) => e.preventDefault());
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
       if (e.dataTransfer?.files?.[0]) scanImageFile(e.dataTransfer.files[0]);
     });
+
+    // Global dynamic file-drop event listener
+    window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
+      const droppedFiles = e.detail?.files as File[];
+      if (droppedFiles?.[0]) {
+        scanImageFile(droppedFiles[0]);
+      }
+    }) as EventListener);
+
+    // Check for handoff from homepage or other tools
+    consumeHandoffFiles()
+      .then((handedFiles) => {
+        if (handedFiles && handedFiles[0]) {
+          scanImageFile(handedFiles[0]);
+        }
+      })
+      .catch((err) => console.error('Handoff error:', err));
 
     function scanImageFile(file: File) {
       const reader = new FileReader();

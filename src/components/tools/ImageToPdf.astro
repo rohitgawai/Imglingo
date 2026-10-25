@@ -11,10 +11,10 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="pdf-app" data-locale={locale}>
-  <!-- Header Info -->
-  <div class="text-center max-w-3xl mx-auto mb-8">
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
+<div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-10 transition-all" id="pdf-app" data-locale={locale}>
+  <!-- Header Info (Hidden when files are uploaded so user immediately sees the workspace at the very top) -->
+  <div class="text-center max-w-3xl mx-auto mb-8" id="pdf-intro-header">
+    <div class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
       <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
       100% Private / No Server Upload — PDF Generates Inside Your Browser
     </div>
@@ -25,7 +25,7 @@ const t = useTranslations(locale);
   </div>
 
   <div class="space-y-6">
-    <!-- Dropzone Area (Whole Container Clickable per Point 11) -->
+    <!-- Initial Upload Dropzone Area (Visible when empty) -->
     <div
       id="pdf-dropzone"
       class="hairline-card p-10 sm:p-14 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer rounded-xl group relative select-none"
@@ -45,64 +45,267 @@ const t = useTranslations(locale);
       </div>
     </div>
 
-    <!-- PDF Settings & Thumbnail Gallery (Hidden until images loaded) -->
-    <div id="pdf-workspace" class="hidden space-y-6">
-      <!-- Toolbar Settings -->
-      <div class="hairline-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-white">
-        <!-- Presets -->
-        <div class="flex flex-wrap items-center gap-4 text-xs">
-          <div class="flex items-center gap-2">
-            <label for="pdf-page-size" class="font-mono text-[#8f8f8f] uppercase">Page Size:</label>
-            <select id="pdf-page-size" class="px-2.5 py-1.5 bg-[#fafafa] border border-[#ebebeb] rounded-md font-medium text-[#171717]">
-              <option value="a4" selected>A4 Standard</option>
-              <option value="letter">US Letter</option>
-              <option value="fit">Fit to Image Size</option>
-            </select>
+    <!-- 2-COLUMN WORKSTATION LAYOUT (Visible when images loaded) -->
+    <div id="pdf-workspace" class="hidden">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        
+        <!-- LEFT COLUMN (8 cols): Staging & Reordering Workspace -->
+        <div class="lg:col-span-8 space-y-4">
+          
+          <!-- Mobile Collapsible Options Button & Panel (Competitor Image 2 style: condenses settings so user directly sees images & CTA) -->
+          <div class="lg:hidden">
+            <button
+              type="button"
+              id="mobile-options-toggle-btn"
+              class="w-full py-2.5 px-3.5 rounded-xl border border-[#ebebeb] bg-white hover:bg-[#fafafa] flex items-center justify-between text-xs font-semibold text-[#171717] transition-all shadow-2xs cursor-pointer select-none"
+            >
+              <div class="flex items-center gap-2">
+                <svg class="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+                </svg>
+                <span>Options</span>
+              </div>
+              <div class="flex items-center gap-1.5 text-[11px] font-normal text-[#8f8f8f]">
+                <span id="mobile-options-summary">Portrait • A4 • No Margin</span>
+                <svg id="mobile-options-chevron" class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
+
+            <!-- Collapsible Mobile Options Panel -->
+            <div id="mobile-options-panel" class="hidden mt-2 p-4 bg-white rounded-xl border border-[#ebebeb] shadow-xs space-y-3.5">
+              <!-- Mobile Orientation -->
+              <div class="space-y-1.5">
+                <label class="block text-xs font-medium text-[#171717]">Page Orientation</label>
+                <div class="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    class="mobile-orient-btn p-2 rounded-lg border-2 border-[#171717] bg-white flex items-center justify-center gap-2 text-xs font-semibold text-[#171717] cursor-pointer"
+                    data-orientation="portrait"
+                  >
+                    <span>🖹 Portrait</span>
+                  </button>
+                  <button
+                    type="button"
+                    class="mobile-orient-btn p-2 rounded-lg border border-[#e5e5e5] bg-[#fafafa] flex items-center justify-center gap-2 text-xs font-medium text-[#737373] cursor-pointer"
+                    data-orientation="landscape"
+                  >
+                    <span>🖺 Landscape</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Mobile Page Size -->
+              <div class="space-y-1">
+                <label for="mobile-pdf-page-size" class="block text-xs font-medium text-[#171717]">Page Size</label>
+                <select
+                  id="mobile-pdf-page-size"
+                  class="w-full px-2.5 py-1.5 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] cursor-pointer"
+                >
+                  <option value="a4" selected>A4 (210 × 297 mm)</option>
+                  <option value="letter">US Letter (8.5 × 11 in)</option>
+                  <option value="fit">Fit to Image Size</option>
+                </select>
+              </div>
+
+              <!-- Mobile Margin -->
+              <div class="space-y-1">
+                <label for="mobile-pdf-margins" class="block text-xs font-medium text-[#171717]">Page Margin</label>
+                <select
+                  id="mobile-pdf-margins"
+                  class="w-full px-2.5 py-1.5 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] cursor-pointer"
+                >
+                  <option value="none" selected>No Margin</option>
+                  <option value="small">Small Margin (18pt)</option>
+                  <option value="big">Big Margin (36pt)</option>
+                </select>
+              </div>
+
+              <!-- Mobile Merge Checkbox -->
+              <div class="pt-1">
+                <label class="flex items-center gap-2 cursor-pointer select-none text-xs text-[#171717]">
+                  <input
+                    type="checkbox"
+                    id="mobile-pdf-merge-checkbox"
+                    checked
+                    class="w-4 h-4 rounded text-black border-[#d4d4d4] focus:ring-black accent-black cursor-pointer"
+                  />
+                  <span>Merge all images in one PDF file</span>
+                </label>
+              </div>
+            </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <label for="pdf-orientation" class="font-mono text-[#8f8f8f] uppercase">Orientation:</label>
-            <select id="pdf-orientation" class="px-2.5 py-1.5 bg-[#fafafa] border border-[#ebebeb] rounded-md font-medium text-[#171717]">
-              <option value="portrait" selected>Portrait</option>
-              <option value="landscape">Landscape</option>
-            </select>
+          <!-- Contained Thumbnail Gallery Card -->
+          <div class="hairline-card p-4 sm:p-5 bg-white space-y-3 rounded-xl border border-[#ebebeb]">
+            <!-- Header bar: Visible on mobile and desktop -->
+            <div class="flex items-center justify-between pb-3 border-b border-[#ebebeb]">
+              <!-- Left: Pages and count -->
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#fafafa] border border-[#e5e5e5] text-xs font-semibold text-[#171717]">
+                  <svg class="w-3.5 h-3.5 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                  </svg>
+                  <span><span id="page-count" class="font-bold text-[#171717]">0</span> Pages</span>
+                </span>
+              </div>
+
+              <!-- Right: Upload Files Button (Removes upper container and saves space) -->
+              <button
+                type="button"
+                id="pdf-add-files-btn"
+                class="btn-ghost-sm text-xs font-semibold text-[#171717] hover:border-[#171717] hover:bg-[#fafafa] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4d4d4] transition-all cursor-pointer shadow-2xs"
+                title="Upload more images to this PDF"
+              >
+                <svg class="w-3.5 h-3.5 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
+                </svg>
+                <span>Upload Files</span>
+              </button>
+            </div>
+
+            <!-- Scrollable Grid Container:
+                 - Mobile: max-h-[370px] (shows 1.5 image rows)
+                 - Desktop: max-h-[520px] (capped at up to 2 rows; scrollbar indicates extra rows to scroll) -->
+            <div class="max-h-[370px] sm:max-h-[520px] overflow-y-auto pr-1" id="pdf-grid-scroll-box">
+              <div id="pdf-thumbnail-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 p-1">
+                <!-- Dynamically populated page cards (4 columns on desktop) -->
+              </div>
+            </div>
+
+            <!-- Bottom Staging Bar: Clear All on left, 'Drag images to reorder' on desktop, Download Button on right for mobile -->
+            <div class="pt-3 border-t border-[#ebebeb] flex items-center justify-between gap-3">
+              <button
+                type="button"
+                id="pdf-clear-all"
+                class="btn-ghost-sm text-xs text-[#ee0000] hover:border-[#ee0000] flex items-center gap-1.5 cursor-pointer shrink-0"
+                title="Clear all images and start over"
+              >
+                <svg class="w-3.5 h-3.5 text-[#ee0000]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                </svg>
+                <span>Clear All</span>
+              </button>
+
+              <!-- Drag to reorder instruction: replaces bottom right rotate tip on desktop -->
+              <span class="hidden sm:inline-flex items-center gap-1.5 text-[11px] text-[#8f8f8f] font-mono select-none">
+                <svg class="w-3.5 h-3.5 text-[#a3a3a3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+                </svg>
+                Drag images to reorder
+              </span>
+
+              <!-- Mobile Direct Download CTA Button (Directly visible next to Clear All, matching competitor Image 2) -->
+              <button
+                type="button"
+                id="mobile-generate-pdf-btn"
+                class="lg:hidden flex-1 sm:flex-initial py-2 px-3.5 rounded-lg bg-[#171717] hover:bg-black text-white font-semibold text-xs transition-all shadow-xs flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg class="w-3.5 h-3.5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span class="mobile-generate-btn-text">Download PDF</span>
+              </button>
+            </div>
           </div>
 
-          <div class="flex items-center gap-2">
-            <label for="pdf-margins" class="font-mono text-[#8f8f8f] uppercase">Margins:</label>
-            <select id="pdf-margins" class="px-2.5 py-1.5 bg-[#fafafa] border border-[#ebebeb] rounded-md font-medium text-[#171717]">
-              <option value="none">No Margins</option>
-              <option value="small" selected>Small (20pt)</option>
-              <option value="normal">Normal (40pt)</option>
-            </select>
+        </div>
+
+        <!-- RIGHT COLUMN (4 cols): Sticky Controls & CTA (Desktop only: hidden on mobile so mobile user directly sees images & CTA) -->
+        <div class="hidden lg:block lg:col-span-4 lg:sticky lg:top-6 space-y-4">
+          <div class="hairline-card p-5 bg-white space-y-5 rounded-xl border border-[#ebebeb] shadow-xs">
+            <!-- PDF Settings Header -->
+            <h3 class="text-xs font-mono uppercase tracking-wider text-[#8f8f8f] pb-2 border-b border-[#ebebeb]">PDF Settings</h3>
+
+            <!-- Page Orientation: Visual Toggle Cards (like competitor) -->
+            <div class="space-y-2">
+              <label class="block text-xs font-medium text-[#171717]">Page Orientation</label>
+              <div class="grid grid-cols-2 gap-2" id="orientation-toggle-group">
+                <button
+                  type="button"
+                  id="orient-portrait-btn"
+                  class="orient-btn p-3 rounded-lg border-2 border-[#171717] bg-white flex flex-col items-center justify-center gap-1.5 transition-all text-center relative cursor-pointer"
+                  data-orientation="portrait"
+                >
+                  <div class="w-5 h-7 border-2 border-[#171717] rounded-xs flex items-center justify-center">
+                    <span class="w-2.5 h-1 bg-[#171717] rounded-xs"></span>
+                  </div>
+                  <span class="text-xs font-semibold text-[#171717]">Portrait</span>
+                  <span class="w-2 h-2 rounded-full bg-[#171717] absolute top-2 right-2"></span>
+                </button>
+
+                <button
+                  type="button"
+                  id="orient-landscape-btn"
+                  class="orient-btn p-3 rounded-lg border border-[#e5e5e5] bg-[#fafafa] hover:border-[#a3a3a3] flex flex-col items-center justify-center gap-1.5 transition-all text-center relative cursor-pointer"
+                  data-orientation="landscape"
+                >
+                  <div class="w-7 h-5 border-2 border-[#8f8f8f] rounded-xs flex items-center justify-center">
+                    <span class="w-1 h-2.5 bg-[#8f8f8f] rounded-xs"></span>
+                  </div>
+                  <span class="text-xs font-medium text-[#737373]">Landscape</span>
+                  <span class="w-2 h-2 rounded-full border border-[#d4d4d4] absolute top-2 right-2"></span>
+                </button>
+              </div>
+              <input type="hidden" id="pdf-orientation" value="portrait" />
+            </div>
+
+            <!-- Page Size -->
+            <div class="space-y-1.5">
+              <label for="pdf-page-size" class="block text-xs font-medium text-[#171717]">Page Size</label>
+              <select
+                id="pdf-page-size"
+                class="w-full px-3 py-2 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] focus:outline-hidden focus:border-[#171717] cursor-pointer"
+              >
+                <option value="a4" selected>A4 (210 × 297 mm)</option>
+                <option value="letter">US Letter (8.5 × 11 in)</option>
+                <option value="fit">Fit to Image Size</option>
+              </select>
+            </div>
+
+            <!-- Page Margin (Default: No Margin) -->
+            <div class="space-y-1.5">
+              <label for="pdf-margins" class="block text-xs font-medium text-[#171717]">Page Margin</label>
+              <select
+                id="pdf-margins"
+                class="w-full px-3 py-2 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] focus:outline-hidden focus:border-[#171717] cursor-pointer"
+              >
+                <option value="none" selected>No Margin</option>
+                <option value="small">Small Margin (18pt)</option>
+                <option value="big">Big Margin (36pt)</option>
+              </select>
+            </div>
+
+            <!-- Merge All Checkbox -->
+            <div class="pt-1">
+              <label class="flex items-center gap-2 cursor-pointer select-none text-xs text-[#171717]">
+                <input
+                  type="checkbox"
+                  id="pdf-merge-checkbox"
+                  checked
+                  class="w-4 h-4 rounded text-black border-[#d4d4d4] focus:ring-black accent-black cursor-pointer"
+                />
+                <span id="merge-checkbox-label">Merge all images in one PDF file</span>
+              </label>
+            </div>
+
+            <!-- Primary CTA Button (Desktop) -->
+            <div class="pt-2">
+              <button
+                type="button"
+                id="generate-pdf-btn"
+                class="w-full py-3 px-4 rounded-xl bg-[#171717] hover:bg-black text-white font-semibold text-xs transition-all shadow-sm hover:shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                <svg class="w-4 h-4 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                </svg>
+                <span id="generate-btn-text">Generate & Download PDF</span>
+              </button>
+            </div>
           </div>
         </div>
 
-        <!-- Generate & Clear Actions -->
-        <div class="flex items-center gap-3">
-          <button type="button" id="add-more-btn" class="btn-ghost-sm text-xs">
-            + Add More Images
-          </button>
-          <button type="button" id="generate-pdf-btn" class="btn-pill-primary text-xs h-8 px-4 shadow-xs">
-            Generate & Download PDF
-          </button>
-          <button type="button" id="pdf-clear-all" class="btn-ghost-sm text-xs text-[#ee0000] hover:border-[#ee0000] flex items-center gap-1" title="Select another file directly">
-            <span>+</span>
-            <span>Start New (Browse)</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Thumbnail Reorder Grid -->
-      <div class="hairline-card p-6 bg-white space-y-3">
-        <div class="flex items-center justify-between text-xs text-[#8f8f8f] font-mono pb-2 border-b border-[#ebebeb]">
-          <span>Drag thumbnails to reorder pages • <span id="page-count" class="text-[#171717] font-semibold">0</span> Pages</span>
-          <span class="text-emerald-600 font-semibold">100% In-Browser PDF-Lib</span>
-        </div>
-
-        <div id="pdf-thumbnail-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4 min-h-[150px] p-2">
-          <!-- Dynamically populated page cards -->
-        </div>
       </div>
     </div>
   </div>
@@ -111,23 +314,45 @@ const t = useTranslations(locale);
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
 
 <script>
+  import { consumeHandoffFiles } from '../../utils/handoff';
   declare const PDFLib: any;
+  declare const JSZip: any;
 
   function initPdfTool() {
+    const pdfApp = document.getElementById('pdf-app');
+    const introHeader = document.getElementById('pdf-intro-header');
     const dropzone = document.getElementById('pdf-dropzone');
+    const addFilesBtn = document.getElementById('pdf-add-files-btn');
+    const gridScrollBox = document.getElementById('pdf-grid-scroll-box');
     const fileInput = document.getElementById('pdf-file-input') as HTMLInputElement;
     const browseBtn = document.getElementById('pdf-browse-btn');
-    const addMoreBtn = document.getElementById('add-more-btn');
     const workspace = document.getElementById('pdf-workspace');
     const grid = document.getElementById('pdf-thumbnail-grid');
     const pageCountEl = document.getElementById('page-count');
     const generateBtn = document.getElementById('generate-pdf-btn');
+    const generateBtnText = document.getElementById('generate-btn-text');
+    const mobileGenerateBtn = document.getElementById('mobile-generate-pdf-btn');
+    const mobileGenerateBtnText = document.querySelector('.mobile-generate-btn-text');
     const clearBtn = document.getElementById('pdf-clear-all');
     const sizeSelect = document.getElementById('pdf-page-size') as HTMLSelectElement;
-    const orientSelect = document.getElementById('pdf-orientation') as HTMLSelectElement;
+    const orientInput = document.getElementById('pdf-orientation') as HTMLInputElement;
+    const orientPortraitBtn = document.getElementById('orient-portrait-btn');
+    const orientLandscapeBtn = document.getElementById('orient-landscape-btn');
     const marginSelect = document.getElementById('pdf-margins') as HTMLSelectElement;
+    const mergeCheckbox = document.getElementById('pdf-merge-checkbox') as HTMLInputElement;
+
+    // Mobile options controls
+    const mobileOptionsToggleBtn = document.getElementById('mobile-options-toggle-btn');
+    const mobileOptionsPanel = document.getElementById('mobile-options-panel');
+    const mobileOptionsChevron = document.getElementById('mobile-options-chevron');
+    const mobileOptionsSummary = document.getElementById('mobile-options-summary');
+    const mobileSizeSelect = document.getElementById('mobile-pdf-page-size') as HTMLSelectElement;
+    const mobileMarginSelect = document.getElementById('mobile-pdf-margins') as HTMLSelectElement;
+    const mobileMergeCheckbox = document.getElementById('mobile-pdf-merge-checkbox') as HTMLInputElement;
+    const mobileOrientBtns = document.querySelectorAll('.mobile-orient-btn');
 
     interface ImageItem {
       id: string;
@@ -138,29 +363,213 @@ const t = useTranslations(locale);
 
     let items: ImageItem[] = [];
 
-    // Point 11: Whole dropzone container is clickable
+    // Click dropzones to open file selector
     dropzone?.addEventListener('click', () => fileInput?.click());
     browseBtn?.addEventListener('click', (e) => {
       e.stopPropagation();
       fileInput?.click();
     });
 
-    addMoreBtn?.addEventListener('click', () => fileInput?.click());
+    addFilesBtn?.addEventListener('click', () => fileInput?.click());
 
-    // Point 4: Start New opens folder directly
-    clearBtn?.addEventListener('click', () => {
-      fileInput?.click();
+    // Mobile Options Accordion Toggle
+    mobileOptionsToggleBtn?.addEventListener('click', () => {
+      const isHidden = mobileOptionsPanel?.classList.toggle('hidden');
+      if (isHidden) {
+        mobileOptionsChevron?.classList.remove('rotate-180');
+      } else {
+        mobileOptionsChevron?.classList.add('rotate-180');
+      }
     });
 
+    function updateOptionsSummary() {
+      if (!mobileOptionsSummary) return;
+      const orient = orientInput?.value === 'landscape' ? 'Landscape' : 'Portrait';
+      const sizeVal = sizeSelect?.value || 'a4';
+      const sizeMap: Record<string, string> = { a4: 'A4', letter: 'Letter', fit: 'Fit' };
+      const marginVal = marginSelect?.value || 'none';
+      const marginMap: Record<string, string> = { none: 'No Margin', small: 'Small', big: 'Big' };
+      mobileOptionsSummary.textContent = `${orient} • ${sizeMap[sizeVal] || 'A4'} • ${marginMap[marginVal] || 'No Margin'}`;
+    }
+
+    // Mobile CTA button triggers primary generateBtn
+    mobileGenerateBtn?.addEventListener('click', () => {
+      generateBtn?.click();
+    });
+
+    // Update CTA button labels dynamically based on merge checkbox and items count
+    function updateCtaLabel() {
+      const isMerged = mergeCheckbox ? mergeCheckbox.checked : true;
+      if (!isMerged) {
+        if (generateBtnText) {
+          generateBtnText.textContent = items.length > 1
+            ? `Generate & Download ZIP (${items.length} PDFs)`
+            : 'Generate & Download PDF';
+        }
+        if (mobileGenerateBtnText) {
+          mobileGenerateBtnText.textContent = items.length > 1
+            ? `Download ZIP (${items.length})`
+            : 'Download PDF';
+        }
+      } else {
+        if (generateBtnText) generateBtnText.textContent = 'Generate & Download PDF';
+        if (mobileGenerateBtnText) mobileGenerateBtnText.textContent = 'Download PDF';
+      }
+    }
+
+    mergeCheckbox?.addEventListener('change', () => {
+      if (mobileMergeCheckbox) mobileMergeCheckbox.checked = mergeCheckbox.checked;
+      updateCtaLabel();
+    });
+
+    mobileMergeCheckbox?.addEventListener('change', () => {
+      if (mergeCheckbox) mergeCheckbox.checked = mobileMergeCheckbox.checked;
+      updateCtaLabel();
+    });
+
+    sizeSelect?.addEventListener('change', () => {
+      if (mobileSizeSelect) mobileSizeSelect.value = sizeSelect.value;
+      updateOptionsSummary();
+    });
+
+    mobileSizeSelect?.addEventListener('change', () => {
+      if (sizeSelect) sizeSelect.value = mobileSizeSelect.value;
+      updateOptionsSummary();
+    });
+
+    marginSelect?.addEventListener('change', () => {
+      if (mobileMarginSelect) mobileMarginSelect.value = marginSelect.value;
+      updateOptionsSummary();
+    });
+
+    mobileMarginSelect?.addEventListener('change', () => {
+      if (marginSelect) marginSelect.value = mobileMarginSelect.value;
+      updateOptionsSummary();
+    });
+
+    // Clear All / Start New
+    clearBtn?.addEventListener('click', () => {
+      items.forEach(item => URL.revokeObjectURL(item.url));
+      items = [];
+      if (fileInput) fileInput.value = '';
+      workspace?.classList.add('hidden');
+      introHeader?.classList.remove('hidden');
+      pdfApp?.classList.remove('pt-2', 'sm:pt-4');
+      pdfApp?.classList.add('py-10');
+      dropzone?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+      renderGrid();
+    });
+
+    // File input changes
     fileInput?.addEventListener('change', () => {
       if (fileInput.files) addFiles(Array.from(fileInput.files));
+      fileInput.value = '';
     });
 
+    // Drag and drop for initial dropzone
     dropzone?.addEventListener('dragover', (e) => e.preventDefault());
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
       if (e.dataTransfer?.files) addFiles(Array.from(e.dataTransfer.files));
     });
+
+    // Drag and drop directly over the gallery grid
+    gridScrollBox?.addEventListener('dragover', (e) => e.preventDefault());
+    gridScrollBox?.addEventListener('drop', (e) => {
+      e.preventDefault();
+      if (e.dataTransfer?.files) addFiles(Array.from(e.dataTransfer.files));
+    });
+
+    // Global dynamic file-drop event listener (picks up drop from anywhere in window)
+    window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
+      const droppedFiles = e.detail?.files as File[];
+      if (droppedFiles && droppedFiles.length > 0) {
+        addFiles(droppedFiles);
+      }
+    }) as EventListener);
+
+    // Check for handoff from homepage or other tools via IndexedDB/sessionStorage
+    consumeHandoffFiles()
+      .then((handedFiles) => {
+        if (handedFiles && handedFiles.length > 0) {
+          addFiles(handedFiles);
+        }
+      })
+      .catch((err) => console.error('Handoff load failed:', err));
+
+    // Orientation toggle cards
+    orientPortraitBtn?.addEventListener('click', () => {
+      setOrientation('portrait');
+    });
+
+    orientLandscapeBtn?.addEventListener('click', () => {
+      setOrientation('landscape');
+    });
+
+    mobileOrientBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const orient = btn.getAttribute('data-orientation') as 'portrait' | 'landscape';
+        if (orient) setOrientation(orient);
+      });
+    });
+
+    function setOrientation(orientation: 'portrait' | 'landscape') {
+      if (orientInput) orientInput.value = orientation;
+
+      // Update mobile orient buttons
+      mobileOrientBtns.forEach((btn) => {
+        const o = btn.getAttribute('data-orientation');
+        if (o === orientation) {
+          btn.classList.remove('border-[#e5e5e5]', 'bg-[#fafafa]', 'font-medium', 'text-[#737373]');
+          btn.classList.add('border-2', 'border-[#171717]', 'bg-white', 'font-semibold', 'text-[#171717]');
+        } else {
+          btn.classList.remove('border-2', 'border-[#171717]', 'bg-white', 'font-semibold', 'text-[#171717]');
+          btn.classList.add('border', 'border-[#e5e5e5]', 'bg-[#fafafa]', 'font-medium', 'text-[#737373]');
+        }
+      });
+
+      // Update desktop orient buttons
+      if (orientation === 'portrait') {
+        orientPortraitBtn?.classList.remove('border-[#e5e5e5]', 'bg-[#fafafa]');
+        orientPortraitBtn?.classList.add('border-[#171717]', 'bg-white');
+        const portraitTitle = orientPortraitBtn?.querySelector('span.text-xs');
+        portraitTitle?.classList.remove('font-medium', 'text-[#737373]');
+        portraitTitle?.classList.add('font-semibold', 'text-[#171717]');
+        const portraitDot = orientPortraitBtn?.querySelector('span.rounded-full');
+        portraitDot?.classList.remove('border', 'border-[#d4d4d4]');
+        portraitDot?.classList.add('bg-[#171717]');
+
+        orientLandscapeBtn?.classList.remove('border-2', 'border-[#171717]', 'bg-white');
+        orientLandscapeBtn?.classList.add('border', 'border-[#e5e5e5]', 'bg-[#fafafa]');
+        const landscapeTitle = orientLandscapeBtn?.querySelector('span.text-xs');
+        landscapeTitle?.classList.remove('font-semibold', 'text-[#171717]');
+        landscapeTitle?.classList.add('font-medium', 'text-[#737373]');
+        const landscapeDot = orientLandscapeBtn?.querySelector('span.rounded-full');
+        landscapeDot?.classList.remove('bg-[#171717]');
+        landscapeDot?.classList.add('border', 'border-[#d4d4d4]');
+      } else {
+        orientLandscapeBtn?.classList.remove('border-[#e5e5e5]', 'bg-[#fafafa]');
+        orientLandscapeBtn?.classList.add('border-2', 'border-[#171717]', 'bg-white');
+        const landscapeTitle = orientLandscapeBtn?.querySelector('span.text-xs');
+        landscapeTitle?.classList.remove('font-medium', 'text-[#737373]');
+        landscapeTitle?.classList.add('font-semibold', 'text-[#171717]');
+        const landscapeDot = orientLandscapeBtn?.querySelector('span.rounded-full');
+        landscapeDot?.classList.remove('border', 'border-[#d4d4d4]');
+        landscapeDot?.classList.add('bg-[#171717]');
+
+        orientPortraitBtn?.classList.remove('border-2', 'border-[#171717]', 'bg-white');
+        orientPortraitBtn?.classList.add('border', 'border-[#e5e5e5]', 'bg-[#fafafa]');
+        const portraitTitle = orientPortraitBtn?.querySelector('span.text-xs');
+        portraitTitle?.classList.remove('font-semibold', 'text-[#171717]');
+        portraitTitle?.classList.add('font-medium', 'text-[#737373]');
+        const portraitDot = orientPortraitBtn?.querySelector('span.rounded-full');
+        portraitDot?.classList.remove('bg-[#171717]');
+        portraitDot?.classList.add('border', 'border-[#d4d4d4]');
+      }
+
+      updateOptionsSummary();
+    }
 
     function addFiles(files: File[]) {
       const valid = files.filter(f => f.type.startsWith('image/'));
@@ -175,9 +584,17 @@ const t = useTranslations(locale);
         });
       });
 
+      // Switch screen directly to workspace view: hide intro header and dropzone
       dropzone?.classList.add('hidden');
+      introHeader?.classList.add('hidden');
+      pdfApp?.classList.remove('py-10');
+      pdfApp?.classList.add('pt-2', 'pb-10', 'sm:pt-4');
       workspace?.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'instant' });
+
       renderGrid();
+      updateCtaLabel();
+      updateOptionsSummary();
     }
 
     function renderGrid() {
@@ -187,30 +604,36 @@ const t = useTranslations(locale);
 
       items.forEach((item, index) => {
         const card = document.createElement('div');
-        card.className = 'hairline-card p-2.5 bg-[#fafafa] flex flex-col justify-between items-center group relative cursor-move select-none';
+        card.className = 'hairline-card p-2 bg-[#fafafa] flex flex-col justify-between items-center group relative cursor-move select-none rounded-lg border border-[#ebebeb] hover:border-[#171717] transition-colors';
         card.setAttribute('draggable', 'true');
         card.setAttribute('data-id', item.id);
 
         card.innerHTML = `
-          <div class="w-full flex items-center justify-between text-[11px] font-mono text-[#8f8f8f] mb-1.5">
+          <div class="w-full flex items-center justify-between text-[11px] font-mono text-[#8f8f8f] mb-1">
             <span class="font-bold text-[#171717]">Page ${index + 1}</span>
-            <button type="button" class="text-[#ee0000] hover:font-bold delete-page-btn p-0.5" title="Delete Page">✕</button>
+            <button type="button" class="text-[#ee0000] hover:scale-110 delete-page-btn p-0.5 cursor-pointer" title="Delete Page">✕</button>
           </div>
-          <div class="w-full aspect-[3/4] bg-white rounded border border-[#ebebeb] overflow-hidden flex items-center justify-center p-1">
-            <img src="${item.url}" class="max-w-full max-h-full object-contain transition-transform" style="transform: rotate(${item.rotation}deg)" alt="page ${index + 1}" />
+          <div class="w-full aspect-[3/4] max-h-[170px] sm:max-h-[185px] bg-white rounded border border-[#ebebeb] overflow-hidden flex items-center justify-center p-1 pointer-events-none select-none">
+            <img src="${item.url}" draggable="false" class="max-w-full max-h-full object-contain transition-transform pointer-events-none select-none" style="transform: rotate(${item.rotation}deg)" alt="Page ${index + 1}" />
           </div>
-          <div class="w-full flex items-center justify-center gap-2 pt-2">
-            <button type="button" class="btn-ghost-sm text-[10px] px-2 h-6 rotate-btn" title="Rotate 90°">↻ 90°</button>
+          <div class="w-full flex items-center justify-center gap-1.5 pt-1.5">
+            <button type="button" class="btn-ghost-sm text-[10px] px-2 h-5.5 rotate-btn cursor-pointer" title="Rotate 90°">↻ 90°</button>
           </div>
         `;
 
         card.querySelector('.delete-page-btn')?.addEventListener('click', (e) => {
           e.stopPropagation();
+          URL.revokeObjectURL(item.url);
           items.splice(index, 1);
           renderGrid();
+          updateCtaLabel();
           if (items.length === 0) {
             workspace?.classList.add('hidden');
+            introHeader?.classList.remove('hidden');
+            pdfApp?.classList.remove('pt-2', 'sm:pt-4');
+            pdfApp?.classList.add('py-10');
             dropzone?.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'instant' });
           }
         });
 
@@ -222,7 +645,16 @@ const t = useTranslations(locale);
 
         // Drag & drop reordering
         card.addEventListener('dragstart', (e) => {
-          e.dataTransfer?.setData('text/plain', item.id);
+          if (e.dataTransfer) {
+            e.dataTransfer.setData('text/plain', item.id);
+            e.dataTransfer.setData('application/x-imglingo-card', item.id);
+            e.dataTransfer.effectAllowed = 'move';
+          }
+          card.classList.add('opacity-40');
+        });
+
+        card.addEventListener('dragend', () => {
+          card.classList.remove('opacity-40');
         });
 
         card.addEventListener('dragover', (e) => {
@@ -253,19 +685,41 @@ const t = useTranslations(locale);
       });
     }
 
-    // Helper: Convert ANY image file (WEBP, AVIF, corrupted JPEG, PNG) to pristine PNG bytes via offscreen Canvas
-    // This completely prevents "SOI not found in JPEG" error (Point 2)
-    async function convertImageToPngBytes(file: File): Promise<{ bytes: Uint8Array; width: number; height: number }> {
+    // Convert ANY image to pristine PNG bytes with rotation baked directly into the canvas
+    async function convertImageToPngBytes(file: File, rotation: number): Promise<{ bytes: Uint8Array; width: number; height: number }> {
       return new Promise((resolve, reject) => {
         const img = new Image();
         img.onload = () => {
           const offscreen = document.createElement('canvas');
-          offscreen.width = img.naturalWidth || img.width;
-          offscreen.height = img.naturalHeight || img.height;
+          const natW = img.naturalWidth || img.width;
+          const natH = img.naturalHeight || img.height;
+          
+          const rot = (rotation % 360 + 360) % 360;
+          if (rot === 90 || rot === 270) {
+            offscreen.width = natH;
+            offscreen.height = natW;
+          } else {
+            offscreen.width = natW;
+            offscreen.height = natH;
+          }
+
           const ctx = offscreen.getContext('2d');
           if (!ctx) return reject(new Error('Canvas context failed'));
 
+          ctx.save();
+          if (rot === 90) {
+            ctx.translate(natH, 0);
+            ctx.rotate((90 * Math.PI) / 180);
+          } else if (rot === 180) {
+            ctx.translate(natW, natH);
+            ctx.rotate((180 * Math.PI) / 180);
+          } else if (rot === 270) {
+            ctx.translate(0, natW);
+            ctx.rotate((270 * Math.PI) / 180);
+          }
           ctx.drawImage(img, 0, 0);
+          ctx.restore();
+
           offscreen.toBlob(async (blob) => {
             if (!blob) return reject(new Error('Blob conversion failed'));
             const arrayBuf = await blob.arrayBuffer();
@@ -276,78 +730,160 @@ const t = useTranslations(locale);
             });
           }, 'image/png');
         };
-        img.onerror = (e) => reject(new Error('Image decode error'));
+        img.onerror = () => reject(new Error('Image decode error'));
         img.src = URL.createObjectURL(file);
       });
     }
 
-    // Point 2 Fix: Bulletproof PDF generation using normalized PNG stream
+    // Bulletproof PDF & ZIP generation
     generateBtn?.addEventListener('click', async () => {
       if (items.length === 0 || typeof PDFLib === 'undefined') return;
-      generateBtn.textContent = 'Generating PDF...';
+      generateBtn.setAttribute('disabled', 'true');
+      mobileGenerateBtn?.setAttribute('disabled', 'true');
+
+      const isMerged = mergeCheckbox ? mergeCheckbox.checked : true;
+      const pageSizeSetting = sizeSelect.value;
+      const orientation = orientInput ? orientInput.value : 'portrait';
+      const marginSetting = marginSelect.value;
+      
+      const margin = marginSetting === 'none' ? 0 : marginSetting === 'small' ? 18 : 36;
+      const { PDFDocument, PageSizes } = PDFLib;
 
       try {
-        const { PDFDocument, PageSizes, degrees } = PDFLib;
-        const pdfDoc = await PDFDocument.create();
+        if (isMerged) {
+          // --- MODE 1: Single Merged PDF Document ---
+          if (generateBtnText) generateBtnText.textContent = 'Generating PDF...';
+          if (mobileGenerateBtnText) mobileGenerateBtnText.textContent = 'Building...';
+          const pdfDoc = await PDFDocument.create();
 
-        const pageSizeSetting = sizeSelect.value;
-        const orientation = orientSelect.value;
-        const marginSetting = marginSelect.value;
-        const margin = marginSetting === 'none' ? 0 : marginSetting === 'small' ? 20 : 40;
+          for (const item of items) {
+            const { bytes, width: natW, height: natH } = await convertImageToPngBytes(item.file, item.rotation);
+            const embeddedImage = await pdfDoc.embedPng(bytes);
 
-        for (const item of items) {
-          // Normalize through canvas to guarantee pristine PNG buffer (eliminates "SOI not found in JPEG")
-          const { bytes, width: natW, height: natH } = await convertImageToPngBytes(item.file);
-          const embeddedImage = await pdfDoc.embedPng(bytes);
+            let pageW = PageSizes.A4[0];
+            let pageH = PageSizes.A4[1];
 
-          let pageW = PageSizes.A4[0];
-          let pageH = PageSizes.A4[1];
+            if (pageSizeSetting === 'letter') {
+              pageW = PageSizes.Letter[0];
+              pageH = PageSizes.Letter[1];
+            } else if (pageSizeSetting === 'fit') {
+              pageW = natW + margin * 2;
+              pageH = natH + margin * 2;
+            }
 
-          if (pageSizeSetting === 'letter') {
-            pageW = PageSizes.Letter[0];
-            pageH = PageSizes.Letter[1];
-          } else if (pageSizeSetting === 'fit') {
-            pageW = natW + margin * 2;
-            pageH = natH + margin * 2;
+            if (orientation === 'landscape' && pageSizeSetting !== 'fit') {
+              [pageW, pageH] = [pageH, pageW];
+            }
+
+            const page = pdfDoc.addPage([pageW, pageH]);
+            const availableW = Math.max(pageW - margin * 2, 1);
+            const availableH = Math.max(pageH - margin * 2, 1);
+
+            const scale = Math.min(availableW / natW, availableH / natH);
+            const drawW = natW * scale;
+            const drawH = natH * scale;
+            const drawX = margin + (availableW - drawW) / 2;
+            const drawY = margin + (availableH - drawH) / 2;
+
+            page.drawImage(embeddedImage, {
+              x: drawX,
+              y: drawY,
+              width: drawW,
+              height: drawH
+            });
           }
 
-          if (orientation === 'landscape' && pageSizeSetting !== 'fit') {
-            [pageW, pageH] = [pageH, pageW];
+          const pdfBytes = await pdfDoc.save();
+          const blob = new Blob([pdfBytes], { type: 'application/pdf' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `imglingo-document.pdf`;
+          a.click();
+          URL.revokeObjectURL(url);
+
+        } else {
+          // --- MODE 2: Individual PDFs bundled into One ZIP File ---
+          let ZipConstructor = (window as any).JSZip;
+          if (!ZipConstructor && typeof JSZip !== 'undefined') {
+            ZipConstructor = JSZip;
+          }
+          if (!ZipConstructor) {
+            const mod = await import('jszip');
+            ZipConstructor = mod.default || mod;
+          }
+          const zip = new ZipConstructor();
+
+          for (let i = 0; i < items.length; i++) {
+            const item = items[i];
+            if (generateBtnText) {
+              generateBtnText.textContent = `Building PDF ${i + 1}/${items.length}...`;
+            }
+            if (mobileGenerateBtnText) {
+              mobileGenerateBtnText.textContent = `${i + 1}/${items.length}...`;
+            }
+
+            const singleDoc = await PDFDocument.create();
+            const { bytes, width: natW, height: natH } = await convertImageToPngBytes(item.file, item.rotation);
+            const embeddedImage = await singleDoc.embedPng(bytes);
+
+            let pageW = PageSizes.A4[0];
+            let pageH = PageSizes.A4[1];
+
+            if (pageSizeSetting === 'letter') {
+              pageW = PageSizes.Letter[0];
+              pageH = PageSizes.Letter[1];
+            } else if (pageSizeSetting === 'fit') {
+              pageW = natW + margin * 2;
+              pageH = natH + margin * 2;
+            }
+
+            if (orientation === 'landscape' && pageSizeSetting !== 'fit') {
+              [pageW, pageH] = [pageH, pageW];
+            }
+
+            const page = singleDoc.addPage([pageW, pageH]);
+            const availableW = Math.max(pageW - margin * 2, 1);
+            const availableH = Math.max(pageH - margin * 2, 1);
+
+            const scale = Math.min(availableW / natW, availableH / natH);
+            const drawW = natW * scale;
+            const drawH = natH * scale;
+            const drawX = margin + (availableW - drawW) / 2;
+            const drawY = margin + (availableH - drawH) / 2;
+
+            page.drawImage(embeddedImage, {
+              x: drawX,
+              y: drawY,
+              width: drawW,
+              height: drawH
+            });
+
+            const singleBytes = await singleDoc.save();
+            const origBase = item.file.name.replace(/\.[^/.]+$/, '').trim() || 'image';
+            const safeName = origBase.replace(/[^a-zA-Z0-9_\u0600-\u06FF\u0900-\u097F\u4e00-\u9fa5\uac00-\ud7af-]/g, '_');
+            const pdfFilename = `${String(i + 1).padStart(2, '0')}-${safeName}.pdf`;
+            zip.file(pdfFilename, singleBytes);
           }
 
-          const page = pdfDoc.addPage([pageW, pageH]);
-          const availableW = pageW - margin * 2;
-          const availableH = pageH - margin * 2;
-
-          const scale = Math.min(availableW / natW, availableH / natH);
-          const drawW = natW * scale;
-          const drawH = natH * scale;
-          const drawX = margin + (availableW - drawW) / 2;
-          const drawY = margin + (availableH - drawH) / 2;
-
-          page.drawImage(embeddedImage, {
-            x: drawX,
-            y: drawY,
-            width: drawW,
-            height: drawH,
-            rotate: degrees(item.rotation)
-          });
+          if (generateBtnText) generateBtnText.textContent = 'Compressing to ZIP...';
+          if (mobileGenerateBtnText) mobileGenerateBtnText.textContent = 'Zipping...';
+          const zipBlob = await zip.generateAsync({ type: 'blob' });
+          const url = URL.createObjectURL(zipBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `imglingo-individual-pdfs.zip`;
+          a.click();
+          URL.revokeObjectURL(url);
         }
 
-        const pdfBytes = await pdfDoc.save();
-        const blob = new Blob([pdfBytes], { type: 'application/pdf' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `imglingo-document.pdf`;
-        a.click();
-        URL.revokeObjectURL(url);
-
       } catch (err: any) {
-        console.error('PDF generation error:', err);
-        alert('Failed to generate PDF: ' + (err?.message || err));
+        console.error('PDF/ZIP generation error:', err);
+        alert('Failed to generate export: ' + (err?.message || err));
       } finally {
-        generateBtn.textContent = 'Generate & Download PDF';
+        generateBtn.removeAttribute('disabled');
+        mobileGenerateBtn?.removeAttribute('disabled');
+        updateCtaLabel();
       }
     });
   }
