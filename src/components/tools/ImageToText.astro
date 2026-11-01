@@ -129,14 +129,14 @@ const t = useTranslations(locale);
         </div>
 
         <div class="flex items-center gap-2 sm:gap-3 ml-auto">
-          <!-- 100+ Language Selector / Live Auto-Detect Badge (Hidden on mobile for space management) -->
-          <div class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-[#737373]">
+          <!-- 100+ Language Selector / Live Auto-Detect Badge (Hidden on mobile as requested) -->
+          <div class="hidden sm:flex items-center gap-1.5 text-xs font-mono text-[#737373] min-w-0">
             <select
               id="ocr-lang-select"
               class="px-2.5 py-1 bg-white border border-[#d4d4d4] hover:border-[#171717] rounded-md text-xs font-semibold text-[#171717] cursor-pointer shadow-2xs max-w-[210px] sm:max-w-none truncate"
               title="100+ Languages Supported — Auto-Detect by default"
             >
-              <option value="auto" id="auto-lang-option" selected>✨ Auto-Detect (100+ Languages)</option>
+              <option value="auto" id="auto-lang-option" selected>✨ Auto-Detect</option>
               <optgroup label="Popular Languages">
                 <option value="eng">English (English)</option>
                 <option value="hin">Hindi (हिंदी)</option>
@@ -267,9 +267,9 @@ const t = useTranslations(locale);
             </div>
             <span class="text-xs font-mono text-[#8f8f8f]">Preview</span>
           </div>
-          <div class="relative flex-1 min-h-[260px] sm:min-h-[300px] max-h-[380px] sm:max-h-[480px] bg-[#fafafa] rounded-lg border border-[#ebebeb] overflow-hidden flex items-center justify-center p-2">
+          <div class="relative flex-1 min-h-[200px] bg-[#fafafa] rounded-lg border border-[#ebebeb] overflow-hidden flex items-center justify-center p-2">
             <!-- Canvas always preserves 100% original RGB color -->
-            <canvas id="ocr-canvas" class="max-w-full max-h-full object-contain rounded shadow-xs"></canvas>
+            <canvas id="ocr-canvas" class="max-w-full w-auto h-auto object-contain rounded shadow-xs" style="max-height: min(58vh, 440px); max-width: 100%; width: auto; height: auto; object-fit: contain;"></canvas>
           </div>
         </div>
 
@@ -541,7 +541,7 @@ const t = useTranslations(locale);
     startNewBtn?.addEventListener('click', () => {
       selectedLang = 'auto';
       if (langSelect) langSelect.value = 'auto';
-      if (autoLangOption) autoLangOption.textContent = '✨ Auto-Detect (100+ Languages)';
+      if (autoLangOption) autoLangOption.textContent = '✨ Auto-Detect';
       if (fileInput) fileInput.value = '';
       fileInput?.click();
     });
@@ -792,7 +792,7 @@ const t = useTranslations(locale);
             const probeInfo = getProbeCanvas();
             isDarkBg = probeInfo.isDarkBg;
             // Universal probe covering all major world scripts
-            const probeWorker = await Tesseract.createWorker('chi_sim+jpn+kor+tam+ben+tel+ara+mar+guj+rus+eng', 1);
+            const probeWorker = await Tesseract.createWorker('eng+hin+jpn', 1);
             const probeRes = await probeWorker.recognize(probeInfo.canvas);
             const probeText = probeRes?.data?.text || '';
             await probeWorker.terminate();
@@ -800,7 +800,7 @@ const t = useTranslations(locale);
             activeTargetLang = detected.lang;
             detectedName = detected.name;
             if (autoLangOption) {
-              autoLangOption.textContent = `✨ Auto-Detected: ${detected.name}`;
+              autoLangOption.textContent = `Auto-Detect: ${detectedName.split(/[\(\/]/)[0].trim()}`;
             }
           } catch (probeErr) {
             console.warn('Auto script probe note:', probeErr);

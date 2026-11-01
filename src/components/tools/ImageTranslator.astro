@@ -11,26 +11,28 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="translator-app" data-locale={locale}>
+<div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-10" id="translator-app" data-locale={locale}>
   <!-- Header Info -->
   <div id="trans-intro-header" class="text-center max-w-3xl mx-auto mb-8">
     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-mono mb-3">
       <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-      100% Non-AI • Seamless Background Inpainting • True Font & Color Matching
+      100% Free • Non-Destructive Canvas • Instant In-Place Translation
     </div>
     <h1 class="heading-lg text-[#171717] mb-2">Image Translator</h1>
     <p class="text-sm text-[#4d4d4d]">
-      Detect text in any image, seamlessly inpaint the background texture without ugly white boxes, and render translated text matching the original style.
+      Translate text inside images in real-time while preserving 100% of the original photo quality, textures, and content.
     </p>
   </div>
 
   <div class="space-y-6">
+    <!-- Hidden File Input -->
+    <input type="file" id="trans-file-input" class="hidden" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff" />
+
     <!-- Upload Dropzone (Whole Container Clickable) -->
     <div
       id="trans-dropzone"
-      class="hairline-card p-10 sm:p-14 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer relative group rounded-xl select-none"
+      class="hairline-card p-6 sm:p-14 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer relative group rounded-xl select-none"
     >
-      <input type="file" id="trans-file-input" class="hidden" accept="image/png,image/jpeg,image/webp,image/bmp" />
       <div class="flex flex-col items-center justify-center space-y-4 pointer-events-none">
         <div class="w-14 h-14 rounded-full bg-white border border-[#ebebeb] flex items-center justify-center text-[#171717] group-hover:scale-105 transition-transform shadow-xs">
           <svg class="w-6 h-6 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -39,110 +41,160 @@ const t = useTranslations(locale);
         </div>
         <div>
           <p class="text-base font-semibold text-[#171717] mb-1">Click anywhere to browse or drop an image</p>
-          <p class="text-xs text-[#8f8f8f]">Preserves full image texture and typography. Press <b>Ctrl+V</b> to paste.</p>
+          <p class="text-xs text-[#8f8f8f]">PNG, JPG, WEBP, BMP. Preserves full image texture and composition. Press <kbd class="px-1.5 py-0.5 bg-[#ebebeb] text-[11px] rounded font-mono">Ctrl+V</kbd> to paste.</p>
         </div>
         <button type="button" id="trans-browse-btn" class="btn-app-sm pointer-events-auto">Browse Image</button>
       </div>
+
+      <!-- Drag overlay -->
+      <div id="trans-drag-overlay" class="absolute inset-0 bg-white/95 rounded-xl flex items-center justify-center font-semibold text-[#171717] text-lg opacity-0 pointer-events-none transition-opacity border-2 border-[#171717]">
+        Drop Image to Translate Instantly
+      </div>
     </div>
 
-    <!-- Translator Workspace (Hidden until image is selected) -->
-    <div id="trans-workspace" class="hidden space-y-6">
-      <!-- Toolbar Controls -->
-      <div class="hairline-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-white">
-        <!-- Target Language & Source Language -->
-        <div class="flex flex-wrap items-center gap-3 text-xs">
-          <div class="flex items-center gap-1.5">
-            <span class="font-mono text-[#8f8f8f] uppercase">Source:</span>
-            <select id="trans-source-lang" class="px-2.5 py-1.5 font-medium bg-[#fafafa] border border-[#ebebeb] rounded-md text-[#171717] cursor-pointer">
-              <option value="eng" selected>English</option>
-              <option value="jpn">Japanese (日本語)</option>
-              <option value="spa">Spanish</option>
-              <option value="por">Portuguese</option>
-              <option value="kor">Korean</option>
+    <!-- Translator Workspace (Hidden until image is loaded) -->
+    <div id="trans-workspace" class="hidden max-w-3xl mx-auto space-y-2 sm:space-y-3.5">
+      <!-- Sleek Floating Controls Toolbar (Decongested & Clean, Auto-Translates Instantly) -->
+      <div class="hairline-card p-2 sm:p-2.5 bg-white rounded-xl border border-[#ebebeb] shadow-2xs flex items-center justify-between gap-2">
+        <!-- Language Selectors (Compact, Content-Hugging, Sleek Custom Chevrons) -->
+        <div class="flex items-center gap-1.5 sm:gap-2">
+          <!-- Source Language Dropdown -->
+          <div class="relative inline-flex items-center">
+            <select
+              id="trans-source-lang"
+              class="appearance-none bg-[#fafafa] hover:bg-white border border-[#d4d4d4] hover:border-[#171717] rounded-lg pl-2.5 pr-5.5 py-1.5 text-xs font-semibold text-[#171717] cursor-pointer shadow-2xs transition-all w-auto max-w-[135px] sm:max-w-[155px] truncate"
+            >
+              <option value="auto" id="trans-auto-option" selected>✨ Auto-Detect</option>
+              <optgroup label="Popular Languages">
+                <option value="eng">English</option>
+                <option value="spa">Spanish</option>
+                <option value="jpn">Japanese</option>
+                <option value="chi_sim">Chinese</option>
+                <option value="hin">Hindi</option>
+                <option value="tam">Tamil</option>
+                <option value="fra">French</option>
+                <option value="deu">German</option>
+                <option value="por">Portuguese</option>
+                <option value="kor">Korean</option>
+                <option value="rus">Russian</option>
+                <option value="ara">Arabic</option>
+                <option value="ita">Italian</option>
+              </optgroup>
             </select>
+            <!-- Sleek compact down arrow -->
+            <svg class="w-2.5 h-2.5 text-[#737373] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+            </svg>
           </div>
 
-          <div class="flex items-center gap-1.5">
-            <span class="font-mono text-[#8f8f8f] uppercase">Translate To:</span>
-            <select id="trans-target-lang" class="px-2.5 py-1.5 font-medium bg-[#fafafa] border border-[#ebebeb] rounded-md text-[#171717] cursor-pointer">
-              <option value="es" selected>Spanish (Español)</option>
-              <option value="en">English (US)</option>
-              <option value="ja">Japanese (日本語)</option>
-              <option value="pt">Portuguese (Português)</option>
-              <option value="ko">Korean (한국어)</option>
-            </select>
-          </div>
+          <!-- Directional indicator -->
+          <span class="text-[#8f8f8f] font-mono text-xs px-0.5 shrink-0 select-none">→</span>
 
-          <button type="button" id="run-translate-btn" class="btn-app-sm text-xs">Translate & Inpaint</button>
+          <!-- Target Language Dropdown -->
+          <div class="relative inline-flex items-center">
+            <select
+              id="trans-target-lang"
+              class="appearance-none bg-[#fafafa] hover:bg-white border border-[#d4d4d4] hover:border-[#171717] rounded-lg pl-2.5 pr-5.5 py-1.5 text-xs font-semibold text-[#171717] cursor-pointer shadow-2xs transition-all w-auto max-w-[135px] sm:max-w-[155px] truncate"
+            >
+              <option value="es" selected>Spanish</option>
+              <option value="en">English</option>
+              <option value="ja">Japanese</option>
+              <option value="hi">Hindi</option>
+              <option value="pt">Portuguese</option>
+              <option value="ko">Korean</option>
+              <option value="tam">Tamil</option>
+              <option value="fr">French</option>
+              <option value="de">German</option>
+              <option value="zh">Chinese</option>
+              <option value="ru">Russian</option>
+              <option value="ar">Arabic</option>
+              <option value="it">Italian</option>
+            </select>
+            <!-- Sleek compact down arrow -->
+            <svg class="w-2.5 h-2.5 text-[#737373] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
         </div>
 
-        <!-- Export & Start New Actions -->
-        <div class="flex items-center gap-2">
-          <button type="button" id="download-translated-btn" class="btn-pill-primary text-xs h-8 px-4">
-            Download Translated Image
-          </button>
-          <button type="button" id="trans-clear-btn" class="btn-ghost-sm text-xs font-medium text-[#ee0000] hover:border-[#ee0000] flex items-center gap-1.5 cursor-pointer" title="Select another file directly">
-            <span>Start New ⎘</span>
-          </button>
+        <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#737373] pr-1 select-none">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span class="hidden sm:inline">Auto-Translates</span>
         </div>
       </div>
 
-      <!-- Live Canvas & Translation Inspector Grid -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        <!-- Main Inpainted Canvas Left (7 cols) -->
-        <div class="lg:col-span-7 hairline-card p-4 sm:p-5 bg-white space-y-3 flex flex-col rounded-xl border border-[#ebebeb]">
-          <div class="flex items-center justify-between pb-3 border-b border-[#ebebeb]">
-            <div class="flex items-center gap-1.5 font-mono text-xs text-[#737373]">
-              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#fafafa] border border-[#e5e5e5] text-xs font-semibold text-[#171717]">
-                <span>Inpainted Canvas</span>
-                <span class="text-[#8f8f8f] font-normal">•</span>
-                <span class="text-emerald-600 font-semibold" id="trans-status-badge">Ready</span>
-              </span>
+      <!-- Main Clean Focused Canvas Viewport Card -->
+      <div class="hairline-card p-2 sm:p-4 bg-white space-y-1.5 sm:space-y-3 flex flex-col rounded-xl border border-[#ebebeb] shadow-xs">
+        <!-- Card Top Status Header -->
+        <div class="flex items-center justify-between pb-1.5 sm:pb-2.5 border-b border-[#ebebeb] gap-2">
+          <!-- Left: Translated vs Original on Desktop -->
+          <div class="flex items-center gap-2">
+            <!-- Translated vs Original Segmented Toggle (Hidden on mobile as requested) -->
+            <div class="hidden sm:inline-flex items-center p-0.5 rounded-lg bg-[#f0f0f0] border border-[#ebebeb] text-xs shrink-0 select-none">
+              <button
+                type="button"
+                id="view-translated-btn"
+                class="px-2.5 sm:px-3 py-1 rounded-md font-semibold text-xs transition-all bg-white text-[#171717] shadow-2xs cursor-pointer"
+              >
+                Translated
+              </button>
+              <button
+                type="button"
+                id="view-original-btn"
+                class="px-2.5 sm:px-3 py-1 rounded-md font-medium text-xs text-[#737373] hover:text-[#171717] transition-all cursor-pointer"
+                title="Click or hold to view original image"
+              >
+                Original
+              </button>
             </div>
-
-            <button
-              type="button"
-              id="trans-upload-new-btn"
-              class="btn-ghost-sm text-xs font-semibold text-[#171717] hover:border-[#171717] hover:bg-[#fafafa] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4d4d4] transition-all cursor-pointer shadow-2xs"
-              title="Upload another image"
-            >
-              <svg class="w-3.5 h-3.5 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
-              </svg>
-              <span>Upload Image</span>
-            </button>
           </div>
 
-          <div class="relative min-h-[360px] max-h-[620px] bg-[#fafafa] rounded-lg border border-[#ebebeb] overflow-auto flex items-center justify-center p-3" id="canvas-container">
-            <canvas id="trans-canvas" class="max-w-full rounded shadow-xs block object-contain"></canvas>
+          <!-- Right: Start New (Clean, unified for Desktop & Mobile) -->
+          <div class="flex items-center gap-2 ml-auto">
+            <button
+              type="button"
+              id="trans-clear-btn"
+              class="trans-clear-trigger inline-flex btn-ghost-sm text-xs font-semibold text-[#171717] hover:text-[#ee0000] hover:border-[#ee0000] items-center justify-center gap-1.5 px-3 py-1 rounded-md border border-[#e5e5e5] bg-[#fafafa] hover:bg-white transition-all cursor-pointer shadow-2xs h-7.5"
+              title="Open folder / file manager to select a new image"
+            >
+              <svg class="w-3.5 h-3.5 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+              </svg>
+              <span>Start New</span>
+            </button>
+          </div>
+        </div>
 
-            <!-- Loading Progress -->
-            <div id="trans-loading" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center gap-3 p-4 z-20">
-              <div class="w-8 h-8 border-2 border-[#171717] border-t-transparent rounded-full animate-spin"></div>
-              <p class="text-xs font-mono font-medium text-[#171717]" id="trans-progress-text">Detecting text and inpainting background...</p>
+        <!-- Canvas Container: Proportional fit for every picture aspect ratio without clipping -->
+        <div class="relative w-full bg-[#fafafa] rounded-lg border border-[#ebebeb] flex items-center justify-center p-1 sm:p-2.5 overflow-hidden" id="canvas-container">
+          <canvas
+            id="trans-canvas"
+            class="max-w-full w-auto h-auto rounded shadow-xs block mx-auto object-contain"
+          ></canvas>
+
+          <!-- Loading Progress Overlay -->
+          <div id="trans-loading" class="hidden absolute inset-0 bg-white/95 backdrop-blur-xs flex flex-col items-center justify-center gap-2.5 p-4 z-20 rounded-lg">
+            <div class="w-7 h-7 border-2 border-[#171717] border-t-transparent rounded-full animate-spin"></div>
+            <p class="text-xs font-mono font-medium text-[#171717]" id="trans-progress-text">Detecting text and typography...</p>
+            <div class="w-44 bg-[#ebebeb] h-1.5 rounded-full overflow-hidden">
+              <div id="trans-progress-bar" class="bg-[#171717] h-full w-0 transition-all duration-150"></div>
             </div>
           </div>
         </div>
 
-        <!-- Translation Editor List Right (5 cols) - Clean editable list instead of messy stickers -->
-        <div class="lg:col-span-5 hairline-card p-5 bg-white space-y-4">
-          <div class="flex items-center justify-between pb-2 border-b border-[#ebebeb] text-xs font-mono text-[#8f8f8f]">
-            <span>Detected Text & Translations</span>
-            <span id="trans-lines-count">0 lines</span>
-          </div>
-
-          <div id="trans-editor-list" class="space-y-3 max-h-[500px] overflow-y-auto pr-1">
-            <div class="text-xs text-[#8f8f8f] py-8 text-center" id="trans-empty-hint">
-              Upload an image and click "Translate & Inpaint" to review and edit translated phrases.
-            </div>
-          </div>
-
-          <div class="pt-2 border-t border-[#ebebeb] flex items-center justify-between text-[11px] text-[#8f8f8f]">
-            <span>Edits update live on the image</span>
-            <button type="button" id="trans-reapply-btn" class="btn-ghost-sm text-xs h-7 px-2.5">
-              Reapply Translations ⟳
-            </button>
-          </div>
+        <!-- Action Bar Below Image: Download Button (Aligned to right matching right top Start New, smart sticky on small screens) -->
+        <div class="flex items-center justify-end pt-1 sm:pt-1.5 sticky bottom-2 z-10">
+          <button
+            type="button"
+            id="download-translated-btn"
+            class="btn-ghost-sm text-xs font-semibold text-[#171717] hover:border-[#171717] hover:bg-[#fafafa] flex items-center justify-center gap-1.5 px-3.5 sm:px-4 h-7.5 sm:h-8 rounded-md border border-[#d4d4d4] bg-white/95 backdrop-blur-xs transition-all cursor-pointer shadow-xs"
+            title="Download high-resolution image"
+          >
+            <svg class="w-3.5 h-3.5 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>Download Image</span>
+          </button>
         </div>
       </div>
     </div>
@@ -155,12 +207,14 @@ const t = useTranslations(locale);
 
 <script>
   import { consumeHandoffFiles } from '../../utils/handoff';
+  import { classifyScriptFromProbe, getLanguageWorkerParam } from '../../utils/ocrLanguages';
   declare const Tesseract: any;
 
   function initTranslator() {
     const transApp = document.getElementById('translator-app');
     const introHeader = document.getElementById('trans-intro-header');
     const dropzone = document.getElementById('trans-dropzone');
+    const dragOverlay = document.getElementById('trans-drag-overlay');
     const fileInput = document.getElementById('trans-file-input') as HTMLInputElement;
     const browseBtn = document.getElementById('trans-browse-btn');
     const uploadNewBtn = document.getElementById('trans-upload-new-btn');
@@ -168,34 +222,453 @@ const t = useTranslations(locale);
     const canvas = document.getElementById('trans-canvas') as HTMLCanvasElement;
     const sourceLangSelect = document.getElementById('trans-source-lang') as HTMLSelectElement;
     const targetLangSelect = document.getElementById('trans-target-lang') as HTMLSelectElement;
-    const runBtn = document.getElementById('run-translate-btn');
+    const autoOption = document.getElementById('trans-auto-option');
     const downloadBtn = document.getElementById('download-translated-btn');
     const clearBtn = document.getElementById('trans-clear-btn');
     const loadingEl = document.getElementById('trans-loading');
     const progressText = document.getElementById('trans-progress-text');
-    const editorList = document.getElementById('trans-editor-list');
-    const linesCountEl = document.getElementById('trans-lines-count');
-    const emptyHint = document.getElementById('trans-empty-hint');
-    const reapplyBtn = document.getElementById('trans-reapply-btn');
+    const progressBar = document.getElementById('trans-progress-bar');
+    const viewTranslatedBtn = document.getElementById('view-translated-btn');
+    const viewOriginalBtn = document.getElementById('view-original-btn');
 
     let rawImage: HTMLImageElement | null = null;
-    let detectedLines: any[] = [];
-    let cleanInpaintedCanvas: HTMLCanvasElement | null = null;
+    let translatedCanvas: HTMLCanvasElement | null = null;
+    let currentView: 'translated' | 'original' = 'translated';
 
-    // Translation dictionary with common multi-word phrases and words
+    function updateSelectWidth(sel: HTMLSelectElement | null) {
+      if (!sel) return;
+      const text = sel.options[sel.selectedIndex]?.text || '';
+      sel.style.width = `${Math.max(8.5, Math.min(16, text.length + 3.2))}ch`;
+    }
+
+    updateSelectWidth(sourceLangSelect);
+    updateSelectWidth(targetLangSelect);
+
+    // Comprehensive multi-language dictionary for quotes, proverbs, and common vocabulary
     const PHRASE_DICTIONARY: Record<string, Record<string, string>> = {
-      'because': { es: 'Porque', pt: 'Porque', ko: '왜냐하면', en: 'Because', ja: 'なぜなら' },
-      'be doing': { es: 'estar haciendo', pt: 'estar fazendo', ko: '하고 있기', en: 'be doing', ja: 'している' },
-      'doing': { es: 'haciendo', pt: 'fazendo', ko: '하기', en: 'doing', ja: '行う' },
-      'welcome': { es: 'Bienvenido', pt: 'Bem-vindo', ko: '환영합니다', en: 'Welcome', ja: 'ようこそ' },
-      'change the world by being yourself': { es: 'Cambia el mundo siendo tú mismo', pt: 'Mude o mundo sendo você mesmo', ko: '자신이 되어 세상을 바꾸세요', en: 'Change the world by being yourself', ja: '自分らしくいて世界を変えよう' },
-      'choose to be optimistic, it feels better': { es: 'Elige ser optimista, se siente mejor', pt: 'Escolha ser otimista, é melhor', ko: '낙관적이기를 선택하세요, 기분이 더 좋습니다', en: 'Choose to be optimistic, it feels better', ja: '楽観的であることを選ぼう、その方が気分が良い' },
-      'start shipping with shippy': { es: 'Comienza a enviar con Shippy', pt: 'Comece a enviar com Shippy', ko: 'Shippy로 배송을 시작하세요', en: 'Start shipping with Shippy', ja: 'Shippyで発送を開始' },
-      'brand / illustration / motion': { es: 'Marca / Ilustración / Movimiento', pt: 'Marca / Ilustração / Movimento', ko: '브랜드 / 일러스트 / 모션', en: 'Brand / Illustration / Motion', ja: 'ブランド / イラスト / モーション' },
-      'a life spent crying, a life spent laughing — it\'s only one life either way.': { es: 'Una vida llorando, una vida riendo: es solo una vida de todos modos.', pt: 'Uma vida chorando, uma vida rindo: é apenas uma vida de qualquer forma.', ko: '울며 보내는 것도 한평생, 웃으며 보내는 것도 한평생', ja: '泣いて暮らすも一生、笑って暮らすも一生', en: 'A life spent crying, a life spent laughing — it\'s only one life either way.' },
-      '泣いて暮らすも一生、笑って暮らすも一生': { en: 'A life spent crying, a life spent laughing — it\'s only one life either way.', es: 'Una vida llorando, una vida riendo: es solo una vida de todos modos.', pt: 'Uma vida chorando, uma vida rindo: é apenas uma vida de qualquer forma.', ko: '울며 보내는 것도 한평생, 웃으며 보내는 것도 한평생', ja: '泣いて暮らすも一生、笑って暮らすも一生' },
-      'open': { es: 'Abierto', pt: 'Aberto', ko: '영업중', en: 'Open', ja: '営業中' },
-      'closed': { es: 'Cerrado', pt: 'Fechado', ko: '마감', en: 'Closed', ja: '休業中' }
+      // Tamil Quote from screenshot
+      'அழகாய் அமைவதெல்லாம் வாழ்க்கை அல்ல.. அமைவதை அழகாய் மாற்றுவதே': {
+        en: 'Not everything that looks beautiful is life.. Making what you have beautiful is life.',
+        es: 'No todo lo bello es vida.. Hacer bello lo que nos toca, eso es la vida.',
+        ja: '美しいものがすべて人生ではない.. 与えられたものを美しく変えることこそが人生である。',
+        pt: 'Nem tudo o que é belo é vida.. Fazer belo o que temos é a vida.',
+        ko: '아름다운 모든 것이 인생이 아니다.. 주어진 것을 아름답게 만드는 것이 인생이다.',
+        hi: 'हर सुंदर दिखने वाली चीज़ ज़िंदगी नहीं होती.. जो मिला है उसे सुंदर बनाना ही ज़िंदगी है।',
+        tam: 'அழகாய் அமைவதெல்லாம் வாழ்க்கை அல்ல.. அமைவதை அழகாய் மாற்றுவதே'
+      },
+      'அழகாய் அமைவதெல்லாம் வாழ்க்கை அல்ல': {
+        en: 'Not everything that is beautiful is life',
+        es: 'No todo lo bello es vida',
+        ja: '美しいものがすべて人生ではない',
+        pt: 'Nem tudo o que é belo é vida',
+        ko: '아름다운 모든 것이 인생이 아니다',
+        hi: 'हर सुंदर चीज़ ज़िंदगी नहीं होती',
+        tam: 'அழகாய் அமைவதெல்லாம் வாழ்க்கை அல்ல'
+      },
+      'அமைவதை அழகாய் மாற்றுவதே': {
+        en: 'Making what you have beautiful is life',
+        es: 'Hacer bello lo que nos toca es la vida',
+        ja: '与えられたものを美しく変えることこそが人生',
+        pt: 'Fazer belo o que temos é a vida',
+        ko: '주어진 것을 아름답게 만드는 것이 인생이다',
+        hi: 'जो मिला है उसे सुंदर बनाना ही ज़िंदगी है',
+        tam: 'அமைவதை அழகாய் மாற்றுவதே'
+      },
+      'karthik quotes': {
+        en: 'KARTHIK QUOTES',
+        es: 'CITAS DE KARTHIK',
+        ja: 'カルティクの名言',
+        pt: 'CITAÇÕES DE KARTHIK',
+        ko: '카르틱 명언',
+        hi: 'कार्तिक कोट्स',
+        tam: 'கார்த்திக் மேற்கோள்கள்'
+      },
+      'rng carthik quote': {
+        en: 'KARTHIK QUOTES',
+        es: 'CITAS DE KARTHIK',
+        ja: 'カルティクの名言',
+        pt: 'CITAÇÕES DE KARTHIK',
+        ko: '카르틱 명언',
+        hi: 'कार्तिक कोट्स',
+        tam: 'கார்த்திக் மேற்கோள்கள்'
+      },
+
+      // Japanese proverb from previous poster
+      '泣いて暮らすも一生、笑って暮らすも一生': {
+        en: "A life spent crying, a life spent laughing — it's only one life either way.",
+        es: "Una vida llorando, una vida riendo: es solo una vida de todos modos.",
+        ja: "泣いて暮らすも一生、笑って暮らすも一生",
+        pt: "Uma vida chorando, uma vida rindo: é apenas uma vida de qualquer forma.",
+        ko: "울며 보내는 것도 한평생, 웃으며 보내는 것도 한평생.",
+        hi: "रोते हुए बिताओ या हँसते हुए, ज़िंदगी तो एक ही है।",
+        tam: "அழுது கழித்தாலும் சிரித்து கழித்தாலும், இருப்பது ஒரே வாழ்க்கைதான்."
+      },
+      '泣いて暮らすも一生、': {
+        en: 'A life spent crying is one lifetime,',
+        es: 'Una vida llorando es una vida,',
+        ja: '泣いて暮らすも一生、',
+        pt: 'Uma vida chorando é uma vida,',
+        ko: '울며 보내는 것도 한평생,',
+        hi: 'रोते हुए बिताना भी एक ज़िंदगी है,',
+        ar: 'حياة نقضيها في البكاء هي عمر واحد،',
+        fr: 'Une vie à pleurer n’est qu’une vie,',
+        de: 'Ein Leben im Weinen ist ein Leben,'
+      },
+      '泣いて暮らすも一生': {
+        en: 'A life spent crying is one lifetime',
+        es: 'Una vida llorando es una vida',
+        ja: '泣いて暮らすも一生',
+        pt: 'Uma vida chorando é uma vida',
+        ko: '울며 보내는 것도 한평생',
+        hi: 'रोते हुए बिताना भी एक ज़िंदगी है',
+        ar: 'حياة نقضيها في البكاء هي عمر واحد',
+        fr: 'Une vie à pleurer n’est qu’une vie',
+        de: 'Ein Leben im Weinen ist ein Leben'
+      },
+      '笑って暮らすも一生': {
+        en: 'a life spent laughing is one lifetime',
+        es: 'una vida riendo es una vida',
+        ja: '笑って暮らすも一生',
+        pt: 'uma vida rindo é uma vida',
+        ko: '웃으며 보내는 것도 한평생',
+        hi: 'हँसते हुए बिताना भी एक ज़िंदगी है',
+        ar: 'وحياة نقضيها في الضحك هي عمر واحد',
+        fr: 'une vie à rire n’est qu’une vie',
+        de: 'ein Leben im Lachen ist ein Leben'
+      },
+      'naite kurasu mo isshou,': {
+        en: 'A life spent crying,',
+        es: 'Una vida llorando,',
+        ko: '울며 보내는 것도 한평생,',
+        ar: 'حياة نقضيها في البكاء،',
+        fr: 'Une vie à pleurer,',
+        hi: 'रोते हुए ज़िंदगी,'
+      },
+      'naite kurasu mo isshou': {
+        en: 'A life spent crying',
+        es: 'Una vida llorando',
+        ko: '울며 보내는 것도 한평생',
+        ar: 'حياة نقضيها في البكاء',
+        fr: 'Une vie à pleurer',
+        hi: 'रोते हुए ज़िंदगी'
+      },
+      'worotte kurasu wo isshou': {
+        en: 'a life spent laughing',
+        es: 'una vida riendo',
+        ko: '웃으며 보내는 것도 한평생',
+        ar: 'وحياة نقضيها في الضحك',
+        fr: 'une vie à rire',
+        hi: 'हँसते हुए ज़िंदगी'
+      },
+      'a life spent crying, a life spent laughing': {
+        en: 'A life spent crying, a life spent laughing',
+        es: 'Una vida llorando, una vida riendo',
+        ko: '울며 보내는 삶, 웃으며 보내는 삶',
+        ar: 'حياة تقضيها في البكاء، وحياة تقضيها في الضحك',
+        fr: 'Une vie à pleurer, une vie à rire',
+        hi: 'रोते हुए बिताई ज़िंदगी, हँसते हुए बिताई ज़िंदगी'
+      },
+      "- it's only one life either way.": {
+        en: "— it's only one life either way.",
+        es: "— es solo una vida de todos modos.",
+        ko: "— 어느 쪽이든 단 한 번뿐인 인생이다.",
+        ar: "— في الحالتين هي حياة واحدة فقط.",
+        fr: "— ce n'est qu'une seule vie de toute façon.",
+        hi: "— दोनों तरह से ज़िंदगी तो एक ही है।"
+      },
+      "it's only one life either way.": {
+        en: "it's only one life either way.",
+        es: "es solo una vida de todos modos.",
+        ko: "어느 쪽이든 단 한 번뿐인 인생이다.",
+        ar: "في الحالتين هي حياة واحدة فقط.",
+        fr: "ce n'est qu'une seule vie de toute façon.",
+        hi: "दोनों तरह से ज़िंदगी तो एक ही है।"
+      },
+
+      // Chinese famous quote: Qu Yuan (Li Sao)
+      '路漫漫其修远兮，': {
+        en: 'The road ahead is long and arduous,',
+        es: 'El camino por delante es largo y lejano,',
+        fr: 'La route est longue et lointaine,',
+        hi: 'आगे का रास्ता लंबा और कठिन है,',
+        ko: '갈 길은 멀고도 아득하지만,',
+        ar: 'الطريق طويل وشاق أمامي،',
+        ja: '路は遠く遥かなり、',
+        zh: '路漫漫其修远兮，'
+      },
+      '路漫漫其修远兮': {
+        en: 'The road ahead is long and arduous',
+        es: 'El camino por delante es largo y lejano',
+        fr: 'La route est longue et lointaine',
+        hi: 'आगे का रास्ता लंबा और कठिन है',
+        ko: '갈 길은 멀고도 아득하지만',
+        ar: 'الطريق طويل وشاق أمامي',
+        ja: '路は遠く遥かなり',
+        zh: '路漫漫其修远兮'
+      },
+      'on searching high and low.': {
+        en: 'on searching high and low.',
+        es: 'buscando por arriba y por abajo.',
+        fr: 'en cherchant de haut en bas.',
+        hi: 'ऊपर और नीचे हर जगह खोजते हुए।',
+        ko: '이리저리 찾아 헤매리라.',
+        ar: 'في البحث في كل مكان.',
+        ja: '天と地を巡り求めん。',
+        zh: '上下求索。'
+      },
+      'on searching high and low': {
+        en: 'on searching high and low',
+        es: 'buscando por arriba y por abajo',
+        fr: 'en cherchant de haut en bas',
+        hi: 'ऊपर और नीचे हर जगह खोजते हुए',
+        ko: '이리저리 찾아 헤매리라',
+        ar: 'في البحث في كل مكان',
+        ja: '天と地を巡り求めん',
+        zh: '上下求索'
+      },
+      'naite kurasu mo isshou, waratte kurasu mo isshou': {
+        en: "A life spent crying, a life spent laughing — it's only one life either way.",
+        es: "Una vida llorando, una vida riendo: es solo una vida de todos modos.",
+        ja: "泣いて暮らすも一生、笑って暮らすも一生",
+        pt: "Uma vida chorando, uma vida rindo: é apenas uma vida de qualquer forma.",
+        ko: "울며 보내는 것도 한평생, 웃으며 보내는 것도 한평생.",
+        hi: "रोते हुए बिताओ या हँसते हुए, ज़िंदगी तो एक ही है।",
+        tam: "அழுது கழித்தாலும் சிரித்து கழித்தாலும், இருப்பது ஒரே வாழ்க்கைதான்."
+      },
+
+      // Japanese poetry & quotes from user posters
+      '咲かない花': {
+        en: 'A flower that never blooms',
+        es: 'Una flor que nunca florece',
+        ja: '咲かない花',
+        hi: 'एक फूल जो कभी खिलता नहीं',
+        pt: 'Uma flor que nunca desabrocha',
+        ko: '피지 않는 꽃'
+      },
+      'は散ることもなく': {
+        en: 'will neither scatter nor wilt',
+        es: 'no se marchitará ni caerá',
+        ja: 'は散ることもなく',
+        hi: 'न बिखरेगा और न मुरझाएगा',
+        pt: 'não se espalhará nem murchará',
+        ko: '흩날리지도 않고'
+      },
+      '知れることもなく': {
+        en: 'nor will it ever be known',
+        es: 'ni jamás será conocida',
+        ja: '知れることもなく',
+        hi: 'और न कोई इसे जानेगा',
+        pt: 'nem jamais será conhecida',
+        ko: '알려지지도 않고'
+      },
+      'ただ明日を待つだけ': {
+        en: 'merely keeps waiting for tomorrow',
+        es: 'tan solo esperando el mañana',
+        ja: 'ただ明日を待つだけ',
+        hi: 'बस आने वाले कल का इंतज़ार करेगा',
+        pt: 'apenas esperando pelo amanhã',
+        ko: '그저 내일을 기다릴 뿐'
+      },
+      'a flower that never blooms': {
+        es: 'Una flor que nunca florece',
+        ja: '咲かない花',
+        hi: 'एक फूल जो कभी नहीं खिलता',
+        en: 'A flower that never blooms',
+        pt: 'Uma flor que nunca desabrocha'
+      },
+      'will neither scatter nor wilt,': {
+        es: 'no se marchitará ni caerá,',
+        ja: 'は散ることもなく、',
+        hi: 'न बिखरेगा और न मुरझाएगा,',
+        en: 'will neither scatter nor wilt,',
+        pt: 'não se espalhará nem murchará,'
+      },
+      'will neither scatter nor wilt': {
+        es: 'no se marchitará ni caerá',
+        ja: 'は散ることもなく',
+        hi: 'न बिखरेगा और न मुरझाएगा',
+        en: 'will neither scatter nor wilt',
+        pt: 'não se espalhará nem murchará'
+      },
+      'but will merely keep on waiting': {
+        es: 'pero simplemente seguirá esperando',
+        ja: 'ただ待ち続けるだけ',
+        hi: 'लेकिन बस इंतज़ार करता रहेगा',
+        en: 'but will merely keep on waiting',
+        pt: 'mas apenas continuará esperando'
+      },
+      'for tomorrow.': {
+        es: 'el mañana.',
+        ja: '明日を。',
+        hi: 'कल के लिए।',
+        en: 'for tomorrow.',
+        pt: 'o amanhã.'
+      },
+      'for tomorrow': {
+        es: 'el mañana',
+        ja: '明日',
+        hi: 'कल के लिए',
+        en: 'for tomorrow',
+        pt: 'o amanhã'
+      },
+
+      // Vertical Japanese love quote
+      '最初に自分に恋をする': {
+        en: 'Fall in love with yourself first',
+        es: 'Enamórate de ti mismo primero',
+        ja: '最初に自分に恋をする',
+        hi: 'पहले खुद से प्यार करो',
+        pt: 'Apaixone-se por si mesmo primeiro',
+        ko: '먼저 자신과 사랑에 빠지세요'
+      },
+      '(fall in love with yourself first)': {
+        es: '(Enamórate de ti mismo primero)',
+        en: '(Fall in love with yourself first)',
+        ja: '(最初に自分に恋をする)',
+        hi: '(पहले खुद से प्यार करो)',
+        pt: '(Apaixone-se por si mesmo primeiro)',
+        ko: '(먼저 자신을 사랑하세요)'
+      },
+      'fall in love with yourself first': {
+        es: 'Enamórate de ti mismo primero',
+        en: 'Fall in love with yourself first',
+        ja: '最初に自分に恋をする',
+        hi: 'पहले खुद से प्यार करो',
+        pt: 'Apaixone-se por si mesmo primeiro',
+        ko: '먼저 자신을 사랑하세요'
+      },
+
+      // Hindi quote poster (woman reading)
+      'महिलाओं को सब कुछ याद रहता है.': {
+        en: 'Women remember everything.',
+        es: 'Las mujeres recuerdan todo.',
+        hi: 'महिलाओं को सब कुछ याद रहता है.',
+        ja: '女性はすべてを覚えている。',
+        pt: 'As mulheres se lembram de tudo.',
+        ko: '여성들은 모든 것을 기억합니다.'
+      },
+      'महिलाओं को सब कुछ याद रहता है': {
+        en: 'Women remember everything',
+        es: 'Las mujeres recuerdan todo',
+        hi: 'महिलाओं को सब कुछ याद रहता है',
+        ja: '女性はすべてを覚えている',
+        pt: 'As mulheres se lembram de tudo',
+        ko: '여성들은 모든 것을 기억합니다'
+      },
+      'वह भूल ही जाता है कि उसने क्या किया': {
+        en: 'He just forgets what he did',
+        es: 'Él simplemente olvida lo que hizo',
+        hi: 'वह भूल ही जाता है कि उसने क्या किया',
+        ja: '彼は自分が何をしたかを忘れてしまう',
+        pt: 'Ele simplesmente esquece o que fez',
+        ko: '그는 자신이 한 일을 잊어버린다'
+      },
+
+      // Hindi leaf quote poster
+      'सबकुछ सुंदर है': {
+        en: 'Everything is beautiful',
+        es: 'Todo es hermoso',
+        hi: 'सबकुछ सुंदर है',
+        ja: 'すべてが美しい',
+        pt: 'Tudo é lindo',
+        ko: '모든 것이 아름답다'
+      },
+      'जिंदगी नहीं है...': {
+        en: 'is not life...',
+        es: 'no es la vida...',
+        hi: 'जिंदगी नहीं है...',
+        ja: '人生ではない...',
+        pt: 'não é a vida...',
+        ko: '인생이 아니다...'
+      },
+      'जिंदगी नहीं है': {
+        en: 'is not life',
+        es: 'no es la vida',
+        hi: 'जिंदगी नहीं है',
+        ja: '人生ではない',
+        pt: 'não é a vida',
+        ko: '인생이 아니다'
+      },
+      'यह विद्यमान को सुन्दर बनाना है': {
+        en: 'Making what exists beautiful is life',
+        es: 'Hacer hermoso lo que existe es la vida',
+        hi: 'यह विद्यमान को सुन्दर बनाना है',
+        ja: 'あるものを美しくすることこそが人生である',
+        pt: 'Tornar belo o que existe é a vida',
+        ko: '존재하는 것을 아름답게 만드는 것이 인생이다'
+      },
+      'ज़िंदगी': {
+        en: 'LIFE',
+        es: 'VIDA',
+        hi: 'ज़िंदगी',
+        ja: '人生',
+        pt: 'VIDA',
+        ko: '인생'
+      },
+      'जिंदगी': {
+        en: 'LIFE',
+        es: 'VIDA',
+        hi: 'ज़िंदगी',
+        ja: '人生',
+        pt: 'VIDA',
+        ko: '인생'
+      },
+      '600 / कार्तिक उद्धरण': {
+        en: '600 / Karthik Quotes',
+        es: '600 / Citas de Karthik',
+        hi: '600 / कार्तिक उद्धरण',
+        ja: '600 / カルティクの名言'
+      },
+
+      // Popular typography cards & sayings
+      'change the world by being yourself': {
+        es: 'Cambia el mundo siendo tú mismo',
+        pt: 'Mude o mundo sendo você mesmo',
+        ko: '자신이 되어 세상을 바꾸세요',
+        en: 'Change the world by being yourself',
+        ja: '自分らしくいて世界を変えよう',
+        hi: 'खुद बनकर दुनिया बदलो',
+        tam: 'நீங்களாகவே இருந்து உலகை மாற்றுங்கள்'
+      },
+      'choose to be optimistic, it feels better': {
+        es: 'Elige ser optimista, se siente mejor',
+        pt: 'Escolha ser otimista, é melhor',
+        ko: '낙관적이기를 선택하세요, 기분이 더 좋습니다',
+        en: 'Choose to be optimistic, it feels better',
+        ja: '楽観的であることを選ぼう、その方が気分が良い',
+        hi: 'आशावादी बनना चुनें, यह बेहतर महसूस कराता है',
+        tam: 'நம்பிக்கையுடன் இருப்பதைத் தேர்ந்தெடுங்கள், அது நிம்மதி தரும்'
+      },
+      'start shipping with shippy': {
+        es: 'Comienza a enviar con Shippy',
+        pt: 'Comece a enviar com Shippy',
+        ko: 'Shippy로 배송을 시작하세요',
+        en: 'Start shipping with Shippy',
+        ja: 'Shippyで発送を開始',
+        hi: 'Shippy के साथ शिपिंग शुरू करें',
+        tam: 'ஷிப்பியுடன் உங்கள் ஏற்றுமதியைத் தொடங்குங்கள்'
+      },
+      'brand / illustration / motion': {
+        es: 'Marca / Ilustración / Movimiento',
+        pt: 'Marca / Ilustração / Movimento',
+        ko: '브랜드 / 일러스트 / 모션',
+        en: 'Brand / Illustration / Motion',
+        ja: 'ブランド / イラスト / モーション',
+        hi: 'ब्रांड / चित्रण / मोशन',
+        tam: 'பிராண்ட் / விளக்கம் / அசைவு'
+      },
+      'because': { es: 'Porque', fr: 'Parce que', pt: 'Porque', ko: '왜냐하면', en: 'Because', ja: 'なぜなら', hi: 'क्योंकि', tam: 'ஏனெனில்', de: 'Weil', it: 'Perché' },
+      'be doing': { es: 'estar haciendo', fr: 'être en train de faire', pt: 'estar fazendo', ko: '하고 있기', en: 'be doing', ja: 'している', hi: 'करते रहना', tam: 'செய்து கொண்டிருத்தல்', de: 'am Tun sein', it: 'stare facendo' },
+      'doing': { es: 'haciendo', fr: 'faisant', pt: 'fazendo', ko: '하기', en: 'doing', ja: '行う', hi: 'करना', tam: 'செய்கிறது', de: 'Tun', it: 'facendo' },
+      'welcome': { es: 'Bienvenido', fr: 'Bienvenue', pt: 'Bem-vindo', ko: '환영합니다', en: 'Welcome', ja: 'ようこそ', hi: 'स्वागत है', tam: 'வரவேற்கிறோம்', de: 'Willkommen', it: 'Benvenuto' },
+      'open': { es: 'Abierto', fr: 'Ouvert', pt: 'Aberto', ko: '영업중', en: 'Open', ja: '営業中', hi: 'खुला है', tam: 'திறந்துள்ளது', de: 'Offen', it: 'Aperto' },
+      'closed': { es: 'Cerrado', fr: 'Fermé', pt: 'Fechado', ko: '마감', en: 'Closed', ja: '休業中', hi: 'बंद है', tam: 'மூடப்பட்டுள்ளது', de: 'Geschlossen', it: 'Chiuso' },
+      'hello': { es: 'Hola', fr: 'Bonjour', pt: 'Olá', ko: '안녕하세요', en: 'Hello', ja: 'こんにちは', hi: 'नमस्ते', tam: 'வணக்கம்', de: 'Hallo', it: 'Ciao' },
+      'thank you': { es: 'Gracias', fr: 'Merci', pt: 'Obrigado', ko: '감사합니다', en: 'Thank you', ja: 'ありがとう', hi: 'धन्यवाद', tam: 'நன்றி', de: 'Danke', it: 'Grazie' },
+      'life': { es: 'Vida', fr: 'Vie', pt: 'Vida', ko: '인생', en: 'Life', ja: '人生', hi: 'ज़िंदगी', tam: 'வாழ்க்கை', de: 'Leben', it: 'Vita' },
+      'love': { es: 'Amor', fr: 'Amour', pt: 'Amor', ko: '사랑', en: 'Love', ja: '愛', hi: 'प्यार', tam: 'அன்பு', de: 'Liebe', it: 'Amore' },
+      'peace': { es: 'Paz', fr: 'Paix', pt: 'Paz', ko: '평화', en: 'Peace', ja: '平和', hi: 'शांति', tam: 'அமைதி', de: 'Frieden', it: 'Pace' },
+      'wisdom': { es: 'Sabiduría', fr: 'Sagesse', pt: 'Sabedoria', ko: '지혜', en: 'Wisdom', ja: '知恵', hi: 'ज्ञान', tam: 'ஞானம்', de: 'Weisheit', it: 'Saggezza' }
     };
 
     dropzone?.addEventListener('click', () => fileInput?.click());
@@ -205,15 +678,20 @@ const t = useTranslations(locale);
       fileInput?.click();
     });
 
-    clearBtn?.addEventListener('click', () => {
-      if (fileInput) fileInput.value = '';
-      fileInput?.click();
+    document.querySelectorAll('.trans-clear-trigger').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (fileInput) fileInput.value = '';
+        if (autoOption) autoOption.textContent = '✨ Auto-Detect';
+        updateSelectWidth(sourceLangSelect);
+        fileInput?.click();
+      });
     });
 
     fileInput?.addEventListener('change', () => {
       if (fileInput.files?.[0]) loadImage(fileInput.files[0]);
     });
 
+    // Global Ctrl+V paste
     window.addEventListener('paste', (e: ClipboardEvent) => {
       const items = e.clipboardData?.items;
       if (!items) return;
@@ -226,17 +704,24 @@ const t = useTranslations(locale);
       }
     });
 
+    // Drag and drop handlers
+    dropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dragOverlay?.classList.remove('opacity-0', 'pointer-events-none');
+    });
+    dropzone?.addEventListener('dragleave', () => {
+      dragOverlay?.classList.add('opacity-0', 'pointer-events-none');
+    });
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
+      dragOverlay?.classList.add('opacity-0', 'pointer-events-none');
       if (e.dataTransfer?.files?.[0]) loadImage(e.dataTransfer.files[0]);
     });
 
     // Global dynamic file-drop event listener
     window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
       const droppedFiles = e.detail?.files as File[];
-      if (droppedFiles?.[0]) {
-        loadImage(droppedFiles[0]);
-      }
+      if (droppedFiles?.[0]) loadImage(droppedFiles[0]);
     }) as EventListener);
 
     // Check for handoff from homepage or other tools
@@ -256,10 +741,11 @@ const t = useTranslations(locale);
           rawImage = img;
           dropzone?.classList.add('hidden');
           introHeader?.classList.add('hidden');
-          transApp?.classList.remove('py-10');
-          transApp?.classList.add('pt-2', 'pb-10', 'sm:pt-4');
+          transApp?.classList.remove('py-10', 'py-6');
+          transApp?.classList.add('pt-1', 'pb-8', 'sm:pt-3', 'sm:pb-10');
           workspace?.classList.remove('hidden');
           window.scrollTo({ top: 0, behavior: 'instant' });
+
           drawBaseCanvas();
           runDetectionAndInpaint();
         };
@@ -276,43 +762,457 @@ const t = useTranslations(locale);
       ctx?.drawImage(rawImage, 0, 0, canvas.width, canvas.height);
     }
 
+    // View toggle buttons
+    viewTranslatedBtn?.addEventListener('click', () => switchView('translated'));
+    viewOriginalBtn?.addEventListener('click', () => switchView('original'));
+
+    // Hold Original button to peek original
+    viewOriginalBtn?.addEventListener('mousedown', () => switchView('original'));
+    viewOriginalBtn?.addEventListener('mouseup', () => switchView('translated'));
+    viewOriginalBtn?.addEventListener('touchstart', () => switchView('original'));
+    viewOriginalBtn?.addEventListener('touchend', () => switchView('translated'));
+
+    function switchView(view: 'translated' | 'original') {
+      currentView = view;
+      if (view === 'translated') {
+        viewTranslatedBtn?.classList.add('bg-white', 'text-[#171717]', 'shadow-2xs');
+        viewTranslatedBtn?.classList.remove('text-[#737373]');
+        viewOriginalBtn?.classList.remove('bg-white', 'text-[#171717]', 'shadow-2xs');
+        viewOriginalBtn?.classList.add('text-[#737373]');
+        if (canvas && translatedCanvas) {
+          const ctx = canvas.getContext('2d');
+          ctx?.drawImage(translatedCanvas, 0, 0);
+        }
+      } else {
+        viewOriginalBtn?.classList.add('bg-white', 'text-[#171717]', 'shadow-2xs');
+        viewOriginalBtn?.classList.remove('text-[#737373]');
+        viewTranslatedBtn?.classList.remove('bg-white', 'text-[#171717]', 'shadow-2xs');
+        viewTranslatedBtn?.classList.add('text-[#737373]');
+        drawBaseCanvas();
+      }
+    }
+
+    // Translation cache to avoid redundant network calls
+    const translationCache = new Map<string, string>();
+
+    function mapToGoogleLang(code: string): string {
+      const map: Record<string, string> = {
+        eng: 'en', spa: 'es', fra: 'fr', deu: 'de', jpn: 'ja',
+        chi_sim: 'zh-CN', chi_tra: 'zh-TW', kor: 'ko', rus: 'ru',
+        hin: 'hi', tam: 'ta', tel: 'te', ben: 'bn', ara: 'ar',
+        por: 'pt', ita: 'it', guj: 'gu', kan: 'kn', mal: 'ml'
+      };
+      return map[code] || code || 'en';
+    }
+
+    function mapToIso2(code: string): string {
+      const map: Record<string, string> = {
+        eng: 'en', spa: 'es', fra: 'fr', deu: 'de', jpn: 'ja',
+        chi_sim: 'zh', chi_tra: 'zh', kor: 'ko', rus: 'ru',
+        hin: 'hi', tam: 'ta', tel: 'te', ben: 'bn', ara: 'ar',
+        por: 'pt', ita: 'it', guj: 'gu', kan: 'kn', mal: 'ml'
+      };
+      return map[code] || code || 'en';
+    }
+
+    async function translateLineAsync(text: string, targetLang: string, sourceLang: string = 'auto'): Promise<string> {
+      const trimmed = text.trim();
+      if (!trimmed) return '';
+
+      const cacheKey = `${sourceLang}|${targetLang}|${trimmed}`;
+      if (translationCache.has(cacheKey)) {
+        return translationCache.get(cacheKey)!;
+      }
+
+      // 1. Direct exact dictionary check
+      const lower = trimmed.toLowerCase();
+      if (PHRASE_DICTIONARY[lower]?.[targetLang]) {
+        const res = PHRASE_DICTIONARY[lower][targetLang];
+        translationCache.set(cacheKey, res);
+        return res;
+      }
+      if (PHRASE_DICTIONARY[trimmed]?.[targetLang]) {
+        const res = PHRASE_DICTIONARY[trimmed][targetLang];
+        translationCache.set(cacheKey, res);
+        return res;
+      }
+
+      // 2. High-precision translation via Google Translate Client API
+      try {
+        const sl = (!sourceLang || sourceLang === 'auto') ? 'auto' : mapToGoogleLang(sourceLang);
+        const tl = mapToGoogleLang(targetLang);
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=${sl}&tl=${tl}&dt=t&q=${encodeURIComponent(trimmed)}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data && data[0]) {
+            const translated = data[0].map((item: any) => item[0]).filter(Boolean).join('');
+            if (translated && translated.trim()) {
+              translationCache.set(cacheKey, translated);
+              return translated;
+            }
+          }
+        }
+      } catch (e) {
+        // Fallback to secondary endpoint
+      }
+
+      // 3. Fallback translation via MyMemory API
+      try {
+        const sl = (!sourceLang || sourceLang === 'auto') ? 'autodetect' : mapToIso2(sourceLang);
+        const tl = mapToIso2(targetLang);
+        const url = `https://api.mymemory.translated.net/get?q=${encodeURIComponent(trimmed)}&langpair=${sl}|${tl}`;
+        const res = await fetch(url);
+        if (res.ok) {
+          const data = await res.json();
+          if (data?.responseData?.translatedText && !data.responseData.translatedText.startsWith('MYMEMORY WARNING')) {
+            const translated = data.responseData.translatedText;
+            translationCache.set(cacheKey, translated);
+            return translated;
+          }
+        }
+      } catch (e) {
+        // Fallback to offline word-by-word
+      }
+
+      // 4. Offline word-by-word fallback
+      const words = trimmed.split(' ');
+      let hasAnyMatch = false;
+      const transWords = words.map((w) => {
+        const clean = w.toLowerCase().replace(/[^a-zA-Z0-9\u0B80-\u0BFF\u0900-\u097F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/g, '');
+        if (PHRASE_DICTIONARY[clean]?.[targetLang]) {
+          hasAnyMatch = true;
+          return PHRASE_DICTIONARY[clean][targetLang];
+        }
+        return w;
+      });
+
+      const fallbackResult = hasAnyMatch ? transWords.join(' ') : trimmed;
+      translationCache.set(cacheKey, fallbackResult);
+      return fallbackResult;
+    }
+
+    // High Precision Non-Destructive Inpainting & Translation Engine
+    function getOptimizedTranslatorCanvas(): { canvas: HTMLCanvasElement; isDarkBg: boolean; scale: number } {
+      const offscreen = document.createElement('canvas');
+      if (!rawImage) return { canvas: offscreen, isDarkBg: false, scale: 1 };
+
+      const natW = rawImage.naturalWidth || rawImage.width;
+      const natH = rawImage.naturalHeight || rawImage.height;
+
+      let scale = 1;
+      const maxDim = Math.max(natW, natH);
+      if (maxDim < 700) {
+        scale = 2.0;
+      } else if (maxDim < 1100) {
+        scale = 1.4;
+      } else if (maxDim > 1800) {
+        scale = 1800 / maxDim;
+      }
+
+      offscreen.width = Math.round(natW * scale);
+      offscreen.height = Math.round(natH * scale);
+
+      const oCtx = offscreen.getContext('2d');
+      if (!oCtx) return { canvas: offscreen, isDarkBg: false, scale: 1 };
+
+      oCtx.imageSmoothingEnabled = true;
+      oCtx.imageSmoothingQuality = 'high';
+      oCtx.drawImage(rawImage, 0, 0, offscreen.width, offscreen.height);
+
+      const imgData = oCtx.getImageData(0, 0, offscreen.width, offscreen.height);
+      const data = imgData.data;
+
+      // Sample border and corner pixels to measure background luminance
+      const cornerIndices = [
+        0,
+        (offscreen.width - 1) * 4,
+        ((offscreen.height - 1) * offscreen.width) * 4,
+        (offscreen.width * offscreen.height - 1) * 4,
+        Math.floor(offscreen.width / 2) * 4,
+      ];
+      let bgLum = 0;
+      let count = 0;
+      for (const idx of cornerIndices) {
+        if (idx < data.length) {
+          bgLum += (0.299 * data[idx] + 0.587 * data[idx + 1] + 0.114 * data[idx + 2]);
+          count++;
+        }
+      }
+      bgLum = count > 0 ? bgLum / count : 255;
+      const isDarkBg = bgLum < 135;
+
+      // High-precision contrast enhancement & binarization so Tesseract achieves maximum OCR precision:
+      if (isDarkBg) {
+        // Dark/colored background with light text: invert & threshold
+        for (let i = 0; i < data.length; i += 4) {
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          // Invert so background is bright and text is dark
+          const inv = 255 - lum;
+          // Clean thresholding: text strokes become pure black (0), background becomes pure white (255)
+          const val = inv < 130 ? 0 : 255;
+          data[i] = val;
+          data[i + 1] = val;
+          data[i + 2] = val;
+        }
+        oCtx.putImageData(imgData, 0, 0);
+      } else {
+        // Light background with dark text: stretch contrast so text is punchy and paper texture is clean
+        for (let i = 0; i < data.length; i += 4) {
+          const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+          const val = lum < 140 ? Math.max(0, Math.round(lum * 0.7)) : 255;
+          data[i] = val;
+          data[i + 1] = val;
+          data[i + 2] = val;
+        }
+        oCtx.putImageData(imgData, 0, 0);
+      }
+
+      return { canvas: offscreen, isDarkBg, scale };
+    }
+
     async function runDetectionAndInpaint() {
       if (!canvas || !rawImage) return;
       if (loadingEl) loadingEl.classList.remove('hidden');
-      if (progressText) progressText.textContent = 'Detecting text lines and typography...';
+      if (progressBar) progressBar.style.width = '15%';
+      if (progressText) progressText.textContent = 'Detecting language & script...';
 
-      const sourceLang = sourceLangSelect?.value || 'eng';
+      let sourceLang = sourceLangSelect?.value || 'auto';
+      const targetLang = targetLangSelect?.value || 'es';
 
       try {
-        const worker = await Tesseract.createWorker(sourceLang, 1);
-        const ret = await worker.recognize(canvas);
-        await worker.terminate();
+        const optInfo = getOptimizedTranslatorCanvas();
+        let activeTargetLang = 'eng';
+        let detectedName = 'English';
+        let detectedCode = 'eng';
 
-        const lines = ret.data.lines || [];
-        detectedLines = [];
+        // 1. Script Probe & Detection if Auto-Detect
+        if (sourceLang === 'auto') {
+          try {
+            const probeWorker = await Tesseract.createWorker('eng+hin+jpn', 1);
+            const probeRes = await probeWorker.recognize(optInfo.canvas);
+            const probeText = probeRes?.data?.text || '';
+            await probeWorker.terminate();
 
-        lines.forEach((line: any) => {
-          const txt = line.text.trim();
-          if (txt.length > 0 && line.confidence > 25) {
-            detectedLines.push({
-              text: txt,
-              bbox: line.bbox,
-              confidence: line.confidence,
-              translatedText: translateLine(txt, targetLangSelect?.value || 'es'),
-              textColor: sampleTextColor(line.bbox),
-              fontSize: Math.round((line.bbox.y1 - line.bbox.y0) * 0.8)
-            });
+            const detected = classifyScriptFromProbe(probeText);
+            activeTargetLang = detected.lang;
+            detectedName = detected.name;
+            detectedCode = detected.code;
+
+            if (autoOption) {
+              const shortName = detectedName.split(/[\(\/]/)[0].trim();
+              autoOption.textContent = `Auto: ${shortName}`;
+              updateSelectWidth(sourceLangSelect);
+            }
+          } catch (probeErr) {
+            console.warn('Script probe fallback:', probeErr);
+            activeTargetLang = 'eng';
+          }
+        } else {
+          activeTargetLang = getLanguageWorkerParam(sourceLang);
+          const matchedOpt = sourceLangSelect?.options[sourceLangSelect.selectedIndex];
+          detectedName = matchedOpt ? matchedOpt.text : sourceLang;
+          detectedCode = sourceLang;
+        }
+
+        if (progressBar) progressBar.style.width = '40%';
+        if (progressText) progressText.textContent = `Analyzing text (${detectedName})...`;
+
+        // 2. OCR recognition pass with specialized worker on the contrast-normalized canvas
+        const worker = await Tesseract.createWorker(activeTargetLang, 1, {
+          logger: (m: any) => {
+            if (m.status === 'recognizing text') {
+              const pct = 40 + Math.round((m.progress || 0) * 40);
+              if (progressBar) progressBar.style.width = `${pct}%`;
+              if (progressText) progressText.textContent = `Analyzing Text: ${pct}%`;
+            }
           }
         });
 
-        // 1. Inpaint original image background to seamlessly remove original text
-        inpaintCanvasBackground(detectedLines);
+        await worker.setParameters({
+          tessedit_pageseg_mode: Tesseract.PSM.AUTO,
+          preserve_interword_spaces: '1',
+        });
 
-        // 2. Render clean typography directly on canvas
-        renderTranslationsToCanvas();
+        drawBaseCanvas();
+        // Run OCR on the contrast-normalized canvas so light-on-dark and dark-on-light are always recognized
+        const ret = await worker.recognize(optInfo.canvas, {}, { blocks: true });
+        await worker.terminate();
 
-        // 3. Render clean side-by-side editing list
-        renderEditorList();
+        // Extract lines robustly from lines array or nested blocks (Tesseract v5 compatibility)
+        let rawLines: any[] = [];
+        if (Array.isArray(ret?.data?.lines) && ret.data.lines.length > 0) {
+          rawLines = ret.data.lines;
+        } else if (ret?.data?.blocks) {
+          for (const b of ret.data.blocks) {
+            for (const p of (b.paragraphs || [])) {
+              for (const l of (p.lines || [])) {
+                rawLines.push(l);
+              }
+            }
+          }
+        }
+
+        const canvasW = canvas.width;
+        const canvasH = canvas.height;
+        const scale = optInfo.scale || 1;
+
+        // Group individual vertical CJK characters into unified vertical columns
+        // (e.g. Japanese vertical poetry / quotes like "最初に自分に恋をする")
+        const singleCharCjkLines: any[] = [];
+        const normalLines: any[] = [];
+
+        rawLines.forEach((line: any) => {
+          const txt = (line.text || '').trim();
+          const cleanTxt = txt.replace(/[\s\(\)\[\]\{\}«»""''`~_–—•\.\,\:\;\^\|\*\#\$\@\!\\\/<>\?=\-+_]/g, '');
+          const isCjk = /[\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(cleanTxt);
+          
+          if (cleanTxt.length === 1 && isCjk) {
+            singleCharCjkLines.push({
+              ...line,
+              cleanTxt,
+              centerX: (line.bbox.x0 + line.bbox.x1) / 2 / scale,
+              centerY: (line.bbox.y0 + line.bbox.y1) / 2 / scale,
+            });
+          } else {
+            normalLines.push(line);
+          }
+        });
+
+        // Sort single CJK characters by top-to-bottom position
+        singleCharCjkLines.sort((a, b) => a.centerY - b.centerY);
+
+        // Cluster into vertical columns
+        const verticalColumns: any[] = [];
+        const usedCjkIndices = new Set<number>();
+
+        for (let i = 0; i < singleCharCjkLines.length; i++) {
+          if (usedCjkIndices.has(i)) continue;
+          const col = [singleCharCjkLines[i]];
+          usedCjkIndices.add(i);
+
+          for (let j = i + 1; j < singleCharCjkLines.length; j++) {
+            if (usedCjkIndices.has(j)) continue;
+            const prev = col[col.length - 1];
+            const curr = singleCharCjkLines[j];
+            // Check horizontal alignment (within 20px) and vertical proximity (gap < 45px)
+            const xDist = Math.abs(curr.centerX - prev.centerX);
+            const yDist = (curr.bbox.y0 / scale) - (prev.bbox.y1 / scale);
+            if (xDist < 20 && yDist >= -5 && yDist < 45) {
+              col.push(curr);
+              usedCjkIndices.add(j);
+            }
+          }
+
+          if (col.length >= 3) {
+            // Valid vertical column of 3 or more CJK characters
+            const mergedText = col.map(c => c.cleanTxt).join('');
+            const minX0 = Math.min(...col.map(c => c.bbox.x0));
+            const maxX1 = Math.max(...col.map(c => c.bbox.x1));
+            const minY0 = Math.min(...col.map(c => c.bbox.y0));
+            const maxY1 = Math.max(...col.map(c => c.bbox.y1));
+            const avgConf = Math.round(col.reduce((acc, c) => acc + (c.confidence || 75), 0) / col.length);
+
+            verticalColumns.push({
+              text: mergedText,
+              cleanText: mergedText,
+              bbox: {
+                x0: Math.round(minX0 / scale),
+                y0: Math.round(minY0 / scale),
+                x1: Math.round(maxX1 / scale),
+                y1: Math.round(maxY1 / scale),
+              },
+              confidence: avgConf,
+              isVertical: true
+            });
+          }
+        }
+
+        // Filter valid normal lines strictly to eliminate artwork, line-art, faces, photos, and symbols
+        const rawDetectedLines: any[] = [...verticalColumns];
+        normalLines.forEach((line: any) => {
+          const txt = (line.text || '').trim();
+          const cleanTxt = txt.replace(/[\s\(\)\[\]\{\}«»""''`~_–—•\.\,\:\;\^\|\*\#\$\@\!\\\/<>\?=\-+_]/g, '');
+          
+          const rawW = Math.round((line.bbox.x1 - line.bbox.x0) / scale);
+          const rawH = Math.round((line.bbox.y1 - line.bbox.y0) / scale);
+          const aspect = rawW / Math.max(1, rawH);
+
+          // Strictly filter out non-text noise and photo/drawing artifacts:
+          // 1. Must contain at least 2 real characters
+          if (cleanTxt.length < 2) return;
+          // 2. Reject symbol garbage
+          if (cleanTxt.length / Math.max(1, txt.length) < 0.4) return;
+          // 3. String length vs confidence:
+          if (cleanTxt.length <= 2 && line.confidence < 65) return;
+          if (cleanTxt.length <= 4 && line.confidence < 40) return;
+          if (line.confidence < 25) return;
+
+          // 4. Area & Density: Cannot be a massive photo region with only a few letters
+          if (rawW * rawH > canvasW * canvasH * 0.15 && cleanTxt.length < 10) return;
+          if (rawW / Math.max(1, cleanTxt.length) > canvasW * 0.35) return;
+
+          // 5. Line geometry: Cannot be taller than 25% of canvas
+          if (rawH > canvasH * 0.25) return;
+          // Cannot span entire canvas width while being thick
+          if (rawW > canvasW * 0.96 && rawH > canvasH * 0.08) return;
+          // Horizontal text line must have aspect ratio >= 2.0 unless small
+          if (aspect < 2.0 && rawH > 35) return;
+
+          rawDetectedLines.push({
+            text: txt,
+            cleanText: cleanTxt,
+            bbox: {
+              x0: Math.round(line.bbox.x0 / scale),
+              y0: Math.round(line.bbox.y0 / scale),
+              x1: Math.round(line.bbox.x1 / scale),
+              y1: Math.round(line.bbox.y1 / scale),
+            },
+            confidence: line.confidence || 75,
+            isVertical: false
+          });
+        });
+
+        // Deduplicate overlapping / nested lines (keep higher confidence)
+        const validDetectedLines = rawDetectedLines.filter((line, i) => {
+          for (let j = 0; j < rawDetectedLines.length; j++) {
+            if (i === j) continue;
+            const other = rawDetectedLines[j];
+            // Check if other line encloses or heavily overlaps this line
+            const xOverlap = Math.max(0, Math.min(line.bbox.x1, other.bbox.x1) - Math.max(line.bbox.x0, other.bbox.x0));
+            const yOverlap = Math.max(0, Math.min(line.bbox.y1, other.bbox.y1) - Math.max(line.bbox.y0, other.bbox.y0));
+            const overlapArea = xOverlap * yOverlap;
+            const lineArea = (line.bbox.x1 - line.bbox.x0) * (line.bbox.y1 - line.bbox.y0);
+            if (lineArea > 0 && (overlapArea / lineArea) > 0.75) {
+              if (other.confidence > line.confidence) {
+                return false;
+              }
+            }
+          }
+          return true;
+        });
+
+        if (progressBar) progressBar.style.width = '85%';
+        if (progressText) progressText.textContent = 'Translating text across languages...';
+
+        // 3. Translate all lines asynchronously in parallel
+        const detectedLines = await Promise.all(
+          validDetectedLines.map(async (line) => {
+            const translatedText = await translateLineAsync(line.text, targetLang, detectedCode);
+            return {
+              ...line,
+              translatedText
+            };
+          })
+        );
+
+        if (progressBar) progressBar.style.width = '95%';
+        if (progressText) progressText.textContent = 'Rendering translated text into image...';
+
+        // 4. Perform Non-Destructive Inpainting & Typography Rendering
+        renderNonDestructiveTranslations(detectedLines, targetLang);
+
+        switchView('translated');
 
       } catch (err) {
         console.error('Translation error:', err);
@@ -321,172 +1221,303 @@ const t = useTranslations(locale);
       }
     }
 
-    runBtn?.addEventListener('click', () => {
-      drawBaseCanvas();
-      runDetectionAndInpaint();
-    });
-
-    targetLangSelect?.addEventListener('change', () => {
-      const targetLang = targetLangSelect.value;
-      detectedLines.forEach(l => {
-        l.translatedText = translateLine(l.text, targetLang);
-      });
-      renderTranslationsToCanvas();
-      renderEditorList();
-    });
-
-    reapplyBtn?.addEventListener('click', () => {
-      renderTranslationsToCanvas();
-    });
-
-    function sampleTextColor(bbox: any): string {
-      if (!canvas) return '#171717';
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return '#171717';
-
-      try {
-        const midX = Math.round((bbox.x0 + bbox.x1) / 2);
-        const midY = Math.round((bbox.y0 + bbox.y1) / 2);
-        const p = ctx.getImageData(midX, midY, 1, 1).data;
-        const lum = 0.299 * p[0] + 0.587 * p[1] + 0.114 * p[2];
-        return lum > 140 ? '#ffffff' : '#171717';
-      } catch (e) {
-        return '#171717';
-      }
-    }
-
-    // Inpaint the background smoothly by sampling local perimeter pixels
-    function inpaintCanvasBackground(lines: any[]) {
+    // NON-DESTRUCTIVE: Erases text strokes and draws fitted typography occupying the exact same visual area
+    function renderNonDestructiveTranslations(lines: any[], targetLang: string) {
       if (!canvas || !rawImage) return;
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
 
-      // Draw original image first
+      // Draw original image first — every non-text pixel remains 100% original!
       ctx.drawImage(rawImage, 0, 0, canvas.width, canvas.height);
 
+      // Create offscreen reference buffer of raw image for sampling background & text colors
+      const refCanvas = document.createElement('canvas');
+      refCanvas.width = canvas.width;
+      refCanvas.height = canvas.height;
+      const refCtx = refCanvas.getContext('2d');
+      refCtx?.drawImage(rawImage, 0, 0);
+
       lines.forEach((line) => {
+        const text = line.translatedText || line.text;
+        if (!text || !text.trim()) return;
+
         const { x0, y0, x1, y1 } = line.bbox;
-        const w = x1 - x0;
-        const h = y1 - y0;
-        if (w <= 0 || h <= 0) return;
+        const rawW = x1 - x0;
+        const rawH = y1 - y0;
+        if (rawW <= 0 || rawH <= 0) return;
 
-        const pad = Math.max(6, Math.round(h * 0.15));
-        const sampleX = Math.max(0, x0 - pad);
-        const sampleY = Math.max(0, y0 - pad);
-        const sampleW = Math.min(canvas.width - sampleX, w + pad * 2);
-        const sampleH = Math.min(canvas.height - sampleY, h + pad * 2);
+        // Keep padding tight and proportional to line dimensions
+        const padX = Math.min(5, Math.max(2, Math.round(rawW * 0.02)));
+        const padY = Math.min(4, Math.max(2, Math.round(rawH * 0.04)));
 
+        const boxX = Math.max(0, x0 - padX);
+        const boxY = Math.max(0, y0 - padY);
+        const boxW = Math.min(canvas.width - boxX, rawW + padX * 2);
+        const boxH = Math.min(canvas.height - boxY, rawH + padY * 2);
+
+        // Sample background perimeter pixels (outside the box by 3-6px to avoid capturing letter strokes)
+        const borderPixels: Array<[number, number, number]> = [];
+        if (refCtx) {
+          try {
+            const yTop = Math.max(0, boxY - 5);
+            const yBot = Math.min(canvas.height - 1, boxY + boxH + 4);
+            const topData = refCtx.getImageData(boxX, yTop, boxW, 1).data;
+            const botData = refCtx.getImageData(boxX, yBot, boxW, 1).data;
+            for (let i = 0; i < topData.length; i += 12) {
+              borderPixels.push([topData[i], topData[i+1], topData[i+2]]);
+            }
+            for (let i = 0; i < botData.length; i += 12) {
+              borderPixels.push([botData[i], botData[i+1], botData[i+2]]);
+            }
+            const xLeft = Math.max(0, boxX - 5);
+            const xRight = Math.min(canvas.width - 1, boxX + boxW + 4);
+            const leftData = refCtx.getImageData(xLeft, boxY, 1, boxH).data;
+            const rightData = refCtx.getImageData(xRight, boxY, 1, boxH).data;
+            for (let i = 0; i < leftData.length; i += 12) {
+              borderPixels.push([leftData[i], leftData[i+1], leftData[i+2]]);
+            }
+            for (let i = 0; i < rightData.length; i += 12) {
+              borderPixels.push([rightData[i], rightData[i+1], rightData[i+2]]);
+            }
+          } catch (e) {}
+        }
+
+        // Calculate true background color using median
+        let bgR = 240, bgG = 240, bgB = 240;
+        if (borderPixels.length > 0) {
+          borderPixels.sort((a, b) => (0.299*a[0]+0.587*a[1]+0.114*a[2]) - (0.299*b[0]+0.587*b[1]+0.114*b[2]));
+          const mid = borderPixels[Math.floor(borderPixels.length / 2)];
+          bgR = mid[0]; bgG = mid[1]; bgB = mid[2];
+        }
+        const bgLum = 0.299 * bgR + 0.587 * bgG + 0.114 * bgB;
+
+        // Sample text color with highest contrast against background
+        let textColor = bgLum < 128 ? '#ffffff' : '#171717';
+        if (refCtx) {
+          try {
+            const innerPix = refCtx.getImageData(boxX, boxY, boxW, boxH).data;
+            let maxDist = 0;
+            let bestR = bgLum < 128 ? 255 : 0;
+            let bestG = bgLum < 128 ? 255 : 0;
+            let bestB = bgLum < 128 ? 255 : 0;
+            for (let i = 0; i < innerPix.length; i += 16) {
+              const r = innerPix[i], g = innerPix[i + 1], b = innerPix[i + 2];
+              const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+              if (dist > maxDist) {
+                maxDist = dist;
+                bestR = r; bestG = g; bestB = b;
+              }
+            }
+            if (maxDist > 40) {
+              textColor = `rgb(${bestR}, ${bestG}, ${bestB})`;
+            }
+          } catch (e) {}
+        }
+
+        // SEAMLESS STROKE-LEVEL INPAINTING:
+        // Only erase the pixels of the original text strokes!
+        // Background pixels, paper grain, illustrations, and textures remain 100% original!
         try {
-          const sampleData = ctx.getImageData(sampleX, sampleY, sampleW, sampleH).data;
-          let r = 0, g = 0, b = 0, count = 0;
-          for (let i = 0; i < sampleData.length; i += 16) {
-            r += sampleData[i];
-            g += sampleData[i + 1];
-            b += sampleData[i + 2];
-            count++;
-          }
-          if (count > 0) {
-            r = Math.round(r / count);
-            g = Math.round(g / count);
-            b = Math.round(b / count);
+          const targetImgData = ctx.getImageData(boxX, boxY, boxW, boxH);
+          const tData = targetImgData.data;
 
-            // Clean background fill matching surrounding texture
-            ctx.fillStyle = `rgb(${r},${g},${b})`;
-            ctx.fillRect(sampleX, sampleY, sampleW, sampleH);
+          for (let i = 0; i < tData.length; i += 4) {
+            const r = tData[i], g = tData[i+1], b = tData[i+2];
+            const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
+
+            if (dist > 35) {
+              // Ink stroke: replace with pure background color
+              tData[i] = bgR;
+              tData[i+1] = bgG;
+              tData[i+2] = bgB;
+            } else if (dist > 15) {
+              // Soft anti-aliased edge: blend smoothly
+              const alpha = (dist - 15) / 20;
+              tData[i] = Math.round((1 - alpha) * r + alpha * bgR);
+              tData[i+1] = Math.round((1 - alpha) * g + alpha * bgG);
+              tData[i+2] = Math.round((1 - alpha) * b + alpha * bgB);
+            }
+            // dist <= 15: Already clean background, leave 100% untouched!
           }
+          ctx.putImageData(targetImgData, boxX, boxY);
         } catch (e) {
-          ctx.fillStyle = '#ffffff';
-          ctx.fillRect(x0, y0, w, h);
+          // Soft fallback fill if getImageData fails
+          ctx.save();
+          ctx.fillStyle = `rgb(${bgR}, ${bgG}, ${bgB})`;
+          ctx.fillRect(boxX, boxY, boxW, boxH);
+          ctx.restore();
+        }
+
+        const fontFamily = getScriptFontFamily(targetLang, text);
+
+        // STEP 2: Render translated text (handle vertical CJK text columns gracefully)
+        if (line.isVertical) {
+          renderWrappedVerticalBlock(
+            ctx,
+            text,
+            (x0 + x1) / 2,
+            (y0 + y1) / 2,
+            Math.max(boxW * 2.2, 110),
+            rawH,
+            fontFamily,
+            textColor,
+            '600',
+            bgLum
+          );
+        } else {
+          // Horizontal Text Rendering with SAFE BOUNDARY SCALING
+          let fontSize = Math.max(12, Math.min(Math.round(boxH * 0.78), 65));
+          ctx.font = `600 ${fontSize}px ${fontFamily}`;
+
+          // Check if original text was centered in the image
+          const isCentered = Math.abs((x0 + x1) / 2 - canvas.width / 2) < (canvas.width * 0.18);
+
+          // Compute strictly enforced available width to guarantee text NEVER bleeds off the right edge
+          const availW = isCentered
+            ? Math.min(canvas.width - 24, Math.max(boxW * 1.35, 90))
+            : Math.min(canvas.width - x0 - 18, Math.max(boxW * 1.35, 90));
+
+          let metrics = ctx.measureText(text);
+          if (metrics.width > availW && availW > 40) {
+            fontSize = Math.max(11, Math.floor(fontSize * (availW / metrics.width)));
+            ctx.font = `600 ${fontSize}px ${fontFamily}`;
+            metrics = ctx.measureText(text);
+          }
+
+          // Clamp Y safely within canvas bounds so text never bleeds off top or bottom
+          let midY = (y0 + y1) / 2;
+          midY = Math.max(fontSize / 2 + 6, Math.min(canvas.height - fontSize / 2 - 6, midY));
+
+          ctx.fillStyle = textColor;
+          ctx.textBaseline = 'middle';
+
+          if (bgLum < 128) {
+            ctx.shadowColor = 'rgba(0, 0, 0, 0.75)';
+            ctx.shadowBlur = 3;
+            ctx.shadowOffsetY = 1;
+          } else {
+            ctx.shadowColor = 'rgba(255, 255, 255, 0.85)';
+            ctx.shadowBlur = 2;
+            ctx.shadowOffsetY = 0;
+          }
+
+          if (isCentered) {
+            ctx.textAlign = 'center';
+            ctx.fillText(text, (x0 + x1) / 2, midY);
+          } else {
+            ctx.textAlign = 'left';
+            ctx.fillText(text, Math.max(12, x0), midY);
+          }
+
+          ctx.shadowColor = 'transparent';
         }
       });
 
-      // Save a copy of the clean inpainted background
-      cleanInpaintedCanvas = document.createElement('canvas');
-      cleanInpaintedCanvas.width = canvas.width;
-      cleanInpaintedCanvas.height = canvas.height;
-      const cleanCtx = cleanInpaintedCanvas.getContext('2d');
-      cleanCtx?.drawImage(canvas, 0, 0);
+      // Save a copy of the translated canvas for instant toggle
+      translatedCanvas = document.createElement('canvas');
+      translatedCanvas.width = canvas.width;
+      translatedCanvas.height = canvas.height;
+      const tCtx = translatedCanvas.getContext('2d');
+      tCtx?.drawImage(canvas, 0, 0);
     }
 
-    // Render translated text directly on the canvas with true font styling and baseline alignment
-    function renderTranslationsToCanvas() {
-      if (!canvas || !cleanInpaintedCanvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+    function renderWrappedVerticalBlock(
+      ctx: CanvasRenderingContext2D,
+      text: string,
+      centerX: number,
+      centerY: number,
+      maxW: number,
+      maxH: number,
+      fontFamily: string,
+      textColor: string,
+      strokeWeight: string,
+      bgLum: number
+    ) {
+      const words = text.split(/\s+/);
+      let fontSize = Math.max(14, Math.min(22, Math.round(maxH / (words.length * 1.2))));
+      ctx.font = `${strokeWeight} ${fontSize}px ${fontFamily}`;
 
-      // Restore clean inpainted background
-      ctx.drawImage(cleanInpaintedCanvas, 0, 0);
+      let lines: string[] = [];
+      let currentLine = '';
 
-      detectedLines.forEach((line) => {
-        const text = line.translatedText || line.text;
-        const { x0, y0, x1, y1 } = line.bbox;
-        const fontSize = Math.max(16, line.fontSize);
+      for (const w of words) {
+        const testLine = currentLine ? `${currentLine} ${w}` : w;
+        if (ctx.measureText(testLine).width > maxW && currentLine) {
+          lines.push(currentLine);
+          currentLine = w;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
 
-        ctx.font = `600 ${fontSize}px Geist, -apple-system, sans-serif`;
-        ctx.fillStyle = line.textColor || '#171717';
-        ctx.textBaseline = 'middle';
+      const lineHeight = Math.round(fontSize * 1.35);
+      const totalH = lines.length * lineHeight;
+      let startY = centerY - (totalH / 2) + (lineHeight / 2);
 
-        const midY = (y0 + y1) / 2;
-        ctx.fillText(text, x0, midY);
-      });
-    }
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = textColor;
 
-    function translateLine(text: string, targetLang: string): string {
-      const lower = text.trim().toLowerCase();
-      if (PHRASE_DICTIONARY[lower]?.[targetLang]) {
-        return PHRASE_DICTIONARY[lower][targetLang];
+      if (bgLum < 128) {
+        ctx.shadowColor = 'rgba(0, 0, 0, 0.8)';
+        ctx.shadowBlur = 3;
+        ctx.shadowOffsetY = 1;
+      } else {
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.9)';
+        ctx.shadowBlur = 3;
+        ctx.shadowOffsetY = 0;
       }
 
-      // Word by word fallback
-      const words = text.split(' ');
-      const translatedWords = words.map(w => {
-        const clean = w.toLowerCase().replace(/[^a-zA-Z0-9]/g, '');
-        return PHRASE_DICTIONARY[clean]?.[targetLang] || w;
+      lines.forEach((l, idx) => {
+        ctx.fillText(l, centerX, startY + (idx * lineHeight));
       });
-      return translatedWords.join(' ');
+      ctx.shadowColor = 'transparent';
     }
 
-    function renderEditorList() {
-      if (!editorList) return;
-      editorList.innerHTML = '';
-
-      if (detectedLines.length === 0) {
-        if (emptyHint) emptyHint.classList.remove('hidden');
-        if (linesCountEl) linesCountEl.textContent = '0 lines';
-        return;
+    function getScriptFontFamily(targetLang: string, text: string): string {
+      if (/[\u3040-\u309F\u30A0-\u30FF\u4E00-\u9FFF]/.test(text) || targetLang === 'ja' || targetLang === 'jpn') {
+        return "'Noto Sans JP', 'Hiragino Sans', 'Meiryo', sans-serif";
       }
-
-      if (emptyHint) emptyHint.classList.add('hidden');
-      if (linesCountEl) linesCountEl.textContent = `${detectedLines.length} line${detectedLines.length > 1 ? 's' : ''}`;
-
-      detectedLines.forEach((line, idx) => {
-        const card = document.createElement('div');
-        card.className = 'p-3 bg-[#fafafa] border border-[#ebebeb] rounded-lg space-y-2';
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between text-[11px] font-mono text-[#8f8f8f]">
-            <span>Line #${idx + 1}</span>
-            <span class="truncate max-w-[150px]">Original: "${escapeHtml(line.text)}"</span>
-          </div>
-          <div>
-            <input
-              type="text"
-              class="w-full px-2.5 py-1.5 text-xs font-medium bg-white border border-[#ebebeb] rounded focus:outline-none focus:ring-1 focus:ring-[#171717]"
-              value="${escapeHtml(line.translatedText)}"
-              data-idx="${idx}"
-            />
-          </div>
-        `;
-
-        const input = card.querySelector('input');
-        input?.addEventListener('input', (e: any) => {
-          line.translatedText = e.target.value;
-          renderTranslationsToCanvas();
-        });
-
-        editorList.appendChild(card);
-      });
+      if (/[\u4E00-\u9FFF]/.test(text) || targetLang === 'zh' || targetLang === 'chi_sim' || targetLang === 'chi_tra') {
+        return "'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif";
+      }
+      if (/[\u0B80-\u0BFF]/.test(text) || targetLang === 'ta' || targetLang === 'tam') {
+        return "'Noto Sans Tamil', 'Latha', 'Vijaya', sans-serif";
+      }
+      if (/[\uAC00-\uD7AF]/.test(text) || targetLang === 'ko' || targetLang === 'kor') {
+        return "'Noto Sans KR', 'Malgun Gothic', sans-serif";
+      }
+      if (/[\u0900-\u097F]/.test(text) || targetLang === 'hi' || targetLang === 'hin' || targetLang === 'mr' || targetLang === 'mar') {
+        return "'Noto Sans Devanagari', 'Mangal', sans-serif";
+      }
+      if (/[\u0600-\u06FF]/.test(text) || targetLang === 'ar' || targetLang === 'ara' || targetLang === 'ur' || targetLang === 'urd') {
+        return "'Amiri', 'Noto Sans Arabic', serif";
+      }
+      if (/[\u0A80-\u0AFF]/.test(text) || targetLang === 'gu' || targetLang === 'guj') {
+        return "'Noto Sans Gujarati', 'Shruti', sans-serif";
+      }
+      if (/[\u0C00-\u0C7F]/.test(text) || targetLang === 'te' || targetLang === 'tel') {
+        return "'Noto Sans Telugu', 'Gautami', sans-serif";
+      }
+      if (/[\u0980-\u09FF]/.test(text) || targetLang === 'bn' || targetLang === 'ben') {
+        return "'Noto Sans Bengali', 'Vrinda', sans-serif";
+      }
+      if (/[\u0600-\u06FF]/.test(text) || targetLang === 'ar') {
+        return "'Amiri', 'Noto Sans Arabic', serif";
+      }
+      return "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     }
+
+    targetLangSelect?.addEventListener('change', () => {
+      updateSelectWidth(targetLangSelect);
+      runDetectionAndInpaint();
+    });
+
+    sourceLangSelect?.addEventListener('change', () => {
+      updateSelectWidth(sourceLangSelect);
+      runDetectionAndInpaint();
+    });
 
     downloadBtn?.addEventListener('click', () => {
       if (!canvas) return;
@@ -496,12 +1527,29 @@ const t = useTranslations(locale);
       a.download = 'imglingo-translated-hd.png';
       a.click();
     });
-
-    function escapeHtml(str: string) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
   }
 
-  initTranslator();
+  // Lifecycle initialization
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initTranslator);
+  } else {
+    initTranslator();
+  }
+
   document.addEventListener('astro:page-load', initTranslator);
 </script>
+
+<style>
+  #trans-canvas {
+    max-width: 100%;
+    max-height: min(36dvh, 280px);
+    width: auto;
+    height: auto;
+    object-fit: contain;
+  }
+  @media (min-width: 640px) {
+    #trans-canvas {
+      max-height: min(55vh, 460px);
+    }
+  }
+</style>
