@@ -14,7 +14,7 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
 
 <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="invert-app" data-locale={locale}>
   <!-- Header Info -->
-  <div class="text-center max-w-3xl mx-auto mb-8">
+  <div id="invert-intro-header" class="text-center max-w-3xl mx-auto mb-8">
     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
       <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
       100% Client-Side • Dual Modes • 100% Native Resolution Output
@@ -100,10 +100,27 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
       </div>
 
       <!-- Live Canvas Preview Box -->
-      <div class="hairline-card p-6 bg-white flex flex-col items-center justify-center">
-        <div class="w-full flex items-center justify-between pb-3 mb-3 border-b border-[#ebebeb] text-xs font-mono text-[#8f8f8f]">
-          <span id="canvas-dim-info">0 × 0 px</span>
-          <span class="text-emerald-600 font-semibold">100% Uncompressed Canvas Math</span>
+      <div class="hairline-card p-6 bg-white flex flex-col items-center justify-center rounded-xl border border-[#ebebeb]">
+        <div class="w-full flex items-center justify-between pb-3 mb-3 border-b border-[#ebebeb]">
+          <div class="flex items-center gap-1.5 font-mono text-xs text-[#737373]">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#fafafa] border border-[#e5e5e5] text-xs font-semibold text-[#171717]">
+              <span id="canvas-dim-info">0 × 0 px</span>
+              <span class="text-[#8f8f8f] font-normal">•</span>
+              <span class="text-emerald-600 font-medium">Lossless Canvas</span>
+            </span>
+          </div>
+
+          <button
+            type="button"
+            id="invert-upload-new-btn"
+            class="btn-ghost-sm text-xs font-semibold text-[#171717] hover:border-[#171717] hover:bg-[#fafafa] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4d4d4] transition-all cursor-pointer shadow-2xs"
+            title="Upload another image"
+          >
+            <svg class="w-3.5 h-3.5 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Upload Image</span>
+          </button>
         </div>
         <canvas id="invert-canvas" class="max-w-full max-h-[600px] object-contain rounded-lg border border-[#ebebeb] shadow-xs"></canvas>
       </div>
@@ -118,9 +135,12 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
   import { consumeHandoffFiles } from '../../utils/handoff';
 
   function initInvert() {
+    const invertApp = document.getElementById('invert-app');
+    const introHeader = document.getElementById('invert-intro-header');
     const dropzone = document.getElementById('invert-dropzone');
     const fileInput = document.getElementById('invert-file-input') as HTMLInputElement;
     const browseBtn = document.getElementById('invert-browse-btn');
+    const uploadNewBtn = document.getElementById('invert-upload-new-btn');
     const workspace = document.getElementById('invert-workspace');
     const canvas = document.getElementById('invert-canvas') as HTMLCanvasElement;
     const modePhoto = document.getElementById('mode-photographic');
@@ -145,6 +165,9 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
 
     // Whole box container clickable to open folder
     dropzone?.addEventListener('click', () => {
+      fileInput?.click();
+    });
+    uploadNewBtn?.addEventListener('click', () => {
       fileInput?.click();
     });
 
@@ -244,7 +267,11 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
         img.onload = () => {
           rawImage = img;
           dropzone?.classList.add('hidden');
+          introHeader?.classList.add('hidden');
+          invertApp?.classList.remove('py-10');
+          invertApp?.classList.add('pt-2', 'pb-10', 'sm:pt-4');
           workspace?.classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'instant' });
           if (dimInfo) {
             dimInfo.textContent = `${img.naturalWidth} × ${img.naturalHeight} px (Original Native)`;
           }
