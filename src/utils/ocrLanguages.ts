@@ -33,6 +33,9 @@ export const POPULAR_LANGUAGES: OcrLanguage[] = [
   { code: 'nep', name: 'Nepali', nativeName: 'नेपाली', script: 'Devanagari', popular: true },
   { code: 'tha', name: 'Thai', nativeName: 'ไทย', script: 'Thai', popular: true },
   { code: 'vie', name: 'Vietnamese', nativeName: 'Tiếng Việt', script: 'Latin', popular: true },
+  { code: 'tur', name: 'Turkish', nativeName: 'Türkçe', script: 'Latin', popular: true },
+  { code: 'ind', name: 'Indonesian', nativeName: 'Bahasa Indonesia', script: 'Latin', popular: true },
+  { code: 'nld', name: 'Dutch', nativeName: 'Nederlands', script: 'Latin', popular: true },
 ];
 
 export const ALL_OCR_LANGUAGES: OcrLanguage[] = [
@@ -224,7 +227,7 @@ export interface DetectedScriptResult {
  */
 export function classifyScriptFromProbe(text: string): DetectedScriptResult {
   if (!text || !text.trim()) {
-    return { name: 'English (English)', code: 'eng', lang: 'spa+por+fra+deu+eng', score: 0 };
+    return { name: 'English', code: 'eng', lang: 'spa+por+fra+deu+eng', score: 0 };
   }
 
   const clean = text.trim();
@@ -236,6 +239,7 @@ export function classifyScriptFromProbe(text: string): DetectedScriptResult {
   const bengali = (clean.match(/[\u0980-\u09FF]/g) || []).length;
   const devanagari = (clean.match(/[\u0900-\u097F]/g) || []).length;
   const gujarati = (clean.match(/[\u0A80-\u0AFF]/g) || []).length;
+  const gurmukhi = (clean.match(/[\u0A00-\u0A7F]/g) || []).length;
   const hiragana = (clean.match(/[\u3040-\u309F]/g) || []).length;
   const katakana = (clean.match(/[\u30A0-\u30FF\uFF65-\uFF9F]/g) || []).length;
   const japaneseKana = hiragana + katakana;
@@ -249,99 +253,110 @@ export function classifyScriptFromProbe(text: string): DetectedScriptResult {
   const hebrew = (clean.match(/[\u0590-\u05FF]/g) || []).length;
   const latin = (clean.match(/[A-Za-z]/g) || []).length;
 
+  // Minimum character threshold for non-Latin scripts to prevent comic halftones/screentones from triggering false positives
+  const minIndicThreshold = Math.max(4, Math.round(latin * 0.45));
+
   // 1. Devanagari (Hindi / Marathi / Sanskrit / Nepali)
-  let devScore = 0;
-  if (devanagari >= 4 && devanagari > (japaneseKana + cjkHan)) {
-    devScore = devanagari * 20 + 120;
-  }
+  const devScore = (devanagari >= minIndicThreshold && devanagari > (japaneseKana + cjkHan)) ? (devanagari * 20 + 100) : 0;
 
   // 2. Japanese check: Genuine Kana or Kana+Hanzi
-  let jpnScore = 0;
-  if (japaneseKana >= 2 && (japaneseKana + cjkHan) > devanagari) {
-    jpnScore = (japaneseKana * 20 + cjkHan * 15) + 120;
-  }
+  const jpnScore = (japaneseKana >= 2 && (japaneseKana + cjkHan) > devanagari && (japaneseKana + cjkHan) >= Math.round(latin * 0.3)) ? (japaneseKana * 25 + cjkHan * 15 + 100) : 0;
 
   // 3. Korean Hangul check
-  let korScore = 0;
-  if (korean >= 2 && korean > devanagari) {
-    korScore = korean * 25 + 120;
-  }
+  const korScore = (korean >= 2 && korean > devanagari && korean >= Math.round(latin * 0.3)) ? (korean * 25 + 100) : 0;
 
   // 4. Chinese check: Hanzi without Kana, dominating Devanagari
-  let chiScore = 0;
-  if (cjkHan >= 3 && japaneseKana === 0 && cjkHan > devanagari) {
-    chiScore = cjkHan * 25 + 120;
-  }
+  const chiScore = (cjkHan >= 4 && japaneseKana === 0 && cjkHan > devanagari && cjkHan >= Math.round(latin * 0.45)) ? (cjkHan * 20 + 100) : 0;
 
-  // 5. Other non-Latin scripts (must dominate Devanagari & CJK)
-  const nonLatinThreshold = Math.max(devanagari, japaneseKana + cjkHan);
-  const tamScore = (tamil >= 3 && tamil > nonLatinThreshold) ? (tamil * 20 + 120) : 0;
-  const telScore = (telugu >= 3 && telugu > nonLatinThreshold) ? (telugu * 20 + 120) : 0;
-  const benScore = (bengali >= 3 && bengali > nonLatinThreshold) ? (bengali * 20 + 120) : 0;
-  const gujScore = (gujarati >= 3 && gujarati > nonLatinThreshold) ? (gujarati * 20 + 120) : 0;
-  const kanScore = (kannada >= 3 && kannada > nonLatinThreshold) ? (kannada * 20 + 120) : 0;
-  const malScore = (malayalam >= 3 && malayalam > nonLatinThreshold) ? (malayalam * 20 + 120) : 0;
-  const araScore = (arabic >= 3 && arabic > nonLatinThreshold) ? (arabic * 20 + 120) : 0;
-  const cyrScore = (cyrillic >= 4 && cyrillic > nonLatinThreshold) ? (cyrillic * 15 + 80) : 0;
-  const thaScore = (thai >= 3 && thai > nonLatinThreshold) ? (thai * 20 + 120) : 0;
-  const greScore = (greek >= 3 && greek > nonLatinThreshold) ? (greek * 20 + 120) : 0;
-  const hebScore = (hebrew >= 3 && hebrew > nonLatinThreshold) ? (hebrew * 20 + 120) : 0;
+  // 5. Other non-Latin scripts (must dominate noise and Latin screentones)
+  const tamScore = (tamil >= minIndicThreshold) ? (tamil * 20 + 100) : 0;
+  const telScore = (telugu >= minIndicThreshold) ? (telugu * 20 + 100) : 0;
+  const benScore = (bengali >= minIndicThreshold) ? (bengali * 20 + 100) : 0;
+  const gujScore = (gujarati >= minIndicThreshold) ? (gujarati * 20 + 100) : 0;
+  const panScore = (gurmukhi >= minIndicThreshold) ? (gurmukhi * 20 + 100) : 0;
+  const kanScore = (kannada >= minIndicThreshold) ? (kannada * 20 + 100) : 0;
+  const malScore = (malayalam >= minIndicThreshold) ? (malayalam * 20 + 100) : 0;
+  const araScore = (arabic >= minIndicThreshold) ? (arabic * 20 + 100) : 0;
+  const cyrScore = (cyrillic >= minIndicThreshold) ? (cyrillic * 15 + 80) : 0;
+  const thaScore = (thai >= minIndicThreshold) ? (thai * 20 + 100) : 0;
+  const greScore = (greek >= minIndicThreshold) ? (greek * 20 + 100) : 0;
+  const hebScore = (hebrew >= minIndicThreshold) ? (hebrew * 20 + 100) : 0;
 
-  // 6. Latin Language Sub-classification (English, Spanish, French, German, Portuguese, Italian)
+  // 6. Latin Language Sub-classification (English, Spanish, French, German, Portuguese, Italian, Turkish, Vietnamese, Indonesian, Dutch)
   const lower = clean.toLowerCase();
+  const baseLatin = latin * 15;
   let spaScore = 0;
   let porScore = 0;
   let fraScore = 0;
   let deuScore = 0;
   let itaScore = 0;
+  let turScore = 0;
+  let vieScore = 0;
+  let indScore = 0;
+  let nldScore = 0;
   let engScore = 0;
 
-  const hasNonLatinDomination = devScore > 0 || jpnScore > 0 || chiScore > 0 || korScore > 0 || araScore > 0 || tamScore > 0 || telScore > 0 || benScore > 0 || gujScore > 0;
-
-  if (latin >= 2 && !hasNonLatinDomination) {
-    if (/[ñáíóú¿¡]/i.test(clean) || /\b(el|la|los|las|un|una|del|de|por|para|con|en|que|es|no|si|pero|vida|amor|hacer|tiempo|muy|este|esta)\b/i.test(lower)) {
-      spaScore = latin * 3 + 40;
+  if (latin >= 2) {
+    if (/[ñáíóú¿¡]/i.test(clean) || /\b(el|los|las|del|por|para|con|que|pero|vida|amor|hacer|tiempo|muy|este|esta|después|perderlo|encontraremos|puedas|hablar|ahora|siempre)\b/i.test(lower)) {
+      spaScore = baseLatin + 60;
     }
-    if (/[ãõçê]/i.test(clean) || /\b(não|uma|com|para|você|do|da|dos|das|em|que|por|vida|amor|mais|como)\b/i.test(lower)) {
-      porScore = latin * 3 + 40;
+    if (/[ãõçê]/i.test(clean) || /\b(não|uma|com|para|você|dos|das|mais|como|sempre|fazer|tempo|vida|amor)\b/i.test(lower)) {
+      porScore = baseLatin + 60;
     }
-    if (/[éèêëàçœù]/i.test(clean) || /\b(le|la|les|un|une|des|du|en|dans|pour|avec|qui|que|est|pas|ce|cette)\b/i.test(lower)) {
-      fraScore = latin * 3 + 40;
+    if (/[éèêëàçœù]/i.test(clean) || /\b(les|des|dans|pour|avec|qui|que|pas|cette|faire|temps|toujours|monde)\b/i.test(lower)) {
+      fraScore = baseLatin + 60;
     }
-    if (/[äöüß]/i.test(clean) || /\b(der|die|das|und|in|den|von|zu|mit|sich|des|auf|für|ist|im|dem|nicht|ein|eine)\b/i.test(lower)) {
-      deuScore = latin * 3 + 40;
+    if (/[äöüß]/i.test(clean) || /\b(der|die|das|und|den|von|mit|sich|des|auf|für|ist|nicht|eine|einer|haben|werden)\b/i.test(lower)) {
+      deuScore = baseLatin + 60;
     }
-    if (/\b(il|lo|la|i|gli|le|un|uno|una|di|a|da|in|con|su|per|tra|fra|non|che|e|è)\b/i.test(lower)) {
-      itaScore = latin * 3 + 35;
+    if (/\b(il|lo|la|gli|le|un|uno|una|del|della|dello|dei|degli|delle|nel|nella|nello|nei|negli|nelle|dal|dalla|dallo|dai|dagli|dalle|sul|sulla|sullo|sui|sugli|sulle|perché|anche|non|che|dove|sono|perso|averlo|ritrovarlo|incontreremo|puoi|puoili|venire|potrai|dopo|tutto|tutti|questo|questa|quello|quella|vita|amore|sempre|quando|come|molto|più)\b/i.test(lower)) {
+      itaScore = baseLatin + 60;
     }
-    engScore = latin * 3 + 20;
+    if (/[\u011F\u011E\u015F\u015E\u0131\u0130]/.test(clean) || /\b(bir|için|ile|çok|daha|gibi|olan|veya|kadar|böyle|sonra|olarak|çünkü|güzel|hayat|insan|yaşarlar)\b/i.test(lower)) {
+      turScore = baseLatin + 50;
+    }
+    if (/[ăâđêôơưáàảãạấầẩẫậắằẳẵặéèẻẽẹếềểễệíìỉĩịóòỏõọốồổỗộớờởỡợúùủũụứừửữựýỳỷỹỵ]/i.test(clean) || /\b(không|người|những|được|trong|chúng|nhiều|thành)\b/i.test(lower)) {
+      vieScore = baseLatin + 50;
+    }
+    if (/\b(yang|dengan|tidak|adalah|mereka|karena|sudah|bisa|sampai|tentang)\b/i.test(lower)) {
+      indScore = baseLatin + 45;
+    }
+    if (/\b(het|een|voor|niet|maar|zijn|worden|hebben|kunnen|zullen)\b/i.test(lower)) {
+      nldScore = baseLatin + 45;
+    }
+    engScore = baseLatin + 20;
   }
 
   const candidates: DetectedScriptResult[] = [
-    { name: 'Japanese (日本語)', code: 'jpn', lang: 'jpn', score: jpnScore },
-    { name: 'Chinese (中文)', code: 'chi_sim', lang: 'chi_sim', score: chiScore },
-    { name: 'Korean (한국어)', code: 'kor', lang: 'kor', score: korScore },
-    { name: 'Arabic (العربية)', code: 'ara', lang: 'ara', score: araScore },
-    { name: 'Tamil (தமிழ்)', code: 'tam', lang: 'tam', score: tamScore },
-    { name: 'Telugu (తెలుగు)', code: 'tel', lang: 'tel', score: telScore },
-    { name: 'Bengali (বাংলা)', code: 'ben', lang: 'ben', score: benScore },
-    { name: 'Hindi / Marathi (हिंदी / मराठी)', code: 'hin', lang: 'hin', score: devScore },
-    { name: 'Gujarati (ગુજરાતી)', code: 'guj', lang: 'guj', score: gujScore },
-    { name: 'Russian (Русский)', code: 'rus', lang: 'rus', score: cyrScore },
-    { name: 'Kannada (ಕನ್ನಡ)', code: 'kan', lang: 'kan', score: kanScore },
-    { name: 'Malayalam (മലയാളം)', code: 'mal', lang: 'mal', score: malScore },
-    { name: 'Thai (ไทย)', code: 'tha', lang: 'tha', score: thaScore },
-    { name: 'Greek (Ελληνικά)', code: 'ell', lang: 'ell', score: greScore },
-    { name: 'Hebrew (עברית)', code: 'heb', lang: 'heb', score: hebScore },
-    { name: 'Spanish (Español)', code: 'spa', lang: 'spa', score: spaScore },
-    { name: 'Portuguese (Português)', code: 'por', lang: 'por', score: porScore },
-    { name: 'French (Français)', code: 'fra', lang: 'fra', score: fraScore },
-    { name: 'German (Deutsch)', code: 'deu', lang: 'deu', score: deuScore },
-    { name: 'Italian (Italiano)', code: 'ita', lang: 'ita', score: itaScore },
-    { name: 'English (English)', code: 'eng', lang: 'eng', score: engScore },
+    { name: 'Japanese', code: 'jpn', lang: 'jpn', score: jpnScore },
+    { name: 'Chinese', code: 'chi_sim', lang: 'chi_sim', score: chiScore },
+    { name: 'Korean', code: 'kor', lang: 'kor', score: korScore },
+    { name: 'Arabic', code: 'ara', lang: 'ara', score: araScore },
+    { name: 'Tamil', code: 'tam', lang: 'tam', score: tamScore },
+    { name: 'Telugu', code: 'tel', lang: 'tel', score: telScore },
+    { name: 'Bengali', code: 'ben', lang: 'ben', score: benScore },
+    { name: 'Hindi', code: 'hin', lang: 'hin', score: devScore },
+    { name: 'Gujarati', code: 'guj', lang: 'guj', score: gujScore },
+    { name: 'Punjabi', code: 'pan', lang: 'pan', score: panScore },
+    { name: 'Russian', code: 'rus', lang: 'rus', score: cyrScore },
+    { name: 'Kannada', code: 'kan', lang: 'kan', score: kanScore },
+    { name: 'Malayalam', code: 'mal', lang: 'mal', score: malScore },
+    { name: 'Thai', code: 'tha', lang: 'tha', score: thaScore },
+    { name: 'Greek', code: 'ell', lang: 'ell', score: greScore },
+    { name: 'Hebrew', code: 'heb', lang: 'heb', score: hebScore },
+    { name: 'Turkish', code: 'tur', lang: 'tur', score: turScore },
+    { name: 'Vietnamese', code: 'vie', lang: 'vie', score: vieScore },
+    { name: 'Indonesian', code: 'ind', lang: 'ind', score: indScore },
+    { name: 'Dutch', code: 'nld', lang: 'nld', score: nldScore },
+    { name: 'Spanish', code: 'spa', lang: 'spa', score: spaScore },
+    { name: 'Portuguese', code: 'por', lang: 'por', score: porScore },
+    { name: 'French', code: 'fra', lang: 'fra', score: fraScore },
+    { name: 'German', code: 'deu', lang: 'deu', score: deuScore },
+    { name: 'Italian', code: 'ita', lang: 'ita', score: itaScore },
+    { name: 'English', code: 'eng', lang: 'eng', score: engScore },
   ];
 
   candidates.sort((a, b) => (b.score || 0) - (a.score || 0));
   if ((candidates[0].score || 0) > 0) return candidates[0];
-  return { name: 'English (English)', code: 'eng', lang: 'eng', score: 0 };
+  return { name: 'English', code: 'eng', lang: 'eng', score: 0 };
 }

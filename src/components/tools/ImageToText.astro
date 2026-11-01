@@ -792,7 +792,7 @@ const t = useTranslations(locale);
             const probeInfo = getProbeCanvas();
             isDarkBg = probeInfo.isDarkBg;
             // Universal probe covering all major world scripts
-            const probeWorker = await Tesseract.createWorker('eng+hin+jpn', 1);
+            const probeWorker = await Tesseract.createWorker('eng+hin+ben+guj+tam+tel+jpn', 1);
             const probeRes = await probeWorker.recognize(probeInfo.canvas);
             const probeText = probeRes?.data?.text || '';
             await probeWorker.terminate();

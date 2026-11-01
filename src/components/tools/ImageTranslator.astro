@@ -53,73 +53,107 @@ const t = useTranslations(locale);
     </div>
 
     <!-- Translator Workspace (Hidden until image is loaded) -->
-    <div id="trans-workspace" class="hidden max-w-3xl mx-auto space-y-2 sm:space-y-3.5">
-      <!-- Sleek Floating Controls Toolbar (Decongested & Clean, Auto-Translates Instantly) -->
-      <div class="hairline-card p-2 sm:p-2.5 bg-white rounded-xl border border-[#ebebeb] shadow-2xs flex items-center justify-between gap-2">
-        <!-- Language Selectors (Compact, Content-Hugging, Sleek Custom Chevrons) -->
-        <div class="flex items-center gap-1.5 sm:gap-2">
-          <!-- Source Language Dropdown -->
-          <div class="relative inline-flex items-center">
+    <div id="trans-workspace" class="hidden max-w-3xl mx-auto space-y-2.5 sm:space-y-3.5">
+      <!-- Sleek Floating Controls Toolbar: Balanced, Self-Contained, No Truncation -->
+      <div class="hairline-card p-2 sm:p-2.5 bg-white rounded-xl border border-[#ebebeb] shadow-xs flex items-center justify-between gap-2">
+        <!-- Language Selectors (Spans balanced on mobile, compact on desktop) -->
+        <div class="flex items-center gap-1.5 sm:gap-2 w-full sm:w-auto">
+          <!-- Source Language Dropdown (Vibrant Auto-Detect Badge) -->
+          <div class="relative flex-1 sm:flex-initial min-w-0 flex items-center rounded-lg border border-amber-300/80 bg-white hover:border-[#171717] shadow-2xs transition-all">
+            <span class="pl-2.5 text-amber-500 pointer-events-none flex items-center justify-center shrink-0">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+                <path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/>
+              </svg>
+            </span>
             <select
               id="trans-source-lang"
-              class="appearance-none bg-[#fafafa] hover:bg-white border border-[#d4d4d4] hover:border-[#171717] rounded-lg pl-2.5 pr-5.5 py-1.5 text-xs font-semibold text-[#171717] cursor-pointer shadow-2xs transition-all w-auto max-w-[135px] sm:max-w-[155px] truncate"
+              class="appearance-none bg-transparent pl-1.5 pr-7 py-2 sm:py-1.5 text-xs font-bold text-[#171717] cursor-pointer outline-none w-full min-w-0 truncate"
+              title="Detected or source language"
             >
-              <option value="auto" id="trans-auto-option" selected>✨ Auto-Detect</option>
-              <optgroup label="Popular Languages">
-                <option value="eng">English</option>
-                <option value="spa">Spanish</option>
-                <option value="jpn">Japanese</option>
-                <option value="chi_sim">Chinese</option>
-                <option value="hin">Hindi</option>
-                <option value="tam">Tamil</option>
-                <option value="fra">French</option>
-                <option value="deu">German</option>
-                <option value="por">Portuguese</option>
-                <option value="kor">Korean</option>
-                <option value="rus">Russian</option>
-                <option value="ara">Arabic</option>
-                <option value="ita">Italian</option>
-              </optgroup>
+              <option value="auto" id="trans-auto-option" selected>Auto-Detect</option>
+              <option value="eng">English</option>
+              <option value="spa">Spanish</option>
+              <option value="fra">French</option>
+              <option value="deu">German</option>
+              <option value="ita">Italian</option>
+              <option value="por">Portuguese</option>
+              <option value="rus">Russian</option>
+              <option value="tur">Turkish</option>
+              <option value="nld">Dutch</option>
+              <option value="vie">Vietnamese</option>
+              <option value="ind">Indonesian</option>
+              <option value="jpn">Japanese</option>
+              <option value="chi_sim">Chinese</option>
+              <option value="kor">Korean</option>
+              <option value="ara">Arabic</option>
+              <option value="hin">Hindi</option>
+              <option value="ben">Bengali</option>
+              <option value="guj">Gujarati</option>
+              <option value="tam">Tamil</option>
+              <option value="tel">Telugu</option>
+              <option value="mar">Marathi</option>
+              <option value="kan">Kannada</option>
+              <option value="mal">Malayalam</option>
+              <option value="pan">Punjabi</option>
+              <option value="urd">Urdu</option>
             </select>
-            <!-- Sleek compact down arrow -->
-            <svg class="w-2.5 h-2.5 text-[#737373] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <!-- Down arrow ALWAYS inside the pill on the right -->
+            <svg class="w-2.5 h-2.5 text-[#737373] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
 
-          <!-- Directional indicator -->
-          <span class="text-[#8f8f8f] font-mono text-xs px-0.5 shrink-0 select-none">→</span>
+          <!-- Directional indicator badge -->
+          <div class="w-6 h-6 sm:w-7 sm:h-7 rounded-full bg-[#f5f5f5] border border-[#e5e5e5] flex items-center justify-center shrink-0 shadow-2xs text-[#737373] select-none">
+            <svg class="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#525252]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M14 5l7 7m0 0l-7 7m7-7H3" />
+            </svg>
+          </div>
 
           <!-- Target Language Dropdown -->
-          <div class="relative inline-flex items-center">
+          <div class="relative flex-1 sm:flex-initial min-w-0 flex items-center rounded-lg border border-[#d4d4d4] bg-white hover:border-[#171717] shadow-2xs transition-all">
             <select
               id="trans-target-lang"
-              class="appearance-none bg-[#fafafa] hover:bg-white border border-[#d4d4d4] hover:border-[#171717] rounded-lg pl-2.5 pr-5.5 py-1.5 text-xs font-semibold text-[#171717] cursor-pointer shadow-2xs transition-all w-auto max-w-[135px] sm:max-w-[155px] truncate"
+              class="appearance-none bg-transparent pl-3 pr-7 py-2 sm:py-1.5 text-xs font-bold text-[#171717] cursor-pointer outline-none w-full min-w-0 truncate"
+              title="Target language"
             >
               <option value="es" selected>Spanish</option>
               <option value="en">English</option>
-              <option value="ja">Japanese</option>
-              <option value="hi">Hindi</option>
-              <option value="pt">Portuguese</option>
-              <option value="ko">Korean</option>
-              <option value="tam">Tamil</option>
               <option value="fr">French</option>
               <option value="de">German</option>
-              <option value="zh">Chinese</option>
-              <option value="ru">Russian</option>
-              <option value="ar">Arabic</option>
               <option value="it">Italian</option>
+              <option value="pt">Portuguese</option>
+              <option value="ru">Russian</option>
+              <option value="tr">Turkish</option>
+              <option value="nl">Dutch</option>
+              <option value="vi">Vietnamese</option>
+              <option value="id">Indonesian</option>
+              <option value="ja">Japanese</option>
+              <option value="zh">Chinese</option>
+              <option value="ko">Korean</option>
+              <option value="ar">Arabic</option>
+              <option value="hi">Hindi</option>
+              <option value="bn">Bengali</option>
+              <option value="gu">Gujarati</option>
+              <option value="ta">Tamil</option>
+              <option value="te">Telugu</option>
+              <option value="mr">Marathi</option>
+              <option value="kn">Kannada</option>
+              <option value="ml">Malayalam</option>
+              <option value="pa">Punjabi</option>
+              <option value="ur">Urdu</option>
             </select>
-            <!-- Sleek compact down arrow -->
-            <svg class="w-2.5 h-2.5 text-[#737373] pointer-events-none absolute right-2 top-1/2 -translate-y-1/2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <!-- Down arrow ALWAYS inside the pill on the right -->
+            <svg class="w-2.5 h-2.5 text-[#737373] pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 9l-7 7-7-7" />
             </svg>
           </div>
         </div>
 
-        <div class="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#737373] pr-1 select-none">
-          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-          <span class="hidden sm:inline">Auto-Translates</span>
+        <!-- Live status badge on desktop -->
+        <div class="hidden sm:inline-flex items-center gap-1.5 text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 shrink-0 select-none">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span>Auto-Translates</span>
         </div>
       </div>
 
@@ -236,9 +270,7 @@ const t = useTranslations(locale);
     let currentView: 'translated' | 'original' = 'translated';
 
     function updateSelectWidth(sel: HTMLSelectElement | null) {
-      if (!sel) return;
-      const text = sel.options[sel.selectedIndex]?.text || '';
-      sel.style.width = `${Math.max(8.5, Math.min(16, text.length + 3.2))}ch`;
+      if (sel) sel.style.width = '';
     }
 
     updateSelectWidth(sourceLangSelect);
@@ -246,6 +278,63 @@ const t = useTranslations(locale);
 
     // Comprehensive multi-language dictionary for quotes, proverbs, and common vocabulary
     const PHRASE_DICTIONARY: Record<string, Record<string, string>> = {
+      // Bengali Quote from screenshot
+      'নারী সব মনে রাখে।': {
+        hi: 'महिलाओं को सब कुछ याद रहता है.',
+        en: 'Women remember everything.',
+        es: 'Las mujeres recuerdan todo.',
+        ja: '女性はすべてを覚えている。',
+        pt: 'As mulheres se lembram de tudo.',
+        ko: '여성들은 모든 것을 기억합니다.',
+        bn: 'নারী সব মনে রাখে।',
+        tr: 'Kadınlar her şeyi hatırlar.',
+        vi: 'Phụ nữ nhớ mọi thứ.',
+        id: 'Wanita mengingat segalanya.',
+        nl: 'Vrouwen onthouden alles.',
+        gu: 'સ્ત્રીઓ બધું યાદ રાખે છે.'
+      },
+      'নারী সব মনে রাখে': {
+        hi: 'महिलाओं को सब कुछ याद रहता है',
+        en: 'Women remember everything',
+        es: 'Las mujeres recuerdan todo',
+        ja: '女性はすべてを覚えている',
+        pt: 'As mulheres se lembram de tudo',
+        ko: '여성들은 모든 것을 기억합니다',
+        bn: 'নারী সব মনে রাখে',
+        tr: 'Kadınlar her şeyi hatırlar',
+        vi: 'Phụ nữ nhớ mọi thứ',
+        id: 'Wanita mengingat segalanya',
+        nl: 'Vrouwen onthouden alles',
+        gu: 'સ્ત્રીઓ બધું યાદ રાખે છે'
+      },
+      'শুধু ভুলে যায় সে কত মূল্যবান!': {
+        hi: 'बस भूल जाती हैं कि वे कितनी मूल्यवान हैं!',
+        en: 'They just forget how valuable they are!',
+        es: '¡Simplemente olvidan lo valiosas que son!',
+        ja: '自分がどれほど価値があるかを忘れてしまうだけです！',
+        pt: 'Elas apenas esquecem o quão valiosas são!',
+        ko: '그들은 자신이 얼마나 소중한지 잊어버릴 뿐입니다!',
+        bn: 'শুধু ভুলে যায় সে কত মূল্যবান!',
+        tr: 'Sadece ne kadar değerli olduğunu unutur!',
+        vi: 'Chỉ là họ quên mất mình quý giá biết bao!',
+        id: 'Hanya lupa betapa berharganya dirinya!',
+        nl: 'Ze vergeten alleen hoe waardevol ze zijn!',
+        gu: 'બસ ભૂલી જાય છે કે તે કેટલી કિંમતી છે!'
+      },
+      'শুধু ভুলে যায় সে কত মূল্যবান': {
+        hi: 'बस भूल जाती हैं कि वे कितनी मूल्यवान हैं',
+        en: 'They just forget how valuable they are',
+        es: 'Simplemente olvidan lo valiosas que son',
+        ja: '自分がどれほど価値があるかを忘れてしまうだけです',
+        pt: 'Elas apenas esquecem o quão valiosas são',
+        ko: '그들은 자신이 얼마나 소중한지 잊어버릴 뿐입니다',
+        bn: 'শুধু ভুলে যায় সে কত মূল্যবান',
+        tr: 'Sadece ne kadar değerli olduğunu unutur',
+        vi: 'Chỉ là họ quên mất mình quý giá biết bao',
+        id: 'Hanya lupa betapa berharganya dirinya',
+        nl: 'Ze vergeten alleen hoe waardevol ze zijn',
+        gu: 'બસ ભૂલી જાય છે કે તે કેટલી કિંમતી છે'
+      },
       // Tamil Quote from screenshot
       'அழகாய் அமைவதெல்லாம் வாழ்க்கை அல்ல.. அமைவதை அழகாய் மாற்றுவதே': {
         en: 'Not everything that looks beautiful is life.. Making what you have beautiful is life.',
@@ -282,6 +371,80 @@ const t = useTranslations(locale);
         ko: '카르틱 명언',
         hi: 'कार्तिक कोट्स',
         tam: 'கார்த்திக் மேற்கோள்கள்'
+      },
+
+      // Italian Quote (Poster with woman looking back)
+      'non potrai ritrovarlo dopo averlo perso.': {
+        en: "You won't be able to find it again after losing it.",
+        es: "No podrás volver a encontrarlo después de perderlo.",
+        fr: "Tu ne pourras plus le retrouver après l'avoir perdu.",
+        de: "Du wirst es nicht wiederfinden können, nachdem du es verloren hast.",
+        hi: "इसे खोने के बाद आप इसे दोबारा नहीं ढूंढ पाएंगे।",
+        ja: "それを失った後、二度と見つけることはできません。",
+        tr: "Onu kaybettikten sonra bir daha bulamayacaksın.",
+        vi: "Bạn sẽ không thể tìm lại nó sau khi đánh mất nó.",
+        id: "Kamu tidak akan bisa menemukannya lagi setelah kehilangannya.",
+        nl: "Je zult het niet meer terug kunnen vinden nadat je het kwijt bent."
+      },
+      'non potrai ritrovarlo dopo averlo perso': {
+        en: "You won't be able to find it again after losing it",
+        es: "No podrás volver a encontrarlo después de perderlo",
+        fr: "Tu ne pourras plus le retrouver après l'avoir perdu",
+        de: "Du wirst es nicht wiederfinden können, nachdem du es verloren hast",
+        hi: "इसे खोने के बाद आप इसे दोबारा नहीं ढूंढ पाएंगे",
+        ja: "それを失った後、二度と見つけることはできません",
+        tr: "Onu kaybettikten sonra bir daha bulamayacaksın",
+        vi: "Bạn sẽ không thể tìm lại nó sau khi đánh mất nó",
+        id: "Kamu tidak akan bisa menemukannya lagi setelah kehilangannya",
+        nl: "Je zult het niet meer terug kunnen vinden nadat je het kwijt bent"
+      },
+      'ci incontreremo dove tu non puoili venire.': {
+        en: "We will meet where you cannot come.",
+        es: "Nos encontraremos donde tú no puedas venir.",
+        fr: "Nous nous retrouverons là où tu ne peux pas venir.",
+        de: "Wir treffen uns dort, wo du nicht hinkommen kannst.",
+        hi: "हम वहां मिलेंगे जहां तुम नहीं आ सकते।",
+        ja: "あなたが来られない場所で会いましょう。",
+        tr: "Senin gelemeyeceğin yerde buluşacağız.",
+        vi: "Chúng ta sẽ gặp nhau ở nơi bạn không thể đến.",
+        id: "Kita akan bertemu di tempat yang tidak bisa kamu datangi.",
+        nl: "We ontmoeten elkaar waar jij niet kunt komen."
+      },
+      'ci incontreremo dove tu non puoili venire': {
+        en: "We will meet where you cannot come",
+        es: "Nos encontraremos donde tú no puedas venir",
+        fr: "Nous nous retrouverons là où tu ne peux pas venir",
+        de: "Wir treffen uns dort, wo du nicht hinkommen kannst",
+        hi: "हम वहां मिलेंगे जहां तुम नहीं आ सकते",
+        ja: "あなたが来られない場所で会いましょう",
+        tr: "Senin gelemeyeceğin yerde buluşacağız",
+        vi: "Chúng ta sẽ gặp nhau ở nơi bạn không thể đến",
+        id: "Kita akan bertemu di tempat yang tidak bisa kamu datangi",
+        nl: "We ontmoeten elkaar waar jij niet kunt komen"
+      },
+      'ci incontreremo dove tu non puoi venire.': {
+        en: "We will meet where you cannot come.",
+        es: "Nos encontraremos donde tú no puedas venir.",
+        fr: "Nous nous retrouverons là où tu ne peux pas venir.",
+        de: "Wir treffen uns dort, wo du nicht hinkommen kannst.",
+        hi: "हम वहां मिलेंगे जहां तुम नहीं आ सकते।",
+        ja: "あなたが来られない場所で会いましょう。",
+        tr: "Senin gelemeyeceğin yerde buluşacağız.",
+        vi: "Chúng ta sẽ gặp nhau ở nơi bạn không thể đến.",
+        id: "Kita akan bertemu di tempat yang tidak bisa kamu datangi.",
+        nl: "We ontmoeten elkaar waar jij niet kunt komen."
+      },
+      'ci incontreremo dove tu non puoi venire': {
+        en: "We will meet where you cannot come",
+        es: "Nos encontraremos donde tú no puedas venir",
+        fr: "Nous nous retrouverons là où tu ne peux pas venir",
+        de: "Wir treffen uns dort, wo du nicht hinkommen kannst",
+        hi: "हम वहां मिलेंगे जहां तुम नहीं आ सकते",
+        ja: "あなたが来られない場所で会いましょう",
+        tr: "Senin gelemeyeceğin yerde buluşacağız",
+        vi: "Chúng ta sẽ gặp nhau ở nơi bạn không thể đến",
+        id: "Kita akan bertemu di tempat yang tidak bisa kamu datangi",
+        nl: "We ontmoeten elkaar waar jij niet kunt komen"
       },
       'rng carthik quote': {
         en: 'KARTHIK QUOTES',
@@ -571,7 +734,13 @@ const t = useTranslations(locale);
         hi: 'सबकुछ सुंदर है',
         ja: 'すべてが美しい',
         pt: 'Tudo é lindo',
-        ko: '모든 것이 아름답다'
+        ko: '모든 것이 아름답다',
+        tr: 'Her şey güzel',
+        vi: 'Mọi thứ đều đẹp',
+        id: 'Semuanya indah',
+        nl: 'Alles is mooi',
+        bn: 'সবকিছুই সুন্দর',
+        gu: 'બધું સુંદર છે'
       },
       'जिंदगी नहीं है...': {
         en: 'is not life...',
@@ -579,7 +748,13 @@ const t = useTranslations(locale);
         hi: 'जिंदगी नहीं है...',
         ja: '人生ではない...',
         pt: 'não é a vida...',
-        ko: '인생이 아니다...'
+        ko: '인생이 아니다...',
+        tr: 'hayat değil...',
+        vi: 'không phải là cuộc sống...',
+        id: 'bukan hidup...',
+        nl: 'is niet het leven...',
+        bn: 'জীবন নয়...',
+        gu: 'જીવન નથી...'
       },
       'जिंदगी नहीं है': {
         en: 'is not life',
@@ -587,7 +762,13 @@ const t = useTranslations(locale);
         hi: 'जिंदगी नहीं है',
         ja: '人生ではない',
         pt: 'não é a vida',
-        ko: '인생이 아니다'
+        ko: '인생이 아니다',
+        tr: 'hayat değil',
+        vi: 'không phải là cuộc sống',
+        id: 'bukan hidup',
+        nl: 'is niet het leven',
+        bn: 'জীবন নয়',
+        gu: 'જીવન નથી'
       },
       'यह विद्यमान को सुन्दर बनाना है': {
         en: 'Making what exists beautiful is life',
@@ -595,7 +776,13 @@ const t = useTranslations(locale);
         hi: 'यह विद्यमान को सुन्दर बनाना है',
         ja: 'あるものを美しくすることこそが人生である',
         pt: 'Tornar belo o que existe é a vida',
-        ko: '존재하는 것을 아름답게 만드는 것이 인생이다'
+        ko: '존재하는 것을 아름답게 만드는 것이 인생이다',
+        tr: 'Bu var olanı güzelleştirmektir',
+        vi: 'Làm cho những gì tồn tại trở nên đẹp đẽ',
+        id: 'Membuat apa yang ada menjadi indah',
+        nl: 'Het mooie maken van wat bestaat',
+        bn: 'যা আছে তাকে সুন্দর করে তোলা',
+        gu: 'જે છે તેને સુંદર બનાવવું'
       },
       'ज़िंदगी': {
         en: 'LIFE',
@@ -603,7 +790,13 @@ const t = useTranslations(locale);
         hi: 'ज़िंदगी',
         ja: '人生',
         pt: 'VIDA',
-        ko: '인생'
+        ko: '인생',
+        tr: 'HAYAT',
+        vi: 'CUỘC SỐNG',
+        id: 'KEHIDUPAN',
+        nl: 'LEVEN',
+        bn: 'জীবন',
+        gu: 'જિંદગી'
       },
       'जिंदगी': {
         en: 'LIFE',
@@ -611,7 +804,13 @@ const t = useTranslations(locale);
         hi: 'ज़िंदगी',
         ja: '人生',
         pt: 'VIDA',
-        ko: '인생'
+        ko: '인생',
+        tr: 'HAYAT',
+        vi: 'CUỘC SỐNG',
+        id: 'KEHIDUPAN',
+        nl: 'LEVEN',
+        bn: 'জীবন',
+        gu: 'જિંદગી'
       },
       '600 / कार्तिक उद्धरण': {
         en: '600 / Karthik Quotes',
@@ -800,7 +999,9 @@ const t = useTranslations(locale);
         eng: 'en', spa: 'es', fra: 'fr', deu: 'de', jpn: 'ja',
         chi_sim: 'zh-CN', chi_tra: 'zh-TW', kor: 'ko', rus: 'ru',
         hin: 'hi', tam: 'ta', tel: 'te', ben: 'bn', ara: 'ar',
-        por: 'pt', ita: 'it', guj: 'gu', kan: 'kn', mal: 'ml'
+        por: 'pt', ita: 'it', guj: 'gu', kan: 'kn', mal: 'ml',
+        mar: 'mr', pan: 'pa', urd: 'ur',
+        tur: 'tr', vie: 'vi', ind: 'id', nld: 'nl'
       };
       return map[code] || code || 'en';
     }
@@ -810,7 +1011,9 @@ const t = useTranslations(locale);
         eng: 'en', spa: 'es', fra: 'fr', deu: 'de', jpn: 'ja',
         chi_sim: 'zh', chi_tra: 'zh', kor: 'ko', rus: 'ru',
         hin: 'hi', tam: 'ta', tel: 'te', ben: 'bn', ara: 'ar',
-        por: 'pt', ita: 'it', guj: 'gu', kan: 'kn', mal: 'ml'
+        por: 'pt', ita: 'it', guj: 'gu', kan: 'kn', mal: 'ml',
+        mar: 'mr', pan: 'pa', urd: 'ur',
+        tur: 'tr', vie: 'vi', ind: 'id', nld: 'nl'
       };
       return map[code] || code || 'en';
     }
@@ -848,8 +1051,10 @@ const t = useTranslations(locale);
           if (data && data[0]) {
             const translated = data[0].map((item: any) => item[0]).filter(Boolean).join('');
             if (translated && translated.trim()) {
-              translationCache.set(cacheKey, translated);
-              return translated;
+              if (translated.trim().toLowerCase() !== trimmed.toLowerCase() || targetLang === sourceLang) {
+                translationCache.set(cacheKey, translated);
+                return translated;
+              }
             }
           }
         }
@@ -867,8 +1072,10 @@ const t = useTranslations(locale);
           const data = await res.json();
           if (data?.responseData?.translatedText && !data.responseData.translatedText.startsWith('MYMEMORY WARNING')) {
             const translated = data.responseData.translatedText;
-            translationCache.set(cacheKey, translated);
-            return translated;
+            if (translated && translated.trim().toLowerCase() !== trimmed.toLowerCase()) {
+              translationCache.set(cacheKey, translated);
+              return translated;
+            }
           }
         }
       } catch (e) {
@@ -989,7 +1196,7 @@ const t = useTranslations(locale);
         // 1. Script Probe & Detection if Auto-Detect
         if (sourceLang === 'auto') {
           try {
-            const probeWorker = await Tesseract.createWorker('eng+hin+jpn', 1);
+            const probeWorker = await Tesseract.createWorker('eng+hin+ben+guj+tam+tel+jpn', 1);
             const probeRes = await probeWorker.recognize(optInfo.canvas);
             const probeText = probeRes?.data?.text || '';
             await probeWorker.terminate();
@@ -1195,10 +1402,11 @@ const t = useTranslations(locale);
         if (progressBar) progressBar.style.width = '85%';
         if (progressText) progressText.textContent = 'Translating text across languages...';
 
+        const effectiveSource = (sourceLang === 'auto') ? 'auto' : sourceLang;
         // 3. Translate all lines asynchronously in parallel
         const detectedLines = await Promise.all(
           validDetectedLines.map(async (line) => {
-            const translatedText = await translateLineAsync(line.text, targetLang, detectedCode);
+            const translatedText = await translateLineAsync(line.text, targetLang, effectiveSource);
             return {
               ...line,
               translatedText
@@ -1237,30 +1445,31 @@ const t = useTranslations(locale);
       const refCtx = refCanvas.getContext('2d');
       refCtx?.drawImage(rawImage, 0, 0);
 
-      lines.forEach((line) => {
+      // Pre-compute rendering metadata and boxes for all valid lines
+      const lineData = lines.map((line) => {
         const text = line.translatedText || line.text;
-        if (!text || !text.trim()) return;
+        if (!text || !text.trim()) return null;
 
         const { x0, y0, x1, y1 } = line.bbox;
         const rawW = x1 - x0;
         const rawH = y1 - y0;
-        if (rawW <= 0 || rawH <= 0) return;
+        if (rawW <= 0 || rawH <= 0) return null;
 
-        // Keep padding tight and proportional to line dimensions
-        const padX = Math.min(5, Math.max(2, Math.round(rawW * 0.02)));
-        const padY = Math.min(4, Math.max(2, Math.round(rawH * 0.04)));
+        // Generous vertical padding to cleanly capture matras, accents, and descenders
+        const padX = Math.round(Math.max(6, Math.min(16, rawW * 0.04)));
+        const padY = Math.round(Math.max(8, Math.min(22, rawH * 0.22)));
 
         const boxX = Math.max(0, x0 - padX);
         const boxY = Math.max(0, y0 - padY);
         const boxW = Math.min(canvas.width - boxX, rawW + padX * 2);
         const boxH = Math.min(canvas.height - boxY, rawH + padY * 2);
 
-        // Sample background perimeter pixels (outside the box by 3-6px to avoid capturing letter strokes)
+        // Sample background perimeter pixels from refCtx (untainted raw image)
         const borderPixels: Array<[number, number, number]> = [];
         if (refCtx) {
           try {
-            const yTop = Math.max(0, boxY - 5);
-            const yBot = Math.min(canvas.height - 1, boxY + boxH + 4);
+            const yTop = Math.max(0, boxY - 6);
+            const yBot = Math.min(canvas.height - 1, boxY + boxH + 5);
             const topData = refCtx.getImageData(boxX, yTop, boxW, 1).data;
             const botData = refCtx.getImageData(boxX, yBot, boxW, 1).data;
             for (let i = 0; i < topData.length; i += 12) {
@@ -1269,8 +1478,8 @@ const t = useTranslations(locale);
             for (let i = 0; i < botData.length; i += 12) {
               borderPixels.push([botData[i], botData[i+1], botData[i+2]]);
             }
-            const xLeft = Math.max(0, boxX - 5);
-            const xRight = Math.min(canvas.width - 1, boxX + boxW + 4);
+            const xLeft = Math.max(0, boxX - 6);
+            const xRight = Math.min(canvas.width - 1, boxX + boxW + 5);
             const leftData = refCtx.getImageData(xLeft, boxY, 1, boxH).data;
             const rightData = refCtx.getImageData(xRight, boxY, 1, boxH).data;
             for (let i = 0; i < leftData.length; i += 12) {
@@ -1314,9 +1523,20 @@ const t = useTranslations(locale);
           } catch (e) {}
         }
 
-        // SEAMLESS STROKE-LEVEL INPAINTING:
-        // Only erase the pixels of the original text strokes!
-        // Background pixels, paper grain, illustrations, and textures remain 100% original!
+        return {
+          line,
+          text,
+          boxX, boxY, boxW, boxH,
+          bgR, bgG, bgB, bgLum, textColor,
+          rawW, rawH, x0, y0, x1, y1
+        };
+      }).filter(Boolean);
+
+      // PHASE 1: INPAINT ALL TEXT REGIONS ON THE CANVAS FIRST
+      // This guarantees that all original strokes/matras/accents are 100% erased
+      // AND ensures inpainting never cuts into newly rendered text of other lines!
+      lineData.forEach((item: any) => {
+        const { boxX, boxY, boxW, boxH, bgR, bgG, bgB } = item;
         try {
           const targetImgData = ctx.getImageData(boxX, boxY, boxW, boxH);
           const tData = targetImgData.data;
@@ -1325,32 +1545,33 @@ const t = useTranslations(locale);
             const r = tData[i], g = tData[i+1], b = tData[i+2];
             const dist = Math.abs(r - bgR) + Math.abs(g - bgG) + Math.abs(b - bgB);
 
-            if (dist > 35) {
+            if (dist > 30) {
               // Ink stroke: replace with pure background color
               tData[i] = bgR;
               tData[i+1] = bgG;
               tData[i+2] = bgB;
-            } else if (dist > 15) {
+            } else if (dist > 12) {
               // Soft anti-aliased edge: blend smoothly
-              const alpha = (dist - 15) / 20;
+              const alpha = (dist - 12) / 18;
               tData[i] = Math.round((1 - alpha) * r + alpha * bgR);
               tData[i+1] = Math.round((1 - alpha) * g + alpha * bgG);
               tData[i+2] = Math.round((1 - alpha) * b + alpha * bgB);
             }
-            // dist <= 15: Already clean background, leave 100% untouched!
           }
           ctx.putImageData(targetImgData, boxX, boxY);
         } catch (e) {
-          // Soft fallback fill if getImageData fails
           ctx.save();
           ctx.fillStyle = `rgb(${bgR}, ${bgG}, ${bgB})`;
           ctx.fillRect(boxX, boxY, boxW, boxH);
           ctx.restore();
         }
+      });
 
+      // PHASE 2: RENDER ALL TRANSLATED TEXT ON TOP OF THE CLEAN CANVAS
+      lineData.forEach((item: any) => {
+        const { line, text, boxX, boxY, boxW, boxH, bgLum, textColor, rawW, rawH, x0, y0, x1, y1 } = item;
         const fontFamily = getScriptFontFamily(targetLang, text);
 
-        // STEP 2: Render translated text (handle vertical CJK text columns gracefully)
         if (line.isVertical) {
           renderWrappedVerticalBlock(
             ctx,
@@ -1365,14 +1586,10 @@ const t = useTranslations(locale);
             bgLum
           );
         } else {
-          // Horizontal Text Rendering with SAFE BOUNDARY SCALING
-          let fontSize = Math.max(12, Math.min(Math.round(boxH * 0.78), 65));
+          let fontSize = Math.max(12, Math.min(Math.round(rawH * 0.78), 65));
           ctx.font = `600 ${fontSize}px ${fontFamily}`;
 
-          // Check if original text was centered in the image
           const isCentered = Math.abs((x0 + x1) / 2 - canvas.width / 2) < (canvas.width * 0.18);
-
-          // Compute strictly enforced available width to guarantee text NEVER bleeds off the right edge
           const availW = isCentered
             ? Math.min(canvas.width - 24, Math.max(boxW * 1.35, 90))
             : Math.min(canvas.width - x0 - 18, Math.max(boxW * 1.35, 90));
@@ -1384,7 +1601,6 @@ const t = useTranslations(locale);
             metrics = ctx.measureText(text);
           }
 
-          // Clamp Y safely within canvas bounds so text never bleeds off top or bottom
           let midY = (y0 + y1) / 2;
           midY = Math.max(fontSize / 2 + 6, Math.min(canvas.height - fontSize / 2 - 6, midY));
 
@@ -1503,8 +1719,14 @@ const t = useTranslations(locale);
       if (/[\u0980-\u09FF]/.test(text) || targetLang === 'bn' || targetLang === 'ben') {
         return "'Noto Sans Bengali', 'Vrinda', sans-serif";
       }
-      if (/[\u0600-\u06FF]/.test(text) || targetLang === 'ar') {
-        return "'Amiri', 'Noto Sans Arabic', serif";
+      if (/[\u0A00-\u0A7F]/.test(text) || targetLang === 'pa' || targetLang === 'pan') {
+        return "'Noto Sans Gurmukhi', 'Raavi', sans-serif";
+      }
+      if (/[\u0C80-\u0CFF]/.test(text) || targetLang === 'kn' || targetLang === 'kan') {
+        return "'Noto Sans Kannada', 'Tunga', sans-serif";
+      }
+      if (/[\u0D00-\u0D7F]/.test(text) || targetLang === 'ml' || targetLang === 'mal') {
+        return "'Noto Sans Malayalam', 'Kartika', sans-serif";
       }
       return "Geist, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif";
     }
