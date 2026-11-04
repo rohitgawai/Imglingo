@@ -11,67 +11,105 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="qr-app" data-locale={locale}>
+<div class="w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 overflow-x-hidden" id="qr-app" data-locale={locale}>
   <!-- Header Info -->
-  <div class="text-center max-w-3xl mx-auto mb-8">
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
-      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-      100% Static Lifetime • Zero Expiration • No Redirect Traps (Better than the-qrcode-generator.com)
-    </div>
-    <h1 class="heading-lg text-[#171717] mb-2">{t('qrTitle')}</h1>
-    <p class="text-sm text-[#4d4d4d]">{t('qrSubtitle')}</p>
+  <div class="text-center max-w-2xl mx-auto mb-6">
+    <h1 class="heading-lg text-[#171717] mb-1.5">{t('qrTitle')}</h1>
+    <p class="text-xs sm:text-sm text-[#4d4d4d]">{t('qrSubtitle')}</p>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-    <!-- Left Column: Settings and Inputs (7 cols) -->
-    <div class="lg:col-span-7 space-y-6">
-      <!-- Data Type Selection Tabs (Fixed Button Layout per Point 5) -->
-      <div class="hairline-card p-4 sm:p-5 bg-white space-y-4">
-        <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Select QR Content Type</label>
-        
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2" id="qr-type-selector">
-          <button type="button" class="qr-type-btn active px-2 py-2 rounded-md text-xs font-medium bg-[#171717] text-white text-center flex items-center justify-center transition-all cursor-pointer" data-type="url">
-            Website URL
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left Column: Content Type & Input Form (6 cols on lg) -->
+    <div class="lg:col-span-6 space-y-4">
+      <div class="hairline-card p-4 sm:p-5 bg-white space-y-3.5">
+        <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider">
+          Content
+        </label>
+
+        <!-- Mobile Content Type Dropdown (Saves vertical space on mobile) -->
+        <div class="sm:hidden relative">
+          <select id="qr-type-mobile-select" class="w-full h-10 px-3 pr-9 text-xs font-medium bg-[#fafafa] border border-[#ebebeb] rounded-lg appearance-none focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white cursor-pointer text-[#171717]">
+            <option value="url">🔗 Website URL</option>
+            <option value="text">📄 Plain Text</option>
+            <option value="wifi">📶 Wi-Fi Network</option>
+            <option value="vcard">🪪 Contact Card (vCard)</option>
+            <option value="email">✉️ Email Address</option>
+            <option value="phone">💬 Phone / SMS</option>
+          </select>
+          <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-[#8f8f8f]">
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </div>
+        </div>
+
+        <!-- Desktop Segmented Tabs (Clean 1-line buttons) -->
+        <div class="hidden sm:grid sm:grid-cols-6 gap-1.5" id="qr-type-selector">
+          <button type="button" class="qr-type-btn active h-9 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap bg-[#171717] text-white border border-[#171717] shadow-2xs" data-type="url">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+            </svg>
+            <span>{t('qrShortUrl')}</span>
           </button>
-          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="text">
-            Plain Text
+
+          <button type="button" class="qr-type-btn h-9 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] hover:text-[#171717]" data-type="text">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h10" />
+            </svg>
+            <span>{t('qrShortText')}</span>
           </button>
-          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="wifi">
-            Wi-Fi Network
+
+          <button type="button" class="qr-type-btn h-9 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] hover:text-[#171717]" data-type="wifi">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+            </svg>
+            <span>{t('qrShortWifi')}</span>
           </button>
-          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="vcard">
-            Contact Card
+
+          <button type="button" class="qr-type-btn h-9 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] hover:text-[#171717]" data-type="vcard">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H5a2 2 0 00-2 2v9a2 2 0 002 2h14a2 2 0 002-2V8a2 2 0 00-2-2h-5m-4 0V5a2 2 0 114 0v1m-4 0a2 2 0 104 0m-5 8a2 2 0 100-4 2 2 0 000 4zm0 0c1.306 0 2.417.835 2.83 2M9 14a3.001 3.001 0 00-2.83 2M15 11h3m-3 4h2" />
+            </svg>
+            <span>{t('qrShortVcard')}</span>
           </button>
-          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="email">
-            Email Address
+
+          <button type="button" class="qr-type-btn h-9 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] hover:text-[#171717]" data-type="email">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+            </svg>
+            <span>{t('qrShortEmail')}</span>
           </button>
-          <button type="button" class="qr-type-btn px-2 py-2 rounded-md text-xs font-medium bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#171717] text-center flex items-center justify-center transition-all cursor-pointer" data-type="phone">
-            Phone / SMS
+
+          <button type="button" class="qr-type-btn h-9 px-2 rounded-lg text-xs font-medium flex items-center justify-center gap-1 transition-all cursor-pointer whitespace-nowrap bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] hover:text-[#171717]" data-type="phone">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+            </svg>
+            <span>{t('qrShortPhone')}</span>
           </button>
         </div>
 
-        <!-- Dynamic Form Fields -->
-        <div class="pt-2">
+        <!-- Form Fields Container -->
+        <div class="pt-1">
           <!-- URL Form -->
-          <div id="form-url" class="qr-form-panel space-y-2">
+          <div id="form-url" class="qr-form-panel space-y-1.5">
             <label for="input-url" class="text-xs font-medium text-[#171717]">Website URL</label>
             <input
               type="url"
               id="input-url"
-              class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]"
+              class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors"
               placeholder="https://example.com"
               value="https://imglingo.com"
             />
           </div>
 
           <!-- Text Form -->
-          <div id="form-text" class="qr-form-panel hidden space-y-2">
+          <div id="form-text" class="qr-form-panel hidden space-y-1.5">
             <label for="input-text" class="text-xs font-medium text-[#171717]">Plain Text</label>
             <textarea
               id="input-text"
               rows="3"
-              class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717] resize-none"
-              placeholder="Type any message, text, or instructions here..."
+              class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white resize-none transition-colors"
+              placeholder="Type any message, note, or instructions here..."
             >Welcome to Imglingo!</textarea>
           </div>
 
@@ -79,16 +117,16 @@ const t = useTranslations(locale);
           <div id="form-wifi" class="qr-form-panel hidden space-y-3">
             <div>
               <label for="input-wifi-ssid" class="text-xs font-medium text-[#171717]">{t('qrWifiSsid')}</label>
-              <input type="text" id="input-wifi-ssid" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Office-Guest-5G" value="Office_Guest" />
+              <input type="text" id="input-wifi-ssid" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="Office-Guest-5G" value="Office_Guest" />
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="input-wifi-password" class="text-xs font-medium text-[#171717]">{t('qrWifiPassword')}</label>
-                <input type="text" id="input-wifi-password" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Network password" value="SecureWiFiPass123" />
+                <input type="text" id="input-wifi-password" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="Network password" value="SecureWiFiPass123" />
               </div>
               <div>
                 <label for="input-wifi-encryption" class="text-xs font-medium text-[#171717]">{t('qrWifiEncryption')}</label>
-                <select id="input-wifi-encryption" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]">
+                <select id="input-wifi-encryption" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]">
                   <option value="WPA" selected>WPA/WPA2/WPA3</option>
                   <option value="WEP">WEP</option>
                   <option value="nopass">None (Open)</option>
@@ -99,118 +137,252 @@ const t = useTranslations(locale);
 
           <!-- vCard Form -->
           <div id="form-vcard" class="qr-form-panel hidden space-y-3">
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="input-vcard-name" class="text-xs font-medium text-[#171717]">{t('qrVcardName')}</label>
-                <input type="text" id="input-vcard-name" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Jane Doe" value="Alex Smith" />
+                <input type="text" id="input-vcard-name" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="Jane Doe" value="Alex Smith" />
               </div>
               <div>
                 <label for="input-vcard-phone" class="text-xs font-medium text-[#171717]">{t('qrVcardPhone')}</label>
-                <input type="tel" id="input-vcard-phone" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="+1 555-0199" value="+1 555-0142" />
+                <input type="tel" id="input-vcard-phone" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="+1 555-0199" value="+1 555-0142" />
               </div>
             </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               <div>
                 <label for="input-vcard-email" class="text-xs font-medium text-[#171717]">{t('qrVcardEmail')}</label>
-                <input type="email" id="input-vcard-email" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="jane@example.com" value="alex@example.com" />
+                <input type="email" id="input-vcard-email" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="jane@example.com" value="alex@example.com" />
               </div>
               <div>
                 <label for="input-vcard-org" class="text-xs font-medium text-[#171717]">{t('qrVcardOrg')}</label>
-                <input type="text" id="input-vcard-org" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Acme Corp" value="Imglingo Team" />
+                <input type="text" id="input-vcard-org" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="Acme Corp" value="Imglingo Team" />
               </div>
             </div>
           </div>
 
           <!-- Email Form -->
-          <div id="form-email" class="qr-form-panel hidden space-y-3">
+          <div id="form-email" class="qr-form-panel hidden space-y-2.5">
             <div>
               <label for="input-email-to" class="text-xs font-medium text-[#171717]">Recipient Email</label>
-              <input type="email" id="input-email-to" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="hello@imglingo.com" value="contact@imglingo.com" />
+              <input type="email" id="input-email-to" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="hello@imglingo.com" value="contact@imglingo.com" />
             </div>
             <div>
               <label for="input-email-subject" class="text-xs font-medium text-[#171717]">Subject</label>
-              <input type="text" id="input-email-subject" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="Inquiry" value="Imglingo Inquiry" />
+              <input type="text" id="input-email-subject" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="Inquiry" value="Imglingo Inquiry" />
             </div>
           </div>
 
           <!-- Phone Form -->
-          <div id="form-phone" class="qr-form-panel hidden space-y-2">
+          <div id="form-phone" class="qr-form-panel hidden space-y-1.5">
             <label for="input-phone-number" class="text-xs font-medium text-[#171717]">Phone Number</label>
-            <input type="tel" id="input-phone-number" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]" placeholder="+1 234 567 8900" value="+1 800 555 0199" />
-          </div>
-        </div>
-      </div>
-
-      <!-- Customization Options -->
-      <div class="hairline-card p-4 sm:p-5 bg-white space-y-4">
-        <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Visual Styling & Resilience</label>
-
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <!-- Foreground Color -->
-          <div>
-            <label for="qr-fg-color" class="block text-xs font-medium text-[#171717] mb-1">{t('qrFgColor')}</label>
-            <div class="flex items-center gap-2">
-              <input type="color" id="qr-fg-color" value="#171717" class="w-8 h-8 rounded border border-[#ebebeb] cursor-pointer p-0.5" />
-              <span id="qr-fg-hex" class="text-xs font-mono text-[#4d4d4d]">#171717</span>
-            </div>
-          </div>
-
-          <!-- Background Color -->
-          <div>
-            <label for="qr-bg-color" class="block text-xs font-medium text-[#171717] mb-1">{t('qrBgColor')}</label>
-            <div class="flex items-center gap-2">
-              <input type="color" id="qr-bg-color" value="#ffffff" class="w-8 h-8 rounded border border-[#ebebeb] cursor-pointer p-0.5" />
-              <span id="qr-bg-hex" class="text-xs font-mono text-[#4d4d4d]">#FFFFFF</span>
-            </div>
-          </div>
-
-          <!-- Error Correction Level -->
-          <div>
-            <label for="qr-ecc" class="block text-xs font-medium text-[#171717] mb-1">{t('qrEccLevel')}</label>
-            <select id="qr-ecc" class="w-full px-2.5 py-1.5 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-md focus:outline-none focus:ring-1 focus:ring-[#171717]">
-              <option value="M" selected>{t('qrEccMedium')}</option>
-              <option value="L">{t('qrEccLow')}</option>
-              <option value="Q">{t('qrEccQuartile')}</option>
-              <option value="H">{t('qrEccHigh')}</option>
-            </select>
+            <input type="tel" id="input-phone-number" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="+1 234 567 8900" value="+1 800 555 0199" />
           </div>
         </div>
       </div>
     </div>
 
-    <!-- Right Column: Live Interactive QR Preview & Instant Free Downloads (5 cols) -->
-    <div class="lg:col-span-5 hairline-card p-6 bg-white flex flex-col items-center justify-between space-y-6">
-      <div class="w-full flex items-center justify-between border-b border-[#ebebeb] pb-3 text-xs font-mono text-[#8f8f8f]">
-        <span>Live Canvas Preview</span>
-        <span class="text-emerald-600 font-semibold">100% Static Lifetime</span>
+    <!-- Right Column: Unified Interactive QR Studio (6 cols on lg) -->
+    <div class="lg:col-span-6 hairline-card p-4 sm:p-5 bg-white space-y-4">
+      <div class="relative p-3 sm:p-4 bg-[#fafafa] rounded-xl border border-[#ebebeb] flex items-center justify-center w-full min-h-[210px] overflow-hidden">
+        <canvas id="qr-canvas" class="max-w-[210px] sm:max-w-[240px] w-full h-auto aspect-square rounded shadow-2xs block bg-white shrink-0"></canvas>
       </div>
 
-      <!-- QR Code Canvas Display (Guaranteed Instant Rendering via Bundled QRCode) -->
-      <div class="relative p-6 bg-[#fafafa] rounded-xl border border-[#ebebeb] shadow-xs flex items-center justify-center min-h-[280px]">
-        <canvas id="qr-canvas" class="w-[240px] h-[240px] max-w-full rounded shadow-xs block bg-white"></canvas>
+      <!-- Compact Accordion Customization Options -->
+      <div class="space-y-2">
+        <!-- 1. Frames Accordion -->
+        <div class="border border-[#ebebeb] rounded-xl overflow-hidden bg-[#fafafa] transition-colors">
+          <button type="button" class="accordion-trigger w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#171717] hover:bg-[#f2f2f2] cursor-pointer transition-colors" data-target="panel-frames">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v14a1 1 0 01-1 1H5a1 1 0 01-1-1V5z" />
+              </svg>
+              <span>{t('qrFrames')}</span>
+            </div>
+            <svg class="chevron-icon w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="panel-frames" class="accordion-panel hidden p-3 pt-1 border-t border-[#ebebeb] bg-white space-y-3">
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-1.5" id="qr-frame-selector">
+              <button type="button" class="qr-frame-btn active h-8 px-2 rounded-lg text-xs font-medium flex items-center justify-center bg-[#171717] text-white border border-[#171717] cursor-pointer transition-all" data-frame="none">
+                {t('qrFrameNone')}
+              </button>
+              <button type="button" class="qr-frame-btn h-8 px-2 rounded-lg text-xs font-medium flex items-center justify-center bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] cursor-pointer transition-all" data-frame="top-badge">
+                {t('qrFrameTop')}
+              </button>
+              <button type="button" class="qr-frame-btn h-8 px-2 rounded-lg text-xs font-medium flex items-center justify-center bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] cursor-pointer transition-all" data-frame="bottom-banner">
+                {t('qrFrameBottom')}
+              </button>
+              <button type="button" class="qr-frame-btn h-8 px-2 rounded-lg text-xs font-medium flex items-center justify-center bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] text-[#4d4d4d] cursor-pointer transition-all" data-frame="card">
+                {t('qrFrameCard')}
+              </button>
+            </div>
+            <div id="qr-frame-text-group" class="hidden space-y-1">
+              <label for="input-frame-text" class="text-[11px] font-medium text-[#4d4d4d]">{t('qrFrameText')}</label>
+              <input
+                type="text"
+                id="input-frame-text"
+                class="w-full px-3 py-1.5 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors"
+                placeholder="SCAN ME"
+                value="SCAN ME"
+                maxlength="28"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. Colors Accordion -->
+        <div class="border border-[#ebebeb] rounded-xl overflow-hidden bg-[#fafafa] transition-colors">
+          <button type="button" class="accordion-trigger w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#171717] hover:bg-[#f2f2f2] cursor-pointer transition-colors" data-target="panel-colors">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21a4 4 0 01-4-4V5a2 2 0 012-2h4a2 2 0 012 2v12a4 4 0 01-4 4zm0 0h12a2 2 0 002-2v-4a2 2 0 00-2-2h-2.343M11 7.343l1.657-1.657a2 2 0 012.828 0l2.829 2.829a2 2 0 010 2.828l-8.486 8.485M7 17h.01" />
+              </svg>
+              <span>{t('qrColors')}</span>
+            </div>
+            <svg class="chevron-icon w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="panel-colors" class="accordion-panel hidden p-3 pt-1 border-t border-[#ebebeb] bg-white space-y-3">
+            <div class="grid grid-cols-2 gap-3">
+              <!-- Code Color (Clickable hex opens native editor) -->
+              <div>
+                <span class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrFgColor')}</span>
+                <label for="qr-fg-color" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-[#ebebeb] bg-[#fafafa] hover:bg-white hover:border-[#171717] transition-all cursor-pointer select-none">
+                  <div class="flex items-center gap-2">
+                    <input type="color" id="qr-fg-color" value="#171717" class="w-5 h-5 rounded border border-black/20 cursor-pointer p-0 shrink-0 bg-transparent" />
+                    <span id="qr-fg-hex" class="text-xs font-mono font-semibold text-[#171717] tracking-wider cursor-pointer group-hover:text-black">#171717</span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-[#8f8f8f] group-hover:text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </label>
+              </div>
+
+              <!-- Background Color (Clickable hex opens native editor) -->
+              <div>
+                <span class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrBgColor')}</span>
+                <label for="qr-bg-color" class="group flex items-center justify-between px-2.5 py-1.5 rounded-lg border border-[#ebebeb] bg-[#fafafa] hover:bg-white hover:border-[#171717] transition-all cursor-pointer select-none">
+                  <div class="flex items-center gap-2">
+                    <input type="color" id="qr-bg-color" value="#ffffff" class="w-5 h-5 rounded border border-black/20 cursor-pointer p-0 shrink-0 bg-transparent" />
+                    <span id="qr-bg-hex" class="text-xs font-mono font-semibold text-[#171717] tracking-wider cursor-pointer group-hover:text-black">#FFFFFF</span>
+                  </div>
+                  <svg class="w-3.5 h-3.5 text-[#8f8f8f] group-hover:text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z" />
+                  </svg>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. Logo Accordion -->
+        <div class="border border-[#ebebeb] rounded-xl overflow-hidden bg-[#fafafa] transition-colors">
+          <button type="button" class="accordion-trigger w-full px-3.5 py-2.5 flex items-center justify-between text-left text-xs font-semibold text-[#171717] hover:bg-[#f2f2f2] cursor-pointer transition-colors" data-target="panel-logo">
+            <div class="flex items-center gap-2">
+              <svg class="w-4 h-4 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+              </svg>
+              <span>{t('qrLogo')}</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <span id="qr-logo-status" class="text-[10px] font-mono text-[#8f8f8f]">None</span>
+              <svg class="chevron-icon w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+          <div id="panel-logo" class="accordion-panel hidden p-3 pt-1 border-t border-[#ebebeb] bg-white space-y-3">
+            <!-- Custom Upload or Clear -->
+            <div class="flex items-center gap-2">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#ebebeb] hover:border-[#171717] bg-[#fafafa] hover:bg-white text-xs font-medium text-[#171717] cursor-pointer transition-all shadow-2xs">
+                <svg class="w-3.5 h-3.5 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+                </svg>
+                <span>{t('qrLogoUpload')}</span>
+                <input type="file" id="qr-logo-file" accept="image/png,image/jpeg,image/svg+xml,image/webp" class="hidden" />
+              </label>
+
+              <button type="button" id="qr-logo-clear-btn" class="hidden items-center gap-1 px-2.5 py-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-medium text-red-700 cursor-pointer transition-colors">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+                <span>{t('qrLogoRemove')}</span>
+              </button>
+            </div>
+
+            <!-- Quick Preset Brand Icons -->
+            <div class="grid grid-cols-4 sm:grid-cols-8 gap-1.5" id="qr-preset-icons">
+              <button type="button" class="preset-icon-btn active h-8 rounded-lg border border-[#171717] flex items-center justify-center bg-[#171717] text-white cursor-pointer transition-all text-xs font-mono" data-icon="none" title="No Logo">
+                ✕
+              </button>
+              <button type="button" class="preset-icon-btn h-8 rounded-lg border border-[#ebebeb] flex items-center justify-center bg-[#fafafa] hover:bg-white text-[#171717] cursor-pointer transition-all" data-icon="imglingo" title="Imglingo">
+                <span class="w-4 h-4 rounded bg-[#171717] text-white flex items-center justify-center text-[9px] font-mono font-bold">IL</span>
+              </button>
+              <button type="button" class="preset-icon-btn h-8 rounded-lg border border-[#ebebeb] flex items-center justify-center bg-[#fafafa] hover:bg-white text-[#171717] cursor-pointer transition-all" data-icon="globe" title="Website">
+                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9" />
+                </svg>
+              </button>
+              <button type="button" class="preset-icon-btn h-8 rounded-lg border border-[#ebebeb] flex items-center justify-center bg-[#fafafa] hover:bg-white text-[#171717] cursor-pointer transition-all" data-icon="wifi" title="Wi-Fi">
+                <svg class="w-3.5 h-3.5 fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.111 16.404a5.5 5.5 0 017.778 0M12 20h.01m-7.08-7.071c3.904-3.905 10.236-3.905 14.141 0M1.394 9.393c5.857-5.857 15.355-5.857 21.213 0" />
+                </svg>
+              </button>
+              <button type="button" class="preset-icon-btn h-8 rounded-lg border border-[#ebebeb] flex items-center justify-center bg-[#fafafa] hover:bg-white text-[#171717] cursor-pointer transition-all" data-icon="mail" title="Mail">
+                <svg class="w-3.5 h-3.5 fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </button>
+              <button type="button" class="preset-icon-btn h-8 rounded-lg border border-[#ebebeb] flex items-center justify-center bg-[#fafafa] hover:bg-white text-[#171717] cursor-pointer transition-all" data-icon="chat" title="Chat">
+                <svg class="w-3.5 h-3.5 fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                </svg>
+              </button>
+              <button type="button" class="preset-icon-btn h-8 rounded-lg border border-[#ebebeb] flex items-center justify-center bg-[#fafafa] hover:bg-white text-[#171717] cursor-pointer transition-all" data-icon="github" title="GitHub">
+                <svg class="w-3.5 h-3.5 fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/>
+                </svg>
+              </button>
+              <button type="button" class="preset-icon-btn h-8 rounded-lg border border-[#ebebeb] flex items-center justify-center bg-[#fafafa] hover:bg-white text-[#171717] cursor-pointer transition-all" data-icon="instagram" title="Instagram">
+                <svg class="w-3.5 h-3.5 fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+                </svg>
+              </button>
+            </div>
+
+            <!-- Logo Options (Size & Shape) -->
+            <div id="qr-logo-options" class="hidden pt-1 border-t border-[#ebebeb] grid grid-cols-2 gap-2.5">
+              <div>
+                <label for="qr-logo-size" class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrLogoSize')}</label>
+                <select id="qr-logo-size" class="w-full px-2 py-1 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]">
+                  <option value="0.18">Small (18%)</option>
+                  <option value="0.24" selected>Medium (24%)</option>
+                  <option value="0.28">Large (28%)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="qr-logo-badge" class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrLogoShape')}</label>
+                <select id="qr-logo-badge" class="w-full px-2 py-1 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]">
+                  <option value="circle" selected>Circular</option>
+                  <option value="rounded">Rounded</option>
+                  <option value="none">None</option>
+                </select>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
 
-      <!-- Guarantee callout -->
-      <div class="p-3 bg-[#fafafa] rounded-lg border border-[#ebebeb] w-full text-center">
-        <p class="text-xs text-[#4d4d4d]">
-          {t('qrBadgeLifetime')}
-        </p>
-      </div>
-
-      <!-- Download buttons -->
-      <div class="w-full space-y-2.5">
-        <button type="button" id="download-png-btn" class="btn-pill-primary w-full shadow-xs justify-center">
-          <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <!-- Download Action (Only High-Res PNG per User Request) -->
+      <div class="pt-1">
+        <button type="button" id="download-png-btn" class="btn-pill-primary w-full shadow-2xs justify-center py-2.5 text-xs sm:text-sm font-medium">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
           </svg>
           <span>{t('qrDownloadPng')}</span>
-        </button>
-
-        <button type="button" id="download-svg-btn" class="btn-pill-secondary w-full justify-center">
-          <svg class="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 20l4-16m4 4l4 4-4 4M6 16l-4-4 4-4" />
-          </svg>
-          <span>{t('qrDownloadSvg')}</span>
         </button>
       </div>
     </div>
@@ -222,17 +394,45 @@ const t = useTranslations(locale);
 <script>
   import QRCode from 'qrcode';
 
+  const PRESET_ICONS: Record<string, string> = {
+    imglingo: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="24" fill="#171717"/><text x="50" y="65" font-family="-apple-system,BlinkMacSystemFont,monospace" font-size="44" font-weight="900" fill="#ffffff" text-anchor="middle">IL</text></svg>`,
+    globe: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+    wifi: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>`,
+    mail: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="16" x="2" y="4" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/></svg>`,
+    chat: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+    github: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="#171717"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>`,
+    instagram: `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#171717" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="20" x="2" y="2" rx="5" ry="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`
+  };
+
   function initQR() {
     const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
     const typeBtns = document.querySelectorAll('.qr-type-btn');
+    const mobileSelect = document.getElementById('qr-type-mobile-select') as HTMLSelectElement;
     const formPanels = document.querySelectorAll('.qr-form-panel');
 
     const fgInput = document.getElementById('qr-fg-color') as HTMLInputElement;
     const bgInput = document.getElementById('qr-bg-color') as HTMLInputElement;
     const fgHex = document.getElementById('qr-fg-hex');
     const bgHex = document.getElementById('qr-bg-hex');
-    const eccSelect = document.getElementById('qr-ecc') as HTMLSelectElement;
 
+    // Logo elements
+    const logoFileInput = document.getElementById('qr-logo-file') as HTMLInputElement;
+    const logoClearBtn = document.getElementById('qr-logo-clear-btn');
+    const logoStatus = document.getElementById('qr-logo-status');
+    const logoOptions = document.getElementById('qr-logo-options');
+    const logoSizeSelect = document.getElementById('qr-logo-size') as HTMLSelectElement;
+    const logoBadgeSelect = document.getElementById('qr-logo-badge') as HTMLSelectElement;
+    const presetIconBtns = document.querySelectorAll('.preset-icon-btn');
+
+    // Framing elements
+    const frameBtns = document.querySelectorAll('.qr-frame-btn');
+    const frameTextGroup = document.getElementById('qr-frame-text-group');
+    const inputFrameText = document.getElementById('input-frame-text') as HTMLInputElement;
+
+    // Download PNG
+    const downloadPngBtn = document.getElementById('download-png-btn');
+
+    // Form inputs
     const inputUrl = document.getElementById('input-url') as HTMLInputElement;
     const inputText = document.getElementById('input-text') as HTMLTextAreaElement;
     const inputWifiSsid = document.getElementById('input-wifi-ssid') as HTMLInputElement;
@@ -246,40 +446,106 @@ const t = useTranslations(locale);
     const inputEmailSubject = document.getElementById('input-email-subject') as HTMLInputElement;
     const inputPhoneNumber = document.getElementById('input-phone-number') as HTMLInputElement;
 
-    const downloadPngBtn = document.getElementById('download-png-btn');
-    const downloadSvgBtn = document.getElementById('download-svg-btn');
+    // Accordions
+    const accordionTriggers = document.querySelectorAll('.accordion-trigger');
 
+    // State
     let currentType = 'url';
+    let currentLogoImg: HTMLImageElement | null = null;
+    let currentFrame = 'none';
+    const HIGH_RES_SIZE = 1024; // High resolution by default
 
-    typeBtns.forEach((btn) => {
-      btn.addEventListener('click', () => {
-        typeBtns.forEach(b => {
-          b.classList.remove('bg-[#171717]', 'text-white', 'active');
-          b.classList.add('bg-[#fafafa]', 'text-[#171717]');
-        });
-        btn.classList.remove('bg-[#fafafa]', 'text-[#171717]');
-        btn.classList.add('bg-[#171717]', 'text-white', 'active');
+    // Accordion Toggle Logic
+    accordionTriggers.forEach(trigger => {
+      trigger.addEventListener('click', () => {
+        const targetId = trigger.getAttribute('data-target');
+        if (!targetId) return;
+        const panel = document.getElementById(targetId);
+        const chevron = trigger.querySelector('.chevron-icon');
 
-        currentType = btn.getAttribute('data-type') || 'url';
-
-        formPanels.forEach(panel => panel.classList.add('hidden'));
-        const activePanel = document.getElementById(`form-${currentType}`);
-        activePanel?.classList.remove('hidden');
-
-        renderQRCode();
+        if (panel) {
+          const isClosed = panel.classList.contains('hidden');
+          panel.classList.toggle('hidden');
+          chevron?.classList.toggle('rotate-180', isClosed);
+        }
       });
     });
 
+    // Color picker opener helper (Clicking color code opens editor)
+    function openColorPicker(input: HTMLInputElement) {
+      if ('showPicker' in HTMLInputElement.prototype) {
+        try {
+          input.showPicker();
+          return;
+        } catch {
+          // fallback
+        }
+      }
+      input.click();
+    }
+
+    fgHex?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openColorPicker(fgInput);
+    });
+
+    bgHex?.addEventListener('click', (e) => {
+      e.preventDefault();
+      openColorPicker(bgInput);
+    });
+
+    // Sync content type selection across desktop tabs & mobile dropdown
+    function setContentType(type: string) {
+      currentType = type;
+
+      // Update desktop buttons
+      typeBtns.forEach(b => {
+        const isActive = b.getAttribute('data-type') === type;
+        b.classList.toggle('bg-[#171717]', isActive);
+        b.classList.toggle('text-white', isActive);
+        b.classList.toggle('border-[#171717]', isActive);
+        b.classList.toggle('active', isActive);
+        b.classList.toggle('bg-[#fafafa]', !isActive);
+        b.classList.toggle('text-[#4d4d4d]', !isActive);
+        b.classList.toggle('border-[#ebebeb]', !isActive);
+      });
+
+      // Update mobile select
+      if (mobileSelect && mobileSelect.value !== type) {
+        mobileSelect.value = type;
+      }
+
+      // Show the active form panel
+      formPanels.forEach(panel => panel.classList.add('hidden'));
+      const activePanel = document.getElementById(`form-${currentType}`);
+      activePanel?.classList.remove('hidden');
+
+      renderQRCode();
+    }
+
+    typeBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const type = btn.getAttribute('data-type') || 'url';
+        setContentType(type);
+      });
+    });
+
+    mobileSelect?.addEventListener('change', () => {
+      setContentType(mobileSelect.value);
+    });
+
+    // Color Input Listeners
     fgInput?.addEventListener('input', () => {
       if (fgHex) fgHex.textContent = fgInput.value.toUpperCase();
       renderQRCode();
     });
+
     bgInput?.addEventListener('input', () => {
       if (bgHex) bgHex.textContent = bgInput.value.toUpperCase();
       renderQRCode();
     });
-    eccSelect?.addEventListener('change', renderQRCode);
 
+    // Form inputs change listener
     [
       inputUrl, inputText, inputWifiSsid, inputWifiPass, inputWifiEnc,
       inputVcardName, inputVcardPhone, inputVcardEmail, inputVcardOrg,
@@ -288,6 +554,112 @@ const t = useTranslations(locale);
       input?.addEventListener('input', renderQRCode);
     });
 
+    // Logo Handling
+    function setLogoFromImage(img: HTMLImageElement, label: string) {
+      currentLogoImg = img;
+      if (logoStatus) logoStatus.textContent = label;
+      logoClearBtn?.classList.remove('hidden');
+      logoClearBtn?.classList.add('inline-flex');
+      logoOptions?.classList.remove('hidden');
+      renderQRCode();
+    }
+
+    function clearLogo() {
+      currentLogoImg = null;
+      if (logoStatus) logoStatus.textContent = 'None';
+      logoClearBtn?.classList.add('hidden');
+      logoClearBtn?.classList.remove('inline-flex');
+      logoOptions?.classList.add('hidden');
+
+      presetIconBtns.forEach(b => {
+        b.classList.remove('border-[#171717]', 'bg-[#171717]', 'text-white', 'active');
+        b.classList.add('border-[#ebebeb]', 'bg-[#fafafa]', 'text-[#171717]');
+      });
+      const noneBtn = document.querySelector('.preset-icon-btn[data-icon="none"]');
+      noneBtn?.classList.remove('border-[#ebebeb]', 'bg-[#fafafa]', 'text-[#171717]');
+      noneBtn?.classList.add('border-[#171717]', 'bg-[#171717]', 'text-white', 'active');
+
+      if (logoFileInput) logoFileInput.value = '';
+      renderQRCode();
+    }
+
+    logoClearBtn?.addEventListener('click', clearLogo);
+
+    logoFileInput?.addEventListener('change', () => {
+      const file = logoFileInput.files?.[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const dataUrl = e.target?.result as string;
+        const img = new Image();
+        img.onload = () => {
+          presetIconBtns.forEach(b => {
+            b.classList.remove('border-[#171717]', 'bg-[#171717]', 'text-white', 'active');
+            b.classList.add('border-[#ebebeb]', 'bg-[#fafafa]', 'text-[#171717]');
+          });
+          setLogoFromImage(img, 'Custom');
+        };
+        img.src = dataUrl;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    presetIconBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        const iconKey = btn.getAttribute('data-icon') || 'none';
+
+        presetIconBtns.forEach(b => {
+          b.classList.remove('border-[#171717]', 'bg-[#171717]', 'text-white', 'active');
+          b.classList.add('border-[#ebebeb]', 'bg-[#fafafa]', 'text-[#171717]');
+        });
+        btn.classList.remove('border-[#ebebeb]', 'bg-[#fafafa]', 'text-[#171717]');
+        btn.classList.add('border-[#171717]', 'bg-[#171717]', 'text-white', 'active');
+
+        if (iconKey === 'none') {
+          clearLogo();
+          return;
+        }
+
+        const rawSvg = PRESET_ICONS[iconKey];
+        if (!rawSvg) return;
+
+        const dataUrl = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(rawSvg);
+        const img = new Image();
+        img.onload = () => {
+          setLogoFromImage(img, iconKey.toUpperCase());
+        };
+        img.src = dataUrl;
+      });
+    });
+
+    logoSizeSelect?.addEventListener('change', renderQRCode);
+    logoBadgeSelect?.addEventListener('change', renderQRCode);
+
+    // Frame Handling
+    frameBtns.forEach(btn => {
+      btn.addEventListener('click', () => {
+        frameBtns.forEach(b => {
+          b.classList.remove('bg-[#171717]', 'text-white', 'border-[#171717]', 'active');
+          b.classList.add('bg-[#fafafa]', 'text-[#4d4d4d]', 'border-[#ebebeb]');
+        });
+        btn.classList.remove('bg-[#fafafa]', 'text-[#4d4d4d]', 'border-[#ebebeb]');
+        btn.classList.add('bg-[#171717]', 'text-white', 'border-[#171717]', 'active');
+
+        currentFrame = btn.getAttribute('data-frame') || 'none';
+        if (currentFrame === 'none') {
+          frameTextGroup?.classList.add('hidden');
+        } else {
+          frameTextGroup?.classList.remove('hidden');
+        }
+
+        renderQRCode();
+      });
+    });
+
+    inputFrameText?.addEventListener('input', renderQRCode);
+
+    // Helpers
     function getFormattedContent(): string {
       switch (currentType) {
         case 'url':
@@ -321,67 +693,246 @@ const t = useTranslations(locale);
       }
     }
 
-    // Direct bundled QRCode.toCanvas call
+    // Helper to draw rounded rectangle
+    function drawRoundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
+      ctx.beginPath();
+      ctx.moveTo(x + r, y);
+      ctx.lineTo(x + w - r, y);
+      ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+      ctx.lineTo(x + w, y + h - r);
+      ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+      ctx.lineTo(x + r, y + h);
+      ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+      ctx.lineTo(x, y + r);
+      ctx.quadraticCurveTo(x, y, x + r, y);
+      ctx.closePath();
+    }
+
+    // Master render function for canvas compositing (QR + Frame + Center Logo)
+    function compositeCanvas(
+      targetCanvas: HTMLCanvasElement,
+      qrCanvas: HTMLCanvasElement,
+      targetBaseSize: number,
+      fgColor: string,
+      bgColor: string
+    ) {
+      const ctx = targetCanvas.getContext('2d');
+      if (!ctx) return;
+
+      const frameText = (inputFrameText?.value || 'SCAN ME').toUpperCase();
+      const logoScale = parseFloat(logoSizeSelect?.value || '0.24');
+      const logoBadgeShape = logoBadgeSelect?.value || 'circle';
+
+      if (currentFrame === 'none') {
+        targetCanvas.width = targetBaseSize;
+        targetCanvas.height = targetBaseSize;
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, targetBaseSize, targetBaseSize);
+        ctx.drawImage(qrCanvas, 0, 0, targetBaseSize, targetBaseSize);
+
+        if (currentLogoImg) {
+          drawCenterLogo(ctx, targetBaseSize / 2, targetBaseSize / 2, targetBaseSize, logoScale, logoBadgeShape, bgColor, fgColor);
+        }
+      } else if (currentFrame === 'top-badge') {
+        const pad = Math.round(targetBaseSize * 0.05);
+        const headerH = Math.round(targetBaseSize * 0.16);
+        targetCanvas.width = targetBaseSize + pad * 2;
+        targetCanvas.height = targetBaseSize + headerH + pad * 2;
+
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+        // Draw top badge pill
+        const fontSize = Math.max(12, Math.round(headerH * 0.38));
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        const textMetrics = ctx.measureText(frameText);
+        const badgeW = Math.min(targetCanvas.width - 20, Math.max(targetBaseSize * 0.44, textMetrics.width + 36));
+        const badgeH = Math.round(headerH * 0.68);
+        const badgeX = (targetCanvas.width - badgeW) / 2;
+        const badgeY = pad + Math.round((headerH - badgeH) / 2);
+
+        drawRoundRect(ctx, badgeX, badgeY, badgeW, badgeH, badgeH / 2);
+        ctx.fillStyle = fgColor;
+        ctx.fill();
+
+        ctx.fillStyle = bgColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(frameText, targetCanvas.width / 2, badgeY + badgeH / 2);
+
+        // Draw QR
+        const qrX = pad;
+        const qrY = headerH + pad;
+        ctx.drawImage(qrCanvas, qrX, qrY, targetBaseSize, targetBaseSize);
+
+        if (currentLogoImg) {
+          drawCenterLogo(ctx, qrX + targetBaseSize / 2, qrY + targetBaseSize / 2, targetBaseSize, logoScale, logoBadgeShape, bgColor, fgColor);
+        }
+      } else if (currentFrame === 'bottom-banner') {
+        const pad = Math.round(targetBaseSize * 0.05);
+        const footerH = Math.round(targetBaseSize * 0.16);
+        targetCanvas.width = targetBaseSize + pad * 2;
+        targetCanvas.height = targetBaseSize + footerH + pad * 2;
+
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+        // Draw QR
+        const qrX = pad;
+        const qrY = pad;
+        ctx.drawImage(qrCanvas, qrX, qrY, targetBaseSize, targetBaseSize);
+
+        // Draw bottom banner
+        const bannerW = targetBaseSize;
+        const bannerH = Math.round(footerH * 0.68);
+        const bannerX = pad;
+        const bannerY = qrY + targetBaseSize + Math.round((footerH - bannerH) / 2);
+
+        drawRoundRect(ctx, bannerX, bannerY, bannerW, bannerH, Math.round(bannerH * 0.3));
+        ctx.fillStyle = fgColor;
+        ctx.fill();
+
+        const fontSize = Math.max(12, Math.round(footerH * 0.36));
+        ctx.font = `700 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.fillStyle = bgColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(frameText, targetCanvas.width / 2, bannerY + bannerH / 2);
+
+        if (currentLogoImg) {
+          drawCenterLogo(ctx, qrX + targetBaseSize / 2, qrY + targetBaseSize / 2, targetBaseSize, logoScale, logoBadgeShape, bgColor, fgColor);
+        }
+      } else if (currentFrame === 'card') {
+        const pad = Math.round(targetBaseSize * 0.07);
+        const footerH = Math.round(targetBaseSize * 0.14);
+        targetCanvas.width = targetBaseSize + pad * 2;
+        targetCanvas.height = targetBaseSize + footerH + pad * 2;
+
+        // Card background
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+        // Hairline card border
+        ctx.lineWidth = Math.max(1, Math.round(targetBaseSize * 0.005));
+        ctx.strokeStyle = fgColor + '30';
+        drawRoundRect(ctx, 4, 4, targetCanvas.width - 8, targetCanvas.height - 8, 12);
+        ctx.stroke();
+
+        // Draw QR
+        const qrX = pad;
+        const qrY = pad;
+        ctx.drawImage(qrCanvas, qrX, qrY, targetBaseSize, targetBaseSize);
+
+        // Card Caption
+        const fontSize = Math.max(11, Math.round(footerH * 0.32));
+        ctx.font = `600 ${fontSize}px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif`;
+        ctx.fillStyle = fgColor;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(frameText, targetCanvas.width / 2, qrY + targetBaseSize + footerH / 2);
+
+        if (currentLogoImg) {
+          drawCenterLogo(ctx, qrX + targetBaseSize / 2, qrY + targetBaseSize / 2, targetBaseSize, logoScale, logoBadgeShape, bgColor, fgColor);
+        }
+      }
+    }
+
+    function drawCenterLogo(
+      ctx: CanvasRenderingContext2D,
+      cx: number,
+      cy: number,
+      qrSize: number,
+      scale: number,
+      badgeShape: string,
+      bgColor: string,
+      fgColor: string
+    ) {
+      if (!currentLogoImg) return;
+      const logoBox = Math.round(qrSize * scale);
+      const pad = Math.round(logoBox * 0.16);
+      const totalBox = logoBox + pad * 2;
+
+      ctx.save();
+
+      // Protective badge background
+      if (badgeShape === 'circle') {
+        ctx.beginPath();
+        ctx.arc(cx, cy, totalBox / 2, 0, Math.PI * 2);
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1, Math.round(qrSize * 0.004));
+        ctx.strokeStyle = fgColor + '25';
+        ctx.stroke();
+      } else if (badgeShape === 'rounded') {
+        drawRoundRect(ctx, cx - totalBox / 2, cy - totalBox / 2, totalBox, totalBox, Math.round(totalBox * 0.22));
+        ctx.fillStyle = bgColor;
+        ctx.fill();
+        ctx.lineWidth = Math.max(1, Math.round(qrSize * 0.004));
+        ctx.strokeStyle = fgColor + '25';
+        ctx.stroke();
+      }
+
+      // Draw the logo image
+      ctx.drawImage(currentLogoImg, cx - logoBox / 2, cy - logoBox / 2, logoBox, logoBox);
+      ctx.restore();
+    }
+
+    // Direct render for interactive live preview
     function renderQRCode() {
       if (!canvas) return;
       const content = getFormattedContent();
       const fg = fgInput?.value || '#171717';
       const bg = bgInput?.value || '#ffffff';
-      const ecc = (eccSelect?.value || 'M') as 'L' | 'M' | 'Q' | 'H';
+      const ecc = 'H';
 
-      QRCode.toCanvas(canvas, content, {
-        width: 300,
+      const temp = document.createElement('canvas');
+      QRCode.toCanvas(temp, content, {
+        width: 280,
         margin: 2,
         color: { dark: fg, light: bg },
         errorCorrectionLevel: ecc
       }, (err) => {
-        if (err) console.error('QR Render error:', err);
+        if (err) {
+          console.error('QR Render error:', err);
+          return;
+        }
+        compositeCanvas(canvas, temp, 280, fg, bg);
       });
     }
 
-    // High-Res PNG Download (1024x1024)
-    downloadPngBtn?.addEventListener('click', () => {
+    // High-Resolution PNG Generator (1024x1024 default)
+    function generateHighResCanvas(callback: (canvas: HTMLCanvasElement) => void) {
       const content = getFormattedContent();
       const fg = fgInput?.value || '#171717';
       const bg = bgInput?.value || '#ffffff';
-      const ecc = (eccSelect?.value || 'M') as 'L' | 'M' | 'Q' | 'H';
+      const ecc = 'H';
+      const baseSize = HIGH_RES_SIZE;
 
-      const offscreen = document.createElement('canvas');
-      QRCode.toCanvas(offscreen, content, {
-        width: 1024,
-        margin: 3,
+      const temp = document.createElement('canvas');
+      QRCode.toCanvas(temp, content, {
+        width: baseSize,
+        margin: 2,
         color: { dark: fg, light: bg },
         errorCorrectionLevel: ecc
-      }, () => {
+      }, (err) => {
+        if (err) {
+          console.error(err);
+          return;
+        }
+        const finalCanvas = document.createElement('canvas');
+        compositeCanvas(finalCanvas, temp, baseSize, fg, bg);
+        callback(finalCanvas);
+      });
+    }
+
+    // Download PNG
+    downloadPngBtn?.addEventListener('click', () => {
+      generateHighResCanvas((offscreen) => {
         const url = offscreen.toDataURL('image/png', 1.0);
         const a = document.createElement('a');
         a.href = url;
         a.download = `imglingo-qr-${currentType}-hd.png`;
         a.click();
-      });
-    });
-
-    // Vector SVG Download
-    downloadSvgBtn?.addEventListener('click', () => {
-      const content = getFormattedContent();
-      const fg = fgInput?.value || '#171717';
-      const bg = bgInput?.value || '#ffffff';
-      const ecc = (eccSelect?.value || 'M') as 'L' | 'M' | 'Q' | 'H';
-
-      QRCode.toString(content, {
-        type: 'svg',
-        margin: 2,
-        color: { dark: fg, light: bg },
-        errorCorrectionLevel: ecc
-      }, (err, svgString) => {
-        if (err || !svgString) return;
-        const blob = new Blob([svgString], { type: 'image/svg+xml' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `imglingo-qr-${currentType}.svg`;
-        a.click();
-        URL.revokeObjectURL(url);
       });
     });
 
