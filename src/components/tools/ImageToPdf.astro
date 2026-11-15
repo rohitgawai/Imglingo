@@ -97,29 +97,83 @@ const t = useTranslations(locale);
               </div>
 
               <!-- Mobile Page Size -->
-              <div class="space-y-1">
-                <label for="mobile-pdf-page-size" class="block text-xs font-medium text-[#171717]">Page Size</label>
-                <select
-                  id="mobile-pdf-page-size"
-                  class="w-full px-2.5 py-1.5 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] cursor-pointer"
-                >
+              <div class="space-y-1 relative" id="mobile-size-dropdown-wrapper">
+                <label class="block text-xs font-medium text-[#171717]">Page Size</label>
+                <select id="mobile-pdf-page-size" class="hidden">
                   <option value="a4" selected>A4 (210 × 297 mm)</option>
                   <option value="letter">US Letter (8.5 × 11 in)</option>
                   <option value="fit">Fit to Image Size</option>
                 </select>
+                <button
+                  type="button"
+                  id="mobile-size-dropdown-btn"
+                  class="w-full h-9 px-3 text-xs font-medium bg-[#fafafa] border border-[#d4d4d4] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span id="mobile-size-label" class="truncate">A4 (210 × 297 mm)</span>
+                  <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="mobile-size-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div
+                  id="mobile-size-dropdown-menu"
+                  class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                  role="listbox"
+                >
+                  <button type="button" class="mobile-size-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="a4" data-label="A4 (210 × 297 mm)">
+                    <span class="font-medium">A4 (210 × 297 mm)</span>
+                    <span class="check-icon text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="mobile-size-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="letter" data-label="US Letter (8.5 × 11 in)">
+                    <span class="font-medium">US Letter (8.5 × 11 in)</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="mobile-size-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="fit" data-label="Fit to Image Size">
+                    <span class="font-medium">Fit to Image Size</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                </div>
               </div>
 
               <!-- Mobile Margin -->
-              <div class="space-y-1">
-                <label for="mobile-pdf-margins" class="block text-xs font-medium text-[#171717]">Page Margin</label>
-                <select
-                  id="mobile-pdf-margins"
-                  class="w-full px-2.5 py-1.5 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] cursor-pointer"
-                >
+              <div class="space-y-1 relative" id="mobile-margin-dropdown-wrapper">
+                <label class="block text-xs font-medium text-[#171717]">Page Margin</label>
+                <select id="mobile-pdf-margins" class="hidden">
                   <option value="none" selected>No Margin</option>
                   <option value="small">Small Margin (18pt)</option>
                   <option value="big">Big Margin (36pt)</option>
                 </select>
+                <button
+                  type="button"
+                  id="mobile-margin-dropdown-btn"
+                  class="w-full h-9 px-3 text-xs font-medium bg-[#fafafa] border border-[#d4d4d4] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span id="mobile-margin-label" class="truncate">No Margin</span>
+                  <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="mobile-margin-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div
+                  id="mobile-margin-dropdown-menu"
+                  class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                  role="listbox"
+                >
+                  <button type="button" class="mobile-margin-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="none" data-label="No Margin">
+                    <span class="font-medium">No Margin</span>
+                    <span class="check-icon text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="mobile-margin-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="small" data-label="Small Margin (18pt)">
+                    <span class="font-medium">Small Margin (18pt)</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="mobile-margin-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="big" data-label="Big Margin (36pt)">
+                    <span class="font-medium">Big Margin (36pt)</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                </div>
               </div>
 
               <!-- Mobile Merge Checkbox -->
@@ -252,29 +306,83 @@ const t = useTranslations(locale);
             </div>
 
             <!-- Page Size -->
-            <div class="space-y-1.5">
-              <label for="pdf-page-size" class="block text-xs font-medium text-[#171717]">Page Size</label>
-              <select
-                id="pdf-page-size"
-                class="w-full px-3 py-2 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] focus:outline-hidden focus:border-[#171717] cursor-pointer"
-              >
+            <div class="space-y-1.5 relative" id="desktop-size-dropdown-wrapper">
+              <label class="block text-xs font-medium text-[#171717]">Page Size</label>
+              <select id="pdf-page-size" class="hidden">
                 <option value="a4" selected>A4 (210 × 297 mm)</option>
                 <option value="letter">US Letter (8.5 × 11 in)</option>
                 <option value="fit">Fit to Image Size</option>
               </select>
+              <button
+                type="button"
+                id="desktop-size-dropdown-btn"
+                class="w-full h-9 px-3 text-xs font-medium bg-[#fafafa] border border-[#d4d4d4] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span id="desktop-size-label" class="truncate">A4 (210 × 297 mm)</span>
+                <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="desktop-size-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div
+                id="desktop-size-dropdown-menu"
+                class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                role="listbox"
+              >
+                <button type="button" class="desktop-size-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="a4" data-label="A4 (210 × 297 mm)">
+                  <span class="font-medium">A4 (210 × 297 mm)</span>
+                  <span class="check-icon text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="desktop-size-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="letter" data-label="US Letter (8.5 × 11 in)">
+                  <span class="font-medium">US Letter (8.5 × 11 in)</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="desktop-size-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="fit" data-label="Fit to Image Size">
+                  <span class="font-medium">Fit to Image Size</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+              </div>
             </div>
 
             <!-- Page Margin (Default: No Margin) -->
-            <div class="space-y-1.5">
-              <label for="pdf-margins" class="block text-xs font-medium text-[#171717]">Page Margin</label>
-              <select
-                id="pdf-margins"
-                class="w-full px-3 py-2 bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-xs font-medium text-[#171717] focus:outline-hidden focus:border-[#171717] cursor-pointer"
-              >
+            <div class="space-y-1.5 relative" id="desktop-margin-dropdown-wrapper">
+              <label class="block text-xs font-medium text-[#171717]">Page Margin</label>
+              <select id="pdf-margins" class="hidden">
                 <option value="none" selected>No Margin</option>
                 <option value="small">Small Margin (18pt)</option>
                 <option value="big">Big Margin (36pt)</option>
               </select>
+              <button
+                type="button"
+                id="desktop-margin-dropdown-btn"
+                class="w-full h-9 px-3 text-xs font-medium bg-[#fafafa] border border-[#d4d4d4] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span id="desktop-margin-label" class="truncate">No Margin</span>
+                <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="desktop-margin-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div
+                id="desktop-margin-dropdown-menu"
+                class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                role="listbox"
+              >
+                <button type="button" class="desktop-margin-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="none" data-label="No Margin">
+                  <span class="font-medium">No Margin</span>
+                  <span class="check-icon text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="desktop-margin-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="small" data-label="Small Margin (18pt)">
+                  <span class="font-medium">Small Margin (18pt)</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="desktop-margin-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="big" data-label="Big Margin (36pt)">
+                  <span class="font-medium">Big Margin (36pt)</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+              </div>
             </div>
 
             <!-- Merge All Checkbox -->
@@ -445,6 +553,99 @@ const t = useTranslations(locale);
     mobileMarginSelect?.addEventListener('change', () => {
       if (marginSelect) marginSelect.value = mobileMarginSelect.value;
       updateOptionsSummary();
+    });
+
+    // Custom dropdown helper
+    function setupCustomDropdown(
+      wrapperId: string,
+      btnId: string,
+      menuId: string,
+      arrowId: string,
+      labelId: string,
+      optClass: string,
+      targetSelect: HTMLSelectElement | null,
+      onSelect?: (val: string, label: string) => void
+    ) {
+      const wrapper = document.getElementById(wrapperId);
+      const btn = document.getElementById(btnId);
+      const menu = document.getElementById(menuId);
+      const arrow = document.getElementById(arrowId);
+      const label = document.getElementById(labelId);
+      const opts = document.querySelectorAll(`.${optClass}`);
+
+      function toggle(open?: boolean) {
+        if (!menu) return;
+        const isOpen = open !== undefined ? open : menu.classList.contains('hidden');
+        if (isOpen) {
+          menu.classList.remove('hidden');
+          arrow?.classList.add('rotate-180');
+          btn?.setAttribute('aria-expanded', 'true');
+        } else {
+          menu.classList.add('hidden');
+          arrow?.classList.remove('rotate-180');
+          btn?.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      btn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggle();
+      });
+
+      opts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const val = opt.getAttribute('data-val') || '';
+          const txt = opt.getAttribute('data-label') || opt.textContent?.trim() || '';
+          if (targetSelect) {
+            targetSelect.value = val;
+            targetSelect.dispatchEvent(new Event('change'));
+          }
+          if (label) label.textContent = txt;
+          opts.forEach(o => {
+            o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+          });
+          toggle(false);
+          if (onSelect) onSelect(val, txt);
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (wrapper && !wrapper.contains(e.target as Node)) {
+          toggle(false);
+        }
+      });
+    }
+
+    setupCustomDropdown('mobile-size-dropdown-wrapper', 'mobile-size-dropdown-btn', 'mobile-size-dropdown-menu', 'mobile-size-arrow', 'mobile-size-label', 'mobile-size-opt', mobileSizeSelect, (val, txt) => {
+      const deskLabel = document.getElementById('desktop-size-label');
+      if (deskLabel) deskLabel.textContent = txt;
+      document.querySelectorAll('.desktop-size-opt').forEach(o => {
+        o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+      });
+    });
+
+    setupCustomDropdown('mobile-margin-dropdown-wrapper', 'mobile-margin-dropdown-btn', 'mobile-margin-dropdown-menu', 'mobile-margin-arrow', 'mobile-margin-label', 'mobile-margin-opt', mobileMarginSelect, (val, txt) => {
+      const deskLabel = document.getElementById('desktop-margin-label');
+      if (deskLabel) deskLabel.textContent = txt;
+      document.querySelectorAll('.desktop-margin-opt').forEach(o => {
+        o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+      });
+    });
+
+    setupCustomDropdown('desktop-size-dropdown-wrapper', 'desktop-size-dropdown-btn', 'desktop-size-dropdown-menu', 'desktop-size-arrow', 'desktop-size-label', 'desktop-size-opt', sizeSelect, (val, txt) => {
+      const mobLabel = document.getElementById('mobile-size-label');
+      if (mobLabel) mobLabel.textContent = txt;
+      document.querySelectorAll('.mobile-size-opt').forEach(o => {
+        o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+      });
+    });
+
+    setupCustomDropdown('desktop-margin-dropdown-wrapper', 'desktop-margin-dropdown-btn', 'desktop-margin-dropdown-menu', 'desktop-margin-arrow', 'desktop-margin-label', 'desktop-margin-opt', marginSelect, (val, txt) => {
+      const mobLabel = document.getElementById('mobile-margin-label');
+      if (mobLabel) mobLabel.textContent = txt;
+      document.querySelectorAll('.mobile-margin-opt').forEach(o => {
+        o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+      });
     });
 
     // Clear All / Start New

@@ -54,14 +54,48 @@ const t = useTranslations(locale);
             <span class="text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Handwriting Engine</span>
             
             <!-- Target Language Lock (Prevents foreign character confusion) -->
-            <div class="flex items-center gap-1.5 bg-[#fafafa] border border-[#ebebeb] px-2.5 py-1 rounded-md">
-              <span class="text-[11px] font-mono text-[#4d4d4d]">Language:</span>
-              <select id="hw-lang-select" class="text-xs bg-transparent font-medium text-[#171717] focus:outline-none cursor-pointer">
+            <div class="relative" id="hw-lang-dropdown-wrapper">
+              <select id="hw-lang-select" class="hidden">
                 <option value="eng" selected>English (Strict Latin)</option>
                 <option value="spa">Spanish (Español)</option>
                 <option value="por">Portuguese (Português)</option>
                 <option value="kor">Korean (한국어)</option>
               </select>
+              <button
+                type="button"
+                id="hw-lang-dropdown-btn"
+                class="flex items-center gap-1.5 bg-[#fafafa] border border-[#ebebeb] px-2.5 py-1 rounded-md text-xs font-medium text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span class="text-[11px] font-mono text-[#4d4d4d]">Language:</span>
+                <span id="hw-lang-label" class="font-semibold">English (Strict Latin)</span>
+                <svg class="w-3 h-3 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="hw-lang-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div
+                id="hw-lang-dropdown-menu"
+                class="hidden absolute left-0 top-full mt-1 w-48 sm:w-56 bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                role="listbox"
+              >
+                <button type="button" class="hw-lang-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="eng" data-label="English (Strict Latin)">
+                  <span class="font-medium">English (Strict Latin)</span>
+                  <span class="check-icon text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="hw-lang-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="spa" data-label="Spanish (Español)">
+                  <span class="font-medium">Spanish (Español)</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="hw-lang-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="por" data-label="Portuguese (Português)">
+                  <span class="font-medium">Portuguese (Português)</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="hw-lang-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="kor" data-label="Korean (한국어)">
+                  <span class="font-medium">Korean (한국어)</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+              </div>
             </div>
           </div>
 
@@ -81,14 +115,48 @@ const t = useTranslations(locale);
 
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-xs">
           <!-- Preset Filter Mode -->
-          <div>
+          <div class="relative" id="hw-preset-dropdown-wrapper">
             <label class="block font-medium text-[#171717] mb-1">Preset Filter Mode:</label>
-            <select id="hw-preset-mode" class="w-full px-2.5 py-1.5 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-md font-medium">
+            <select id="hw-preset-mode" class="hidden">
               <option value="auto" selected>Auto-Detect Contrast</option>
               <option value="notebook">Paper Notebook (Shadow Removal)</option>
               <option value="signboard">Signboard / Dark Background (Invert)</option>
               <option value="high-contrast">Clean High-Contrast Sharp</option>
             </select>
+            <button
+              type="button"
+              id="hw-preset-dropdown-btn"
+              class="w-full h-8 px-2.5 text-xs font-medium bg-[#fafafa] border border-[#ebebeb] rounded-md flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+            >
+              <span id="hw-preset-label" class="truncate font-medium">Auto-Detect Contrast</span>
+              <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="hw-preset-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+            <div
+              id="hw-preset-dropdown-menu"
+              class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+              role="listbox"
+            >
+              <button type="button" class="hw-preset-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="auto" data-label="Auto-Detect Contrast">
+                <span class="font-medium">Auto-Detect Contrast</span>
+                <span class="check-icon text-emerald-600 font-bold">✓</span>
+              </button>
+              <button type="button" class="hw-preset-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="notebook" data-label="Paper Notebook (Shadow Removal)">
+                <span class="font-medium">Paper Notebook (Shadow Removal)</span>
+                <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+              </button>
+              <button type="button" class="hw-preset-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="signboard" data-label="Signboard / Dark Background (Invert)">
+                <span class="font-medium">Signboard / Dark Background (Invert)</span>
+                <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+              </button>
+              <button type="button" class="hw-preset-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="high-contrast" data-label="Clean High-Contrast Sharp">
+                <span class="font-medium">Clean High-Contrast Sharp</span>
+                <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+              </button>
+            </div>
           </div>
           <div>
             <label class="block font-medium text-[#171717] mb-1">Shadow Radius: <span id="radius-val" class="font-mono text-[#8f8f8f]">21</span></label>
@@ -248,6 +316,103 @@ const t = useTranslations(locale);
 
     rerunBtn?.addEventListener('click', () => {
       runOCR();
+    });
+
+    // Custom language dropdown
+    const hwLangWrapper = document.getElementById('hw-lang-dropdown-wrapper');
+    const hwLangBtn = document.getElementById('hw-lang-dropdown-btn');
+    const hwLangMenu = document.getElementById('hw-lang-dropdown-menu');
+    const hwLangLabel = document.getElementById('hw-lang-label');
+    const hwLangArrow = document.getElementById('hw-lang-arrow');
+    const hwLangOpts = document.querySelectorAll('.hw-lang-opt');
+
+    function toggleHwLangDropdown(open?: boolean) {
+      if (!hwLangMenu) return;
+      const isOpen = open !== undefined ? open : hwLangMenu.classList.contains('hidden');
+      if (isOpen) {
+        hwLangMenu.classList.remove('hidden');
+        hwLangArrow?.classList.add('rotate-180');
+        hwLangBtn?.setAttribute('aria-expanded', 'true');
+        toggleHwPresetDropdown(false);
+      } else {
+        hwLangMenu.classList.add('hidden');
+        hwLangArrow?.classList.remove('rotate-180');
+        hwLangBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    hwLangBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHwLangDropdown();
+    });
+
+    hwLangOpts.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const val = opt.getAttribute('data-val') || 'eng';
+        const label = opt.getAttribute('data-label') || 'English (Strict Latin)';
+        if (langSelect) {
+          langSelect.value = val;
+          langSelect.dispatchEvent(new Event('change'));
+        }
+        if (hwLangLabel) hwLangLabel.textContent = label;
+        hwLangOpts.forEach(o => {
+          o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+        });
+        toggleHwLangDropdown(false);
+      });
+    });
+
+    // Custom preset dropdown
+    const hwPresetWrapper = document.getElementById('hw-preset-dropdown-wrapper');
+    const hwPresetBtn = document.getElementById('hw-preset-dropdown-btn');
+    const hwPresetMenu = document.getElementById('hw-preset-dropdown-menu');
+    const hwPresetLabel = document.getElementById('hw-preset-label');
+    const hwPresetArrow = document.getElementById('hw-preset-arrow');
+    const hwPresetOpts = document.querySelectorAll('.hw-preset-opt');
+
+    function toggleHwPresetDropdown(open?: boolean) {
+      if (!hwPresetMenu) return;
+      const isOpen = open !== undefined ? open : hwPresetMenu.classList.contains('hidden');
+      if (isOpen) {
+        hwPresetMenu.classList.remove('hidden');
+        hwPresetArrow?.classList.add('rotate-180');
+        hwPresetBtn?.setAttribute('aria-expanded', 'true');
+        toggleHwLangDropdown(false);
+      } else {
+        hwPresetMenu.classList.add('hidden');
+        hwPresetArrow?.classList.remove('rotate-180');
+        hwPresetBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    hwPresetBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleHwPresetDropdown();
+    });
+
+    hwPresetOpts.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const val = opt.getAttribute('data-val') || 'auto';
+        const label = opt.getAttribute('data-label') || 'Auto-Detect Contrast';
+        if (presetSelect) {
+          presetSelect.value = val;
+          presetSelect.dispatchEvent(new Event('change'));
+        }
+        if (hwPresetLabel) hwPresetLabel.textContent = label;
+        hwPresetOpts.forEach(o => {
+          o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+        });
+        toggleHwPresetDropdown(false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (hwLangWrapper && !hwLangWrapper.contains(e.target as Node)) {
+        toggleHwLangDropdown(false);
+      }
+      if (hwPresetWrapper && !hwPresetWrapper.contains(e.target as Node)) {
+        toggleHwPresetDropdown(false);
+      }
     });
 
     langSelect?.addEventListener('change', () => {

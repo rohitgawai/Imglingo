@@ -129,7 +129,29 @@ export const UI_TRANSLATIONS = {
     scanWifiPass: 'Password',
     scanCopyPass: 'Copy Password',
     scanVcardDownload: 'Save Contact (.vcf)',
-    scanPrivate: '100% Private — Processing runs locally inside your browser.'
+    scanPrivate: '100% Private — Processing runs locally inside your browser.',
+
+    // Invert Image UI
+    invertTitle: 'Invert Image & Binarize',
+    invertSubtitle: 'Invert image colors for photographic negatives or high-contrast OCR binarization.',
+    invertModePhoto: 'Photographic Invert',
+    invertModeBinarize: 'High-Contrast Binarize',
+    invertDropTitle: 'Drop image here, or browse',
+    invertDropSubtitle: 'Supports PNG, JPG, WebP, BMP, or press Ctrl+V',
+    invertBrowse: 'Browse Image',
+    invertPaste: 'Paste Clipboard',
+    invertThreshold: 'Threshold',
+    invertAutoThresh: 'Auto Otsu',
+    invertInvertBw: 'Invert B/W',
+    invertBrightness: 'Brightness',
+    invertContrast: 'Contrast',
+    invertReset: 'Reset',
+    invertDownload: 'Download HD PNG',
+    invertSendOcr: 'Send to OCR →',
+    invertNew: 'Start New',
+    invertReplace: 'Replace',
+    invertCompare: 'Compare',
+    invertLossless: 'Lossless Canvas'
   },
   es: {
     siteName: 'Imglingo',
@@ -259,7 +281,29 @@ export const UI_TRANSLATIONS = {
     scanWifiPass: 'Contraseña',
     scanCopyPass: 'Copiar Contraseña',
     scanVcardDownload: 'Guardar Contacto (.vcf)',
-    scanPrivate: '100% Privado — El procesamiento se ejecuta localmente en tu navegador.'
+    scanPrivate: '100% Privado — El procesamiento se ejecuta localmente en tu navegador.',
+
+    // Invert Image UI
+    invertTitle: 'Invertir Imagen y Binarizar',
+    invertSubtitle: 'Invierte colores fotográficos negativos o binariza en alto contraste para OCR.',
+    invertModePhoto: 'Inversión Fotográfica',
+    invertModeBinarize: 'Binarización de Contraste',
+    invertDropTitle: 'Arrastra una imagen aquí, o explora',
+    invertDropSubtitle: 'Compatible con PNG, JPG, WebP, BMP o presiona Ctrl+V',
+    invertBrowse: 'Elegir Imagen',
+    invertPaste: 'Pegar Portapapeles',
+    invertThreshold: 'Umbral',
+    invertAutoThresh: 'Auto Otsu',
+    invertInvertBw: 'Invertir B/N',
+    invertBrightness: 'Brillo',
+    invertContrast: 'Contraste',
+    invertReset: 'Restablecer',
+    invertDownload: 'Descargar HD PNG',
+    invertSendOcr: 'Enviar a OCR →',
+    invertNew: 'Iniciar Nuevo',
+    invertReplace: 'Cambiar',
+    invertCompare: 'Comparar',
+    invertLossless: 'Lienzo Sin Pérdida'
   },
   pt: {
     siteName: 'Imglingo',
@@ -389,7 +433,29 @@ export const UI_TRANSLATIONS = {
     scanWifiPass: 'Senha',
     scanCopyPass: 'Copiar Senha',
     scanVcardDownload: 'Salvar Contato (.vcf)',
-    scanPrivate: '100% Privado — Processamento executado localmente no seu navegador.'
+    scanPrivate: '100% Privado — Processamento executado localmente no seu navegador.',
+
+    // Invert Image UI
+    invertTitle: 'Inverter Imagem e Binarizar',
+    invertSubtitle: 'Inverta cores fotográficas negativas ou binarize com alto contraste para OCR.',
+    invertModePhoto: 'Inversão Fotográfica',
+    invertModeBinarize: 'Binarização de Alto Contraste',
+    invertDropTitle: 'Arraste a imagem aqui ou procure',
+    invertDropSubtitle: 'Compatível com PNG, JPG, WebP, BMP ou pressione Ctrl+V',
+    invertBrowse: 'Escolher Imagem',
+    invertPaste: 'Colar da Área de Transferência',
+    invertThreshold: 'Limiar',
+    invertAutoThresh: 'Auto Otsu',
+    invertInvertBw: 'Inverter P/B',
+    invertBrightness: 'Brilho',
+    invertContrast: 'Contraste',
+    invertReset: 'Redefinir',
+    invertDownload: 'Baixar HD PNG',
+    invertSendOcr: 'Enviar para OCR →',
+    invertNew: 'Iniciar Novo',
+    invertReplace: 'Trocar',
+    invertCompare: 'Comparar',
+    invertLossless: 'Canvas Sem Perdas'
   },
   ko: {
     siteName: 'Imglingo',
@@ -519,6 +585,28 @@ export const UI_TRANSLATIONS = {
     scanWifiPass: '비밀번호',
     scanCopyPass: '비밀번호 복사',
     scanVcardDownload: '연락처 저장 (.vcf)',
-    scanPrivate: '100% 프라이버시 — 모든 처리가 브라우저 내부에서 로컬로 실행됩니다.'
+    scanPrivate: '100% 프라이버시 — 모든 처리가 브라우저 내부에서 로컬로 실행됩니다.',
+
+    // Invert Image UI
+    invertTitle: '이미지 색상 반전 및 이진화',
+    invertSubtitle: '사진 필름 네거티브 반전 및 OCR 인식을 위한 고대비 흑백 이진화를 수행합니다.',
+    invertModePhoto: '사진 네거티브 반전',
+    invertModeBinarize: '고대비 흑백 이진화',
+    invertDropTitle: '이미지를 끌어다 놓거나 선택하세요',
+    invertDropSubtitle: 'PNG, JPG, WebP, BMP 지원 및 Ctrl+V 붙여넣기 지원',
+    invertBrowse: '이미지 선택',
+    invertPaste: '클립보드 붙여넣기',
+    invertThreshold: '임계값 (Threshold)',
+    invertAutoThresh: '오츠 자동 계산',
+    invertInvertBw: '흑백 반전',
+    invertBrightness: '밝기',
+    invertContrast: '대비',
+    invertReset: '초기화',
+    invertDownload: 'HD PNG 다운로드',
+    invertSendOcr: 'OCR 텍스트 추출로 보내기 →',
+    invertNew: '새로 시작',
+    invertReplace: '이미지 변경',
+    invertCompare: '원본 비교',
+    invertLossless: '무손실 캔버스'
   }
 } as const;

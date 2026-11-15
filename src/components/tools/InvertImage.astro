@@ -12,122 +12,338 @@ const t = useTranslations(locale);
 const ocrToolUrl = getToolUrl('image-to-text', locale);
 ---
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="invert-app" data-locale={locale}>
+<div
+  class="w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 overflow-x-hidden min-w-0"
+  id="invert-app"
+  data-locale={locale}
+  data-ocr-url={ocrToolUrl}
+>
   <!-- Header Info -->
-  <div id="invert-intro-header" class="text-center max-w-3xl mx-auto mb-8">
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
-      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-      100% Client-Side • Dual Modes • 100% Native Resolution Output
-    </div>
-    <h1 class="heading-lg text-[#171717] mb-2">Invert Image & Binarize</h1>
-    <p class="text-sm text-[#4d4d4d]">
-      Perform real-time pixel inversion for photographic negatives or high-contrast binarization to make unreadable documents crystal clear for OCR.
+  <div id="invert-intro-header" class="text-center max-w-2xl mx-auto mb-6">
+    <h1 class="heading-lg text-[#171717] mb-1.5">{t('invertTitle')}</h1>
+    <p class="text-xs sm:text-sm text-[#4d4d4d] leading-relaxed">
+      {t('invertSubtitle')}
     </p>
   </div>
 
-  <div class="space-y-6">
-    <!-- Upload Dropzone (Clickable Whole Box) -->
-    <div
-      id="invert-dropzone"
-      class="hairline-card p-10 sm:p-14 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer rounded-xl group relative select-none"
-    >
-      <input type="file" id="invert-file-input" class="hidden" accept="image/*" />
-      <div class="flex flex-col items-center justify-center space-y-4 pointer-events-none">
-        <div class="w-14 h-14 rounded-full bg-white border border-[#ebebeb] flex items-center justify-center text-[#171717] group-hover:scale-105 transition-transform shadow-xs">
-          <svg class="w-6 h-6 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-          </svg>
+  <div class="space-y-4 w-full min-w-0">
+    <!-- Hidden file input -->
+    <input type="file" id="invert-file-input" class="hidden" accept="image/png,image/jpeg,image/webp,image/bmp,image/tiff,image/*" />
+
+    <!-- Initial Upload Area (Shown when no image is loaded) -->
+    <div id="invert-dropzone-container" class="w-full min-w-0">
+      <div
+        id="invert-dropzone"
+        class="hairline-card p-6 sm:p-12 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer rounded-xl group relative select-none w-full max-w-full"
+      >
+        <div class="flex flex-col items-center justify-center space-y-3 sm:space-y-4 pointer-events-none">
+          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-white border border-[#ebebeb] flex items-center justify-center text-[#171717] group-hover:scale-105 transition-transform shadow-2xs">
+            <svg class="w-6 h-6 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+            </svg>
+          </div>
+          <div>
+            <p class="text-sm sm:text-base font-semibold text-[#171717] mb-1">{t('invertDropTitle')}</p>
+            <p class="text-xs text-[#8f8f8f] max-w-md mx-auto">{t('invertDropSubtitle')}</p>
+          </div>
+          <div class="flex items-center gap-2 pt-1 pointer-events-auto">
+            <button type="button" id="invert-browse-btn" class="btn-pill-primary text-xs py-2 px-5 shadow-xs cursor-pointer">
+              {t('invertBrowse')}
+            </button>
+            <button type="button" id="invert-paste-btn" class="hidden sm:inline-flex btn-pill-secondary text-xs py-2 px-4 shadow-2xs cursor-pointer">
+              {t('invertPaste')}
+            </button>
+          </div>
         </div>
-        <div>
-          <p class="text-base font-medium text-[#171717] mb-1">Click to browse, drop image, or paste with Ctrl+V</p>
-          <p class="text-xs text-[#8f8f8f]">Zero compression loss — exports 100% native original dimensions</p>
-        </div>
-        <button type="button" id="invert-browse-btn" class="btn-app-sm pointer-events-auto">Browse Folder</button>
       </div>
     </div>
 
-    <!-- Workspace (Hidden until image selected) -->
-    <div id="invert-workspace" class="hidden space-y-6">
-      <!-- Toolbar Controls -->
-      <div class="hairline-card p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 bg-white">
-        <!-- Mode switcher -->
-        <div class="flex items-center gap-2">
-          <span class="text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Mode:</span>
-          <button type="button" id="mode-photographic" class="mode-btn active btn-app-sm text-xs">
-            Photographic Invert
-          </button>
-          <button type="button" id="mode-binarize" class="mode-btn btn-ghost-sm text-xs">
-            High-Contrast Binarize
-          </button>
-        </div>
+    <!-- Active Workspace: 2-Column Responsive Layout (Hidden until image loaded) -->
+    <div id="invert-workspace" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start w-full max-w-full min-w-0">
+      <!-- Controls Column (5 cols on desktop, ordered after preview on mobile) -->
+      <div class="lg:col-span-5 order-2 lg:order-1 hairline-card p-4 sm:p-5 bg-white space-y-4 w-full max-w-full min-w-0">
+        <!-- Mode Switcher (Dropdown on mobile, Segmented tabs on desktop) -->
+        <div class="space-y-1.5 w-full min-w-0">
+          <label class="block text-[11px] font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider">
+            Mode
+          </label>
 
-        <!-- Action Handoffs & Start New -->
-        <div class="flex items-center gap-2">
-          <button type="button" id="download-inverted-btn" class="btn-pill-primary text-xs h-8 px-4 flex items-center gap-1.5 shadow-xs">
-            <span>Download HD PNG</span>
-          </button>
-          <button type="button" id="send-to-ocr-btn" class="btn-ghost-sm text-xs h-8 px-3">
-            Send to OCR →
-          </button>
-          <button type="button" id="invert-start-new-btn" class="btn-ghost-sm text-xs h-8 px-3 font-medium">
-            Start New ⎘
-          </button>
-        </div>
-      </div>
+          <!-- Mobile Custom Dropdown (Strictly w-full, cannot overflow screen) -->
+          <div class="sm:hidden relative w-full" id="invert-mobile-dropdown-wrapper">
+            <button
+              type="button"
+              id="invert-mobile-dropdown-btn"
+              class="w-full h-10 px-3 pr-8 text-xs font-semibold bg-[#fafafa] border border-[#ebebeb] rounded-xl flex items-center justify-between text-[#171717] cursor-pointer shadow-2xs hover:bg-[#f5f5f5] transition-colors"
+              aria-haspopup="listbox"
+              aria-expanded="false"
+            >
+              <span id="invert-mobile-dropdown-label" class="flex items-center gap-2 truncate">
+                <span>📷</span>
+                <span>{t('invertModePhoto')}</span>
+              </span>
+              <div class="pointer-events-none text-[#8f8f8f] shrink-0">
+                <svg class="w-4 h-4 transition-transform duration-200" id="invert-mobile-dropdown-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
 
-      <!-- Sliders for Adjustment -->
-      <div class="hairline-card p-4 sm:p-5 bg-white grid grid-cols-1 sm:grid-cols-4 gap-4 items-center">
-        <div>
-          <label class="block text-xs font-medium text-[#171717] mb-1">Threshold: <span id="thresh-val" class="font-mono text-[#8f8f8f]">128</span></label>
-          <input type="range" id="slider-threshold" min="1" max="254" value="128" class="w-full accent-[#171717]" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#171717] mb-1">Brightness: <span id="bright-val" class="font-mono text-[#8f8f8f]">0</span></label>
-          <input type="range" id="slider-brightness" min="-100" max="100" value="0" class="w-full accent-[#171717]" />
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#171717] mb-1">Contrast: <span id="contrast-val" class="font-mono text-[#8f8f8f]">0</span></label>
-          <input type="range" id="slider-contrast" min="-100" max="100" value="0" class="w-full accent-[#171717]" />
-        </div>
-        <div class="flex items-center gap-2 pt-4 sm:pt-0">
-          <button type="button" id="invert-polarity-btn" class="btn-ghost-sm text-xs h-8 w-full justify-center">
-            Flip Polarity ⇄
-          </button>
-          <button type="button" id="otsu-auto-btn" class="btn-ghost-sm text-xs h-8 whitespace-nowrap">
-            Auto Thresh
-          </button>
-        </div>
-      </div>
-
-      <!-- Live Canvas Preview Box -->
-      <div class="hairline-card p-6 bg-white flex flex-col items-center justify-center rounded-xl border border-[#ebebeb]">
-        <div class="w-full flex items-center justify-between pb-3 mb-3 border-b border-[#ebebeb]">
-          <div class="flex items-center gap-1.5 font-mono text-xs text-[#737373]">
-            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#fafafa] border border-[#e5e5e5] text-xs font-semibold text-[#171717]">
-              <span id="canvas-dim-info">0 × 0 px</span>
-              <span class="text-[#8f8f8f] font-normal">•</span>
-              <span class="text-emerald-600 font-medium">Lossless Canvas</span>
-            </span>
+            <!-- Dropdown Menu (Guaranteed strictly inside card) -->
+            <div
+              id="invert-mobile-dropdown-menu"
+              class="hidden absolute left-0 right-0 top-full mt-1.5 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+            >
+              <button
+                type="button"
+                class="invert-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer"
+                data-val="photographic"
+              >
+                <span class="flex items-center gap-2 font-medium"><span>📷</span><span>{t('invertModePhoto')}</span></span>
+                <span class="check-icon text-emerald-600 font-bold" id="check-opt-photo">✓</span>
+              </button>
+              <button
+                type="button"
+                class="invert-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer"
+                data-val="binarize"
+              >
+                <span class="flex items-center gap-2 font-medium"><span>📄</span><span>{t('invertModeBinarize')}</span></span>
+                <span class="check-icon hidden text-emerald-600 font-bold" id="check-opt-binarize">✓</span>
+              </button>
+            </div>
           </div>
 
+          <!-- Desktop Segmented Tabs -->
+          <div class="hidden sm:grid sm:grid-cols-2 gap-1.5 p-1 bg-[#fafafa] border border-[#ebebeb] rounded-xl" id="invert-mode-switch">
+            <button
+              type="button"
+              id="mode-photographic"
+              class="invert-mode-tab active h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-[#171717] text-white shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+              </svg>
+              <span>{t('invertModePhoto')}</span>
+            </button>
+            <button
+              type="button"
+              id="mode-binarize"
+              class="invert-mode-tab h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer text-[#4d4d4d] hover:text-[#171717]"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+              <span>{t('invertModeBinarize')}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Adjustments Header -->
+        <div class="flex items-center justify-between pt-1 border-t border-[#ebebeb]">
+          <span class="text-xs font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider">
+            Adjustments
+          </span>
           <button
             type="button"
-            id="invert-upload-new-btn"
-            class="btn-ghost-sm text-xs font-semibold text-[#171717] hover:border-[#171717] hover:bg-[#fafafa] flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#d4d4d4] transition-all cursor-pointer shadow-2xs"
-            title="Upload another image"
+            id="invert-reset-btn"
+            class="text-[11px] text-[#737373] hover:text-[#171717] font-medium flex items-center gap-1 transition-colors cursor-pointer"
+            title="Reset adjustments to defaults"
           >
-            <svg class="w-3.5 h-3.5 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
+            <svg class="w-3 h-3 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
             </svg>
-            <span>Upload Image</span>
+            <span>{t('invertReset')}</span>
           </button>
         </div>
-        <canvas id="invert-canvas" class="max-w-full max-h-[600px] object-contain rounded-lg border border-[#ebebeb] shadow-xs"></canvas>
+
+        <!-- Binarize-Specific Section (Hidden when in Photographic Invert mode) -->
+        <div id="binarize-controls-group" class="hidden space-y-3.5 w-full min-w-0">
+          <!-- Threshold Slider with integrated Auto Otsu button -->
+          <div class="space-y-1.5 w-full">
+            <div class="flex items-center justify-between text-xs">
+              <div class="flex items-center gap-1.5">
+                <span class="font-medium text-[#171717]">{t('invertThreshold')}</span>
+                <span id="thresh-val" class="font-mono text-[11px] text-[#737373] bg-[#fafafa] border border-[#ebebeb] px-1.5 py-0.5 rounded">
+                  128
+                </span>
+              </div>
+              <button
+                type="button"
+                id="otsu-auto-btn"
+                class="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[11px] font-semibold text-[#171717] bg-[#fafafa] hover:bg-[#ebebeb] border border-[#d4d4d4] transition-all cursor-pointer shadow-2xs"
+                title="Automatically calculate optimal threshold (Otsu method)"
+              >
+                <svg class="w-3 h-3 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 10V3L4 14h7v7l9-11h-7z" />
+                </svg>
+                <span>{t('invertAutoThresh')}</span>
+              </button>
+            </div>
+            <input
+              type="range"
+              id="slider-threshold"
+              min="1"
+              max="254"
+              value="128"
+              class="w-full accent-[#171717] cursor-pointer"
+            />
+          </div>
+
+          <!-- Color Polarity Toggle (Standard Dark on Light vs Inverted Light on Dark) -->
+          <div class="flex items-center justify-between p-2.5 bg-[#fafafa] border border-[#ebebeb] rounded-xl w-full">
+            <div class="flex flex-col min-w-0 pr-2">
+              <span class="text-xs font-semibold text-[#171717]">{t('invertInvertBw')}</span>
+              <span id="polarity-desc" class="text-[11px] text-[#737373] truncate">Dark text on white</span>
+            </div>
+            <button
+              type="button"
+              id="invert-polarity-btn"
+              class="shrink-0 inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg border border-[#d4d4d4] bg-white text-[#171717] hover:border-[#171717] transition-all shadow-2xs cursor-pointer"
+            >
+              <svg class="w-3.5 h-3.5 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+              </svg>
+              <span id="polarity-btn-text">Flip ⇄</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Sliders: Brightness & Contrast (Compact, always cleanly available) -->
+        <div class="space-y-3 w-full min-w-0">
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-[#171717]">{t('invertBrightness')}</span>
+              <span id="bright-val" class="font-mono text-[11px] text-[#737373]">0</span>
+            </div>
+            <input
+              type="range"
+              id="slider-brightness"
+              min="-100"
+              max="100"
+              value="0"
+              class="w-full accent-[#171717] cursor-pointer"
+            />
+          </div>
+          <div>
+            <div class="flex items-center justify-between text-xs mb-1">
+              <span class="font-medium text-[#171717]">{t('invertContrast')}</span>
+              <span id="contrast-val" class="font-mono text-[11px] text-[#737373]">0</span>
+            </div>
+            <input
+              type="range"
+              id="slider-contrast"
+              min="-100"
+              max="100"
+              value="0"
+              class="w-full accent-[#171717] cursor-pointer"
+            />
+          </div>
+        </div>
+
+        <!-- Action Downloads (Clean & Minimal) -->
+        <div class="space-y-2 pt-2 border-t border-[#ebebeb] w-full">
+          <button
+            type="button"
+            id="download-inverted-btn"
+            class="btn-pill-primary w-full h-10 text-xs font-semibold flex items-center justify-center gap-2 shadow-xs cursor-pointer"
+          >
+            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+            </svg>
+            <span>{t('invertDownload')}</span>
+          </button>
+
+          <!-- Send to OCR (Desktop only: wrapped so global.css never leaks into mobile) -->
+          <div class="hidden sm:block w-full">
+            <button
+              type="button"
+              id="send-to-ocr-btn"
+              class="btn-ghost-sm w-full h-9 text-xs font-medium flex items-center justify-center gap-1.5 rounded-lg border border-[#ebebeb] bg-[#fafafa] hover:bg-white text-[#171717] transition-all cursor-pointer shadow-2xs"
+              title="Directly handoff this enhanced image to the OCR extraction tool"
+            >
+              <span>{t('invertSendOcr')}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Canvas Preview Column (7 cols on desktop, ordered first on mobile) -->
+      <div class="lg:col-span-7 order-1 lg:order-2 hairline-card p-3 sm:p-5 bg-white space-y-3.5 flex flex-col w-full max-w-full min-w-0 overflow-hidden">
+        <!-- Preview Header: Dimensions info (Desktop) / Compare (Mobile) + Start New (Cleanly Highlighted) -->
+        <div class="flex items-center justify-between pb-3 border-b border-[#ebebeb] text-xs gap-2 w-full min-w-0">
+          <!-- Left side: Dimensions badge on Desktop, Compare toggle button on Mobile -->
+          <div class="flex items-center gap-2 min-w-0">
+            <!-- Dimensions badge (Desktop only: hidden on mobile so it never overflows) -->
+            <span class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#fafafa] border border-[#ebebeb] text-xs font-semibold text-[#171717] truncate">
+              <span id="canvas-dim-info">0 × 0 px</span>
+              <span class="text-[#d4d4d4]">•</span>
+              <span class="text-emerald-700 font-medium">{t('invertLossless')}</span>
+            </span>
+
+            <!-- Mobile Compare button (Toggle: tap to view original, tap again to return to inverted) -->
+            <button
+              type="button"
+              id="compare-original-btn-mobile"
+              class="sm:hidden inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-[#4d4d4d] hover:text-[#171717] bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] transition-all cursor-pointer shadow-2xs select-none"
+              title="Click to toggle between inverted and original image"
+            >
+              <svg class="w-3.5 h-3.5 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span id="compare-mobile-text">{t('invertCompare')}</span>
+            </button>
+          </div>
+
+          <!-- Right side: Desktop Compare + Cleanly Highlighted Start New -->
+          <div class="flex items-center gap-2 shrink-0">
+            <!-- Desktop Compare button (Toggle) -->
+            <button
+              type="button"
+              id="compare-original-btn"
+              class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium text-[#4d4d4d] hover:text-[#171717] bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] transition-all cursor-pointer shadow-2xs select-none"
+              title="Click to toggle between inverted and original image"
+            >
+              <svg class="w-3.5 h-3.5 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+              </svg>
+              <span id="compare-btn-text">{t('invertCompare')}</span>
+            </button>
+
+            <!-- Start New Button: Highlighted cleanly in place of 'Replace' -->
+            <button
+              type="button"
+              id="invert-upload-new-btn"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 sm:py-1 rounded-lg sm:rounded-md text-xs font-semibold text-[#171717] bg-white hover:bg-[#171717] hover:text-white border border-[#171717] transition-all cursor-pointer shadow-2xs"
+              title="Select another image"
+            >
+              <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4" />
+              </svg>
+              <span>{t('invertNew')}</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Canvas Container: Centered, responsive height, lossless quality -->
+        <div class="relative flex-1 min-h-[180px] max-h-[300px] sm:max-h-[460px] lg:max-h-[500px] bg-[#fafafa] rounded-xl border border-[#ebebeb] p-2 sm:p-3 flex items-center justify-center overflow-hidden w-full max-w-full min-w-0">
+          <!-- Comparing Original Watermark Badge -->
+          <div id="compare-badge" class="hidden absolute top-3 left-3 px-2 py-0.5 rounded-full bg-[#171717]/85 text-white text-[10px] font-mono tracking-wider z-10 pointer-events-none shadow-sm flex items-center gap-1">
+            <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+            <span>ORIGINAL</span>
+          </div>
+
+          <canvas
+            id="invert-canvas"
+            class="max-w-full max-h-[280px] sm:max-h-[440px] lg:max-h-[480px] w-auto h-auto object-contain rounded-lg border border-[#ebebeb] shadow-2xs select-none block"
+          ></canvas>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Compact Eye-Catching Tools Strip at Bottom -->
+  <!-- Compact Tools Strip at Bottom -->
   <CompactToolsStrip locale={locale} currentToolId="invert-image" />
 </div>
 
@@ -136,50 +352,90 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
 
   function initInvert() {
     const invertApp = document.getElementById('invert-app');
-    const introHeader = document.getElementById('invert-intro-header');
+    const dropzoneContainer = document.getElementById('invert-dropzone-container');
     const dropzone = document.getElementById('invert-dropzone');
     const fileInput = document.getElementById('invert-file-input') as HTMLInputElement;
     const browseBtn = document.getElementById('invert-browse-btn');
+    const pasteBtn = document.getElementById('invert-paste-btn');
     const uploadNewBtn = document.getElementById('invert-upload-new-btn');
     const workspace = document.getElementById('invert-workspace');
     const canvas = document.getElementById('invert-canvas') as HTMLCanvasElement;
+    const dimInfo = document.getElementById('canvas-dim-info');
+
+    const dropdownWrapper = document.getElementById('invert-mobile-dropdown-wrapper');
+    const dropdownBtn = document.getElementById('invert-mobile-dropdown-btn');
+    const dropdownMenu = document.getElementById('invert-mobile-dropdown-menu');
+    const dropdownLabel = document.getElementById('invert-mobile-dropdown-label');
+    const dropdownArrow = document.getElementById('invert-mobile-dropdown-arrow');
+    const mobileOpts = document.querySelectorAll('.invert-mobile-opt');
+    const checkPhoto = document.getElementById('check-opt-photo');
+    const checkBinarize = document.getElementById('check-opt-binarize');
     const modePhoto = document.getElementById('mode-photographic');
     const modeBinarize = document.getElementById('mode-binarize');
+    const binarizeGroup = document.getElementById('binarize-controls-group');
+
     const sliderThresh = document.getElementById('slider-threshold') as HTMLInputElement;
     const sliderBright = document.getElementById('slider-brightness') as HTMLInputElement;
     const sliderContrast = document.getElementById('slider-contrast') as HTMLInputElement;
     const threshVal = document.getElementById('thresh-val');
     const brightVal = document.getElementById('bright-val');
     const contrastVal = document.getElementById('contrast-val');
-    const polarityBtn = document.getElementById('invert-polarity-btn');
+
     const otsuBtn = document.getElementById('otsu-auto-btn');
-    const dimInfo = document.getElementById('canvas-dim-info');
+    const polarityBtn = document.getElementById('invert-polarity-btn');
+    const polarityDesc = document.getElementById('polarity-desc');
+    const resetBtn = document.getElementById('invert-reset-btn');
+    const compareBtn = document.getElementById('compare-original-btn');
+    const compareBtnMobile = document.getElementById('compare-original-btn-mobile');
+    const compareBtnText = document.getElementById('compare-btn-text');
+    const compareMobileText = document.getElementById('compare-mobile-text');
+    const compareBadge = document.getElementById('compare-badge');
+
     const sendOcrBtn = document.getElementById('send-to-ocr-btn');
     const downloadBtn = document.getElementById('download-inverted-btn');
-    const startNewBtn = document.getElementById('invert-start-new-btn');
-    const locale = document.getElementById('invert-app')?.getAttribute('data-locale') || 'en';
+
+    const locale = invertApp?.getAttribute('data-locale') || 'en';
+    const ocrUrl = invertApp?.getAttribute('data-ocr-url') || `/${locale}/image-to-text/`;
 
     let rawImage: HTMLImageElement | null = null;
-    let currentMode = 'photographic';
+    let currentMode: 'photographic' | 'binarize' = 'photographic';
     let flipPolarity = false;
+    let isComparing = false;
+    let otsuCalculated = false;
 
-    // Whole box container clickable to open folder
-    dropzone?.addEventListener('click', () => {
-      fileInput?.click();
-    });
-    uploadNewBtn?.addEventListener('click', () => {
-      fileInput?.click();
-    });
-
-    browseBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      fileInput?.click();
-    });
-
-    // Start New directly opens OS file explorer
-    startNewBtn?.addEventListener('click', () => {
+    function openFilePicker() {
       if (fileInput) fileInput.value = '';
       fileInput?.click();
+    }
+
+    dropzone?.addEventListener('click', openFilePicker);
+    browseBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openFilePicker();
+    });
+    uploadNewBtn?.addEventListener('click', openFilePicker);
+
+    pasteBtn?.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      try {
+        if (!navigator.clipboard?.read) {
+          alert('Clipboard read permission not supported. Please press Ctrl+V to paste.');
+          return;
+        }
+        const items = await navigator.clipboard.read();
+        for (const item of items) {
+          const imageType = item.types.find((t) => t.startsWith('image/'));
+          if (imageType) {
+            const blob = await item.getType(imageType);
+            const file = new File([blob], 'pasted-image.png', { type: imageType });
+            handleFile(file);
+            return;
+          }
+        }
+        alert('No image found in clipboard. Please copy an image first.');
+      } catch (err) {
+        console.warn('Clipboard read error, fallback to keyboard Ctrl+V:', err);
+      }
     });
 
     fileInput?.addEventListener('change', () => {
@@ -196,6 +452,10 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
           break;
         }
       }
+    });
+
+    dropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
     });
 
     dropzone?.addEventListener('drop', (e) => {
@@ -220,44 +480,180 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
       })
       .catch((err) => console.error('Handoff error:', err));
 
-    modePhoto?.addEventListener('click', () => {
-      currentMode = 'photographic';
-      modePhoto.classList.replace('btn-ghost-sm', 'btn-app-sm');
-      modeBinarize?.classList.replace('btn-app-sm', 'btn-ghost-sm');
-      applyPixelMath();
+    function toggleMobileDropdown(open?: boolean) {
+      if (!dropdownMenu) return;
+      const isOpen = open !== undefined ? open : dropdownMenu.classList.contains('hidden');
+      if (isOpen) {
+        dropdownMenu.classList.remove('hidden');
+        dropdownArrow?.classList.add('rotate-180');
+        dropdownBtn?.setAttribute('aria-expanded', 'true');
+      } else {
+        dropdownMenu.classList.add('hidden');
+        dropdownArrow?.classList.remove('rotate-180');
+        dropdownBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    dropdownBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleMobileDropdown();
     });
 
-    modeBinarize?.addEventListener('click', () => {
-      currentMode = 'binarize';
-      modeBinarize.classList.replace('btn-ghost-sm', 'btn-app-sm');
-      modePhoto?.classList.replace('btn-app-sm', 'btn-ghost-sm');
-      applyPixelMath();
+    document.addEventListener('click', (e) => {
+      if (dropdownWrapper && !dropdownWrapper.contains(e.target as Node)) {
+        toggleMobileDropdown(false);
+      }
     });
+
+    mobileOpts.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const val = opt.getAttribute('data-val') as 'photographic' | 'binarize';
+        setMode(val);
+        toggleMobileDropdown(false);
+      });
+    });
+
+    function setMode(mode: 'photographic' | 'binarize') {
+      currentMode = mode;
+
+      if (mode === 'photographic') {
+        modePhoto?.classList.add('active', 'bg-[#171717]', 'text-white', 'shadow-2xs');
+        modePhoto?.classList.remove('text-[#4d4d4d]');
+        modeBinarize?.classList.remove('active', 'bg-[#171717]', 'text-white', 'shadow-2xs');
+        modeBinarize?.classList.add('text-[#4d4d4d]');
+        binarizeGroup?.classList.add('hidden');
+
+        if (dropdownLabel) dropdownLabel.innerHTML = `<span>📷</span><span>${modePhoto?.textContent?.trim() || 'Photographic Invert'}</span>`;
+        checkPhoto?.classList.remove('hidden');
+        checkBinarize?.classList.add('hidden');
+      } else {
+        modeBinarize?.classList.add('active', 'bg-[#171717]', 'text-white', 'shadow-2xs');
+        modeBinarize?.classList.remove('text-[#4d4d4d]');
+        modePhoto?.classList.remove('active', 'bg-[#171717]', 'text-white', 'shadow-2xs');
+        modePhoto?.classList.add('text-[#4d4d4d]');
+        binarizeGroup?.classList.remove('hidden');
+
+        if (dropdownLabel) dropdownLabel.innerHTML = `<span>📄</span><span>${modeBinarize?.textContent?.trim() || 'High-Contrast Binarize'}</span>`;
+        checkPhoto?.classList.add('hidden');
+        checkBinarize?.classList.remove('hidden');
+
+        // Automatically compute optimal Otsu threshold upon first entering binarize mode
+        if (!otsuCalculated && rawImage) {
+          runAutoOtsu();
+          otsuCalculated = true;
+          return;
+        }
+      }
+      if (isComparing) resetCompare();
+      applyPixelMath();
+    }
+
+    modePhoto?.addEventListener('click', () => setMode('photographic'));
+    modeBinarize?.addEventListener('click', () => setMode('binarize'));
+
+    function updatePolarityUI() {
+      if (!polarityDesc || !polarityBtn) return;
+      if (flipPolarity) {
+        polarityDesc.textContent = 'White text on black';
+        polarityBtn.classList.add('bg-[#171717]', 'text-white', 'border-[#171717]');
+        polarityBtn.classList.remove('bg-white', 'text-[#171717]', 'border-[#d4d4d4]');
+      } else {
+        polarityDesc.textContent = 'Dark text on white';
+        polarityBtn.classList.remove('bg-[#171717]', 'text-white', 'border-[#171717]');
+        polarityBtn.classList.add('bg-white', 'text-[#171717]', 'border-[#d4d4d4]');
+      }
+    }
 
     polarityBtn?.addEventListener('click', () => {
       flipPolarity = !flipPolarity;
+      updatePolarityUI();
+      if (isComparing) resetCompare();
       applyPixelMath();
     });
 
-    otsuBtn?.addEventListener('click', () => {
+    function runAutoOtsu() {
       if (!rawImage) return;
-      const otsuThresh = computeOtsuThreshold();
-      if (sliderThresh) sliderThresh.value = otsuThresh.toString();
-      if (threshVal) threshVal.textContent = otsuThresh.toString();
-      if (currentMode !== 'binarize') {
-        modeBinarize?.click();
+      const otsu = computeOtsuThreshold();
+      if (sliderThresh) sliderThresh.value = otsu.toString();
+      if (threshVal) threshVal.textContent = otsu.toString();
+      if (isComparing) resetCompare();
+      applyPixelMath();
+    }
+
+    otsuBtn?.addEventListener('click', () => {
+      runAutoOtsu();
+    });
+
+    [sliderThresh, sliderBright, sliderContrast].forEach((slider) => {
+      slider?.addEventListener('input', () => {
+        if (threshVal && sliderThresh) threshVal.textContent = sliderThresh.value;
+        if (brightVal && sliderBright) brightVal.textContent = sliderBright.value;
+        if (contrastVal && sliderContrast) contrastVal.textContent = sliderContrast.value;
+        if (isComparing) resetCompare();
+        applyPixelMath();
+      });
+    });
+
+    resetBtn?.addEventListener('click', () => {
+      if (sliderBright) sliderBright.value = '0';
+      if (sliderContrast) sliderContrast.value = '0';
+      if (brightVal) brightVal.textContent = '0';
+      if (contrastVal) contrastVal.textContent = '0';
+      flipPolarity = false;
+      updatePolarityUI();
+      if (isComparing) resetCompare();
+      if (currentMode === 'binarize') {
+        runAutoOtsu();
       } else {
         applyPixelMath();
       }
     });
 
-    [sliderThresh, sliderBright, sliderContrast].forEach((slider) => {
-      slider?.addEventListener('input', () => {
-        if (threshVal) threshVal.textContent = sliderThresh.value;
-        if (brightVal) brightVal.textContent = sliderBright.value;
-        if (contrastVal) contrastVal.textContent = sliderContrast.value;
-        applyPixelMath();
+    // Clean Toggle Compare: Click to view Original, click again to restore Inverted
+    function resetCompare() {
+      isComparing = false;
+      compareBadge?.classList.add('hidden');
+      [compareBtn, compareBtnMobile].forEach((btn) => {
+        btn?.classList.remove('bg-[#171717]', 'text-white', 'border-[#171717]');
+        btn?.classList.add('bg-[#fafafa]', 'text-[#4d4d4d]', 'border-[#ebebeb]');
       });
+      if (compareBtnText) compareBtnText.textContent = 'Compare';
+      if (compareMobileText) compareMobileText.textContent = 'Compare';
+    }
+
+    function toggleCompare() {
+      if (!rawImage || !canvas) return;
+      isComparing = !isComparing;
+
+      if (isComparing) {
+        // Show raw original image
+        compareBadge?.classList.remove('hidden');
+        [compareBtn, compareBtnMobile].forEach((btn) => {
+          btn?.classList.add('bg-[#171717]', 'text-white', 'border-[#171717]');
+          btn?.classList.remove('bg-[#fafafa]', 'text-[#4d4d4d]', 'border-[#ebebeb]');
+        });
+        if (compareBtnText) compareBtnText.textContent = 'Original ✓';
+        if (compareMobileText) compareMobileText.textContent = 'Original ✓';
+
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(rawImage, 0, 0, canvas.width, canvas.height);
+        }
+      } else {
+        // Restore inverted / processed result
+        resetCompare();
+        applyPixelMath();
+      }
+    }
+
+    compareBtn?.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggleCompare();
+    });
+
+    compareBtnMobile?.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggleCompare();
     });
 
     function handleFile(file: File) {
@@ -266,15 +662,17 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
         const img = new Image();
         img.onload = () => {
           rawImage = img;
-          dropzone?.classList.add('hidden');
-          introHeader?.classList.add('hidden');
-          invertApp?.classList.remove('py-10');
-          invertApp?.classList.add('pt-2', 'pb-10', 'sm:pt-4');
+          otsuCalculated = false;
+          resetCompare();
+          dropzoneContainer?.classList.add('hidden');
           workspace?.classList.remove('hidden');
-          window.scrollTo({ top: 0, behavior: 'instant' });
+
           if (dimInfo) {
-            dimInfo.textContent = `${img.naturalWidth} × ${img.naturalHeight} px (Original Native)`;
+            dimInfo.textContent = `${img.naturalWidth} × ${img.naturalHeight} px`;
           }
+
+          // Initial setup: Immediately applies pixel math (inverts by default)
+          updatePolarityUI();
           applyPixelMath();
         };
         img.src = e.target?.result as string;
@@ -282,15 +680,29 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
       reader.readAsDataURL(file);
     }
 
+    // Fast Otsu threshold calculation using downscaled thumbnail canvas for instant sub-millisecond response
     function computeOtsuThreshold(): number {
       if (!rawImage) return 128;
       const offCanvas = document.createElement('canvas');
-      offCanvas.width = rawImage.naturalWidth;
-      offCanvas.height = rawImage.naturalHeight;
+      const maxDim = 320;
+      let w = rawImage.naturalWidth || rawImage.width;
+      let h = rawImage.naturalHeight || rawImage.height;
+      if (w > maxDim || h > maxDim) {
+        if (w > h) {
+          h = Math.round((h * maxDim) / w);
+          w = maxDim;
+        } else {
+          w = Math.round((w * maxDim) / h);
+          h = maxDim;
+        }
+      }
+      offCanvas.width = w;
+      offCanvas.height = h;
+
       const ctx = offCanvas.getContext('2d');
       if (!ctx) return 128;
-      ctx.drawImage(rawImage, 0, 0);
-      const imgData = ctx.getImageData(0, 0, offCanvas.width, offCanvas.height);
+      ctx.drawImage(rawImage, 0, 0, w, h);
+      const imgData = ctx.getImageData(0, 0, w, h);
       const data = imgData.data;
 
       const histogram = new Array(256).fill(0);
@@ -330,9 +742,9 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
     }
 
     function applyPixelMath() {
-      if (!canvas || !rawImage) return;
+      if (!canvas || !rawImage || isComparing) return;
 
-      // Preserve 100% native resolution
+      // Preserve 100% native resolution for lossless export
       const width = rawImage.naturalWidth || rawImage.width;
       const height = rawImage.naturalHeight || rawImage.height;
       canvas.width = width;
@@ -362,19 +774,11 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
 
         if (currentMode === 'photographic') {
           // Negative Inversion
-          let outR = 255 - r;
-          let outG = 255 - g;
-          let outB = 255 - b;
-          if (flipPolarity) {
-            outR = 255 - outR;
-            outG = 255 - outG;
-            outB = 255 - outB;
-          }
-          data[i] = outR;
-          data[i + 1] = outG;
-          data[i + 2] = outB;
+          data[i] = 255 - r;
+          data[i + 1] = 255 - g;
+          data[i + 2] = 255 - b;
         } else {
-          // High contrast binarization (grayscale thresholding)
+          // High-contrast binarization (grayscale thresholding)
           const gray = 0.299 * r + 0.587 * g + 0.114 * b;
           let binary = gray >= threshold ? 255 : 0;
           if (flipPolarity) {
@@ -384,7 +788,7 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
           data[i + 1] = binary;
           data[i + 2] = binary;
         }
-        data[i + 3] = 255; // Ensure full opacity
+        data[i + 3] = 255; // Full opacity
       }
 
       ctx.putImageData(imageData, 0, 0);
@@ -397,18 +801,18 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `imglingo-${currentMode}-native.png`;
+        a.download = `imglingo-${currentMode}-lossless.png`;
         a.click();
         URL.revokeObjectURL(url);
       }, 'image/png');
     });
 
-    // 1-Click Handoff: Save inverted image and navigate to Image to Text tool
+    // 1-Click Handoff: Save inverted image and navigate to localized Image-to-Text OCR tool
     sendOcrBtn?.addEventListener('click', () => {
       if (!canvas) return;
       const dataUrl = canvas.toDataURL('image/png');
       sessionStorage.setItem('imglingo_handoff_image', dataUrl);
-      window.location.href = `/${locale}/image-to-text/`;
+      window.location.href = ocrUrl;
     });
   }
 

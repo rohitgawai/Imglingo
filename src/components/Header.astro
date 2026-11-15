@@ -81,9 +81,11 @@ const currentPath = Astro.url.pathname;
       </button>
 
       <!-- Primary Action CTA -->
-      <a href={`/${locale}/#tools`} class="hidden sm:inline-flex btn-pill-primary text-xs h-8 px-3.5">
-        Explore 8 Tools
-      </a>
+      <div class="hidden sm:inline-flex">
+        <a href={`/${locale}/#tools`} class="btn-pill-primary text-xs h-8 px-3.5">
+          Explore 8 Tools
+        </a>
+      </div>
     </div>
   </div>
 </header>

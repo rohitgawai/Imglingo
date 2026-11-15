@@ -26,20 +26,56 @@ const t = useTranslations(locale);
           Content
         </label>
 
-        <!-- Mobile Content Type Dropdown (Saves vertical space on mobile) -->
-        <div class="sm:hidden relative">
-          <select id="qr-type-mobile-select" class="w-full h-10 px-3 pr-9 text-xs font-medium bg-[#fafafa] border border-[#ebebeb] rounded-lg appearance-none focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white cursor-pointer text-[#171717]">
-            <option value="url">🔗 Website URL</option>
-            <option value="text">📄 Plain Text</option>
-            <option value="wifi">📶 Wi-Fi Network</option>
-            <option value="vcard">🪪 Contact Card (vCard)</option>
-            <option value="email">✉️ Email Address</option>
-            <option value="phone">💬 Phone / SMS</option>
-          </select>
-          <div class="absolute inset-y-0 right-0 flex items-center px-3 pointer-events-none text-[#8f8f8f]">
-            <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-            </svg>
+        <!-- Mobile Content Type Custom Dropdown (100% constrained within card) -->
+        <div class="sm:hidden relative w-full" id="qr-mobile-dropdown-wrapper">
+          <button
+            type="button"
+            id="qr-mobile-dropdown-btn"
+            class="w-full h-10 px-3 pr-8 text-xs font-semibold bg-[#fafafa] border border-[#ebebeb] rounded-xl flex items-center justify-between text-[#171717] cursor-pointer shadow-2xs hover:bg-[#f5f5f5] transition-colors"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+          >
+            <span id="qr-mobile-dropdown-label" class="flex items-center gap-2 truncate font-semibold">
+              <span>🔗</span>
+              <span>{t('qrShortUrl')}</span>
+            </span>
+            <div class="pointer-events-none text-[#8f8f8f] shrink-0">
+              <svg class="w-4 h-4 transition-transform duration-200" id="qr-mobile-dropdown-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </div>
+          </button>
+
+          <!-- Dropdown Menu (Strictly w-full, never overflows screen) -->
+          <div
+            id="qr-mobile-dropdown-menu"
+            class="hidden absolute left-0 right-0 top-full mt-1.5 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+            role="listbox"
+          >
+            <button type="button" class="qr-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer" data-val="url" data-label={t('qrShortUrl')} data-icon="🔗">
+              <span class="flex items-center gap-2 font-medium"><span>🔗</span><span>{t('qrShortUrl')}</span></span>
+              <span class="check-icon text-emerald-600 font-bold">✓</span>
+            </button>
+            <button type="button" class="qr-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer" data-val="text" data-label={t('qrShortText')} data-icon="📄">
+              <span class="flex items-center gap-2 font-medium"><span>📄</span><span>{t('qrShortText')}</span></span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+            </button>
+            <button type="button" class="qr-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer" data-val="wifi" data-label={t('qrShortWifi')} data-icon="📶">
+              <span class="flex items-center gap-2 font-medium"><span>📶</span><span>{t('qrShortWifi')}</span></span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+            </button>
+            <button type="button" class="qr-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer" data-val="vcard" data-label={t('qrShortVcard')} data-icon="🪪">
+              <span class="flex items-center gap-2 font-medium"><span>🪪</span><span>{t('qrShortVcard')}</span></span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+            </button>
+            <button type="button" class="qr-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer" data-val="email" data-label={t('qrShortEmail')} data-icon="✉️">
+              <span class="flex items-center gap-2 font-medium"><span>✉️</span><span>{t('qrShortEmail')}</span></span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+            </button>
+            <button type="button" class="qr-mobile-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] transition-colors text-left cursor-pointer" data-val="phone" data-label={t('qrShortPhone')} data-icon="💬">
+              <span class="flex items-center gap-2 font-medium"><span>💬</span><span>{t('qrShortPhone')}</span></span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+            </button>
           </div>
         </div>
 
@@ -124,13 +160,43 @@ const t = useTranslations(locale);
                 <label for="input-wifi-password" class="text-xs font-medium text-[#171717]">{t('qrWifiPassword')}</label>
                 <input type="text" id="input-wifi-password" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors" placeholder="Network password" value="SecureWiFiPass123" />
               </div>
-              <div>
-                <label for="input-wifi-encryption" class="text-xs font-medium text-[#171717]">{t('qrWifiEncryption')}</label>
-                <select id="input-wifi-encryption" class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]">
+              <div class="relative" id="wifi-enc-dropdown-wrapper">
+                <label class="text-xs font-medium text-[#171717] block mb-1">{t('qrWifiEncryption')}</label>
+                <select id="input-wifi-encryption" class="hidden">
                   <option value="WPA" selected>WPA/WPA2/WPA3</option>
                   <option value="WEP">WEP</option>
                   <option value="nopass">None (Open)</option>
                 </select>
+                <button
+                  type="button"
+                  id="wifi-enc-dropdown-btn"
+                  class="w-full h-10 px-3 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span id="wifi-enc-label" class="truncate font-medium">WPA/WPA2/WPA3</span>
+                  <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="wifi-enc-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div
+                  id="wifi-enc-dropdown-menu"
+                  class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                  role="listbox"
+                >
+                  <button type="button" class="wifi-enc-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="WPA" data-label="WPA/WPA2/WPA3">
+                    <span class="font-medium">WPA/WPA2/WPA3</span>
+                    <span class="check-icon text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="wifi-enc-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="WEP" data-label="WEP">
+                    <span class="font-medium">WEP</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="wifi-enc-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="nopass" data-label="None (Open)">
+                    <span class="font-medium">None (Open)</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -354,22 +420,82 @@ const t = useTranslations(locale);
 
             <!-- Logo Options (Size & Shape) -->
             <div id="qr-logo-options" class="hidden pt-1 border-t border-[#ebebeb] grid grid-cols-2 gap-2.5">
-              <div>
-                <label for="qr-logo-size" class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrLogoSize')}</label>
-                <select id="qr-logo-size" class="w-full px-2 py-1 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]">
+              <div class="relative" id="logo-size-dropdown-wrapper">
+                <label class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrLogoSize')}</label>
+                <select id="qr-logo-size" class="hidden">
                   <option value="0.18">Small (18%)</option>
                   <option value="0.24" selected>Medium (24%)</option>
                   <option value="0.28">Large (28%)</option>
                 </select>
+                <button
+                  type="button"
+                  id="logo-size-dropdown-btn"
+                  class="w-full h-8 px-2 py-1 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span id="logo-size-label" class="truncate font-medium">Medium (24%)</span>
+                  <svg class="w-3 h-3 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="logo-size-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div
+                  id="logo-size-dropdown-menu"
+                  class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                  role="listbox"
+                >
+                  <button type="button" class="logo-size-opt w-full px-2.5 py-1.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="0.18" data-label="Small (18%)">
+                    <span class="font-medium">Small (18%)</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="logo-size-opt w-full px-2.5 py-1.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="0.24" data-label="Medium (24%)">
+                    <span class="font-medium">Medium (24%)</span>
+                    <span class="check-icon text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="logo-size-opt w-full px-2.5 py-1.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="0.28" data-label="Large (28%)">
+                    <span class="font-medium">Large (28%)</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                </div>
               </div>
 
-              <div>
-                <label for="qr-logo-badge" class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrLogoShape')}</label>
-                <select id="qr-logo-badge" class="w-full px-2 py-1 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]">
+              <div class="relative" id="logo-badge-dropdown-wrapper">
+                <label class="block text-[11px] font-medium text-[#4d4d4d] mb-1">{t('qrLogoShape')}</label>
+                <select id="qr-logo-badge" class="hidden">
                   <option value="circle" selected>Circular</option>
                   <option value="rounded">Rounded</option>
                   <option value="none">None</option>
                 </select>
+                <button
+                  type="button"
+                  id="logo-badge-dropdown-btn"
+                  class="w-full h-8 px-2 py-1 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                  aria-haspopup="listbox"
+                  aria-expanded="false"
+                >
+                  <span id="logo-badge-label" class="truncate font-medium">Circular</span>
+                  <svg class="w-3 h-3 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="logo-badge-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                  </svg>
+                </button>
+                <div
+                  id="logo-badge-dropdown-menu"
+                  class="hidden absolute right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                  role="listbox"
+                >
+                  <button type="button" class="logo-badge-opt w-full px-2.5 py-1.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="circle" data-label="Circular">
+                    <span class="font-medium">Circular</span>
+                    <span class="check-icon text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="logo-badge-opt w-full px-2.5 py-1.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="rounded" data-label="Rounded">
+                    <span class="font-medium">Rounded</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                  <button type="button" class="logo-badge-opt w-full px-2.5 py-1.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="none" data-label="None">
+                    <span class="font-medium">None</span>
+                    <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -407,7 +533,12 @@ const t = useTranslations(locale);
   function initQR() {
     const canvas = document.getElementById('qr-canvas') as HTMLCanvasElement;
     const typeBtns = document.querySelectorAll('.qr-type-btn');
-    const mobileSelect = document.getElementById('qr-type-mobile-select') as HTMLSelectElement;
+    const qrDropdownWrapper = document.getElementById('qr-mobile-dropdown-wrapper');
+    const qrDropdownBtn = document.getElementById('qr-mobile-dropdown-btn');
+    const qrDropdownMenu = document.getElementById('qr-mobile-dropdown-menu');
+    const qrDropdownLabel = document.getElementById('qr-mobile-dropdown-label');
+    const qrDropdownArrow = document.getElementById('qr-mobile-dropdown-arrow');
+    const qrMobileOpts = document.querySelectorAll('.qr-mobile-opt');
     const formPanels = document.querySelectorAll('.qr-form-panel');
 
     const fgInput = document.getElementById('qr-fg-color') as HTMLInputElement;
@@ -510,10 +641,18 @@ const t = useTranslations(locale);
         b.classList.toggle('border-[#ebebeb]', !isActive);
       });
 
-      // Update mobile select
-      if (mobileSelect && mobileSelect.value !== type) {
-        mobileSelect.value = type;
-      }
+      // Update mobile custom dropdown label and checkmarks
+      qrMobileOpts.forEach((opt) => {
+        const val = opt.getAttribute('data-val');
+        const check = opt.querySelector('.check-icon');
+        const isMatch = val === type;
+        check?.classList.toggle('hidden', !isMatch);
+        if (isMatch && qrDropdownLabel) {
+          const icon = opt.getAttribute('data-icon') || '🔗';
+          const label = opt.getAttribute('data-label') || 'Website URL';
+          qrDropdownLabel.innerHTML = `<span>${icon}</span><span>${label}</span>`;
+        }
+      });
 
       // Show the active form panel
       formPanels.forEach(panel => panel.classList.add('hidden'));
@@ -523,15 +662,44 @@ const t = useTranslations(locale);
       renderQRCode();
     }
 
+    function toggleQrDropdown(open?: boolean) {
+      if (!qrDropdownMenu) return;
+      const isOpen = open !== undefined ? open : qrDropdownMenu.classList.contains('hidden');
+      if (isOpen) {
+        qrDropdownMenu.classList.remove('hidden');
+        qrDropdownArrow?.classList.add('rotate-180');
+        qrDropdownBtn?.setAttribute('aria-expanded', 'true');
+      } else {
+        qrDropdownMenu.classList.add('hidden');
+        qrDropdownArrow?.classList.remove('rotate-180');
+        qrDropdownBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    qrDropdownBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleQrDropdown();
+    });
+
+    document.addEventListener('click', (e) => {
+      if (qrDropdownWrapper && !qrDropdownWrapper.contains(e.target as Node)) {
+        toggleQrDropdown(false);
+      }
+    });
+
+    qrMobileOpts.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const val = opt.getAttribute('data-val') || 'url';
+        setContentType(val);
+        toggleQrDropdown(false);
+      });
+    });
+
     typeBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const type = btn.getAttribute('data-type') || 'url';
         setContentType(type);
       });
-    });
-
-    mobileSelect?.addEventListener('change', () => {
-      setContentType(mobileSelect.value);
     });
 
     // Color Input Listeners
@@ -635,6 +803,72 @@ const t = useTranslations(locale);
 
     logoSizeSelect?.addEventListener('change', renderQRCode);
     logoBadgeSelect?.addEventListener('change', renderQRCode);
+
+    // Custom Dropdown Helper for Wifi Encryption, Logo Size, and Logo Badge
+    function setupQrCustomDropdown(
+      wrapperId: string,
+      btnId: string,
+      menuId: string,
+      arrowId: string,
+      labelId: string,
+      optClass: string,
+      targetSelect: HTMLSelectElement | null,
+      onSelect?: () => void
+    ) {
+      const wrapper = document.getElementById(wrapperId);
+      const btn = document.getElementById(btnId);
+      const menu = document.getElementById(menuId);
+      const arrow = document.getElementById(arrowId);
+      const label = document.getElementById(labelId);
+      const opts = document.querySelectorAll(`.${optClass}`);
+
+      function toggle(open?: boolean) {
+        if (!menu) return;
+        const isOpen = open !== undefined ? open : menu.classList.contains('hidden');
+        if (isOpen) {
+          menu.classList.remove('hidden');
+          arrow?.classList.add('rotate-180');
+          btn?.setAttribute('aria-expanded', 'true');
+        } else {
+          menu.classList.add('hidden');
+          arrow?.classList.remove('rotate-180');
+          btn?.setAttribute('aria-expanded', 'false');
+        }
+      }
+
+      btn?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggle();
+      });
+
+      opts.forEach((opt) => {
+        opt.addEventListener('click', () => {
+          const val = opt.getAttribute('data-val') || '';
+          const txt = opt.getAttribute('data-label') || opt.textContent?.trim() || '';
+          if (targetSelect) {
+            targetSelect.value = val;
+            targetSelect.dispatchEvent(new Event('change'));
+            targetSelect.dispatchEvent(new Event('input'));
+          }
+          if (label) label.textContent = txt;
+          opts.forEach(o => {
+            o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+          });
+          toggle(false);
+          if (onSelect) onSelect();
+        });
+      });
+
+      document.addEventListener('click', (e) => {
+        if (wrapper && !wrapper.contains(e.target as Node)) {
+          toggle(false);
+        }
+      });
+    }
+
+    setupQrCustomDropdown('wifi-enc-dropdown-wrapper', 'wifi-enc-dropdown-btn', 'wifi-enc-dropdown-menu', 'wifi-enc-arrow', 'wifi-enc-label', 'wifi-enc-opt', inputWifiEnc, renderQRCode);
+    setupQrCustomDropdown('logo-size-dropdown-wrapper', 'logo-size-dropdown-btn', 'logo-size-dropdown-menu', 'logo-size-arrow', 'logo-size-label', 'logo-size-opt', logoSizeSelect, renderQRCode);
+    setupQrCustomDropdown('logo-badge-dropdown-wrapper', 'logo-badge-dropdown-btn', 'logo-badge-dropdown-menu', 'logo-badge-arrow', 'logo-badge-label', 'logo-badge-opt', logoBadgeSelect, renderQRCode);
 
     // Frame Handling
     frameBtns.forEach(btn => {

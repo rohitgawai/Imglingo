@@ -91,14 +91,48 @@ const t = useTranslations(locale);
         <!-- Typography & Theme Sub-section with generous spacing -->
         <div class="pt-4 border-t border-[#ebebeb] space-y-4">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label for="card-theme" class="block text-xs font-medium text-[#171717] mb-1.5">Card Theme</label>
-              <select id="card-theme" class="w-full px-3 py-2 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg font-medium cursor-pointer">
+            <div class="relative" id="card-theme-dropdown-wrapper">
+              <label class="block text-xs font-medium text-[#171717] mb-1.5">Card Theme</label>
+              <select id="card-theme" class="hidden">
                 <option value="dark" selected>Dark Glass</option>
                 <option value="light">Light Glass</option>
                 <option value="solid-dark">Solid Black</option>
                 <option value="solid-light">Solid White</option>
               </select>
+              <button
+                type="button"
+                id="card-theme-dropdown-btn"
+                class="w-full h-9 px-3 text-xs font-medium bg-[#fafafa] border border-[#ebebeb] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
+                aria-haspopup="listbox"
+                aria-expanded="false"
+              >
+                <span id="card-theme-label" class="truncate font-medium">Dark Glass</span>
+                <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="card-theme-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </button>
+              <div
+                id="card-theme-dropdown-menu"
+                class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+                role="listbox"
+              >
+                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="dark" data-label="Dark Glass">
+                  <span class="font-medium">Dark Glass</span>
+                  <span class="check-icon text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="light" data-label="Light Glass">
+                  <span class="font-medium">Light Glass</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="solid-dark" data-label="Solid Black">
+                  <span class="font-medium">Solid Black</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="solid-light" data-label="Solid White">
+                  <span class="font-medium">Solid White</span>
+                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+                </button>
+              </div>
             </div>
             <div>
               <div class="flex items-center justify-between mb-1.5">
@@ -189,6 +223,11 @@ const t = useTranslations(locale);
         fontSlider.value = '80';
         if (fontVal) fontVal.textContent = '80px';
       }
+      if (themeSelect) themeSelect.value = 'dark';
+      if (themeLabel) themeLabel.textContent = 'Dark Glass';
+      themeOpts.forEach(o => {
+        o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== 'dark');
+      });
       drawCanvas();
     });
 
@@ -216,6 +255,55 @@ const t = useTranslations(locale);
 
     [textInput, authorInput].forEach(inp => inp?.addEventListener('input', drawCanvas));
     themeSelect?.addEventListener('change', drawCanvas);
+
+    // Custom theme dropdown logic
+    const themeWrapper = document.getElementById('card-theme-dropdown-wrapper');
+    const themeBtn = document.getElementById('card-theme-dropdown-btn');
+    const themeMenu = document.getElementById('card-theme-dropdown-menu');
+    const themeLabel = document.getElementById('card-theme-label');
+    const themeArrow = document.getElementById('card-theme-arrow');
+    const themeOpts = document.querySelectorAll('.card-theme-opt');
+
+    function toggleThemeDropdown(open?: boolean) {
+      if (!themeMenu) return;
+      const isOpen = open !== undefined ? open : themeMenu.classList.contains('hidden');
+      if (isOpen) {
+        themeMenu.classList.remove('hidden');
+        themeArrow?.classList.add('rotate-180');
+        themeBtn?.setAttribute('aria-expanded', 'true');
+      } else {
+        themeMenu.classList.add('hidden');
+        themeArrow?.classList.remove('rotate-180');
+        themeBtn?.setAttribute('aria-expanded', 'false');
+      }
+    }
+
+    themeBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleThemeDropdown();
+    });
+
+    themeOpts.forEach((opt) => {
+      opt.addEventListener('click', () => {
+        const val = opt.getAttribute('data-val') || 'dark';
+        const label = opt.getAttribute('data-label') || 'Dark Glass';
+        if (themeSelect) {
+          themeSelect.value = val;
+          themeSelect.dispatchEvent(new Event('change'));
+        }
+        if (themeLabel) themeLabel.textContent = label;
+        themeOpts.forEach(o => {
+          o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== val);
+        });
+        toggleThemeDropdown(false);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (themeWrapper && !themeWrapper.contains(e.target as Node)) {
+        toggleThemeDropdown(false);
+      }
+    });
     fontSlider?.addEventListener('input', () => {
       if (fontVal) fontVal.textContent = `${fontSlider.value}px`;
       drawCanvas();
