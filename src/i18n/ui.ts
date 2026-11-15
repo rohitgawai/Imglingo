@@ -106,7 +106,30 @@ export const UI_TRANSLATIONS = {
     qrResolution: 'Resolution',
     qrFrames: 'Frames',
     qrColors: 'Colors',
-    qrLogo: 'Logo'
+    qrLogo: 'Logo',
+
+    // QR Scanner UI
+    scanTitle: 'QR Code Scanner',
+    scanSubtitle: 'Scan QR codes instantly from image files, clipboard paste, or live camera.',
+    scanModeUpload: 'Image',
+    scanModeCamera: 'Live Camera',
+    scanDropTitle: 'Drop QR image here, or browse',
+    scanDropSubtitle: 'Supports PNG, JPG, WebP, SVG, or press Ctrl+V',
+    scanBrowse: 'Browse Image',
+    scanPaste: 'Paste Clipboard',
+    scanPointCamera: 'Point camera at QR code',
+    scanStopCamera: 'Stop Camera',
+    scanResult: 'Scan Result',
+    scanEmpty: 'No QR code scanned yet. Upload an image, paste, or start camera.',
+    scanCopy: 'Copy Content',
+    scanCopied: 'Copied!',
+    scanNew: 'Scan Another',
+    scanOpenLink: 'Open Link ↗',
+    scanWifiTitle: 'Wi-Fi Network',
+    scanWifiPass: 'Password',
+    scanCopyPass: 'Copy Password',
+    scanVcardDownload: 'Save Contact (.vcf)',
+    scanPrivate: '100% Private — Processing runs locally inside your browser.'
   },
   es: {
     siteName: 'Imglingo',
@@ -213,7 +236,30 @@ export const UI_TRANSLATIONS = {
     qrResolution: 'Resolución',
     qrFrames: 'Marcos',
     qrColors: 'Colores',
-    qrLogo: 'Logo'
+    qrLogo: 'Logo',
+
+    // QR Scanner UI
+    scanTitle: 'Escáner de Códigos QR',
+    scanSubtitle: 'Escanea códigos QR al instante desde imágenes, portapapeles o cámara en vivo.',
+    scanModeUpload: 'Imagen',
+    scanModeCamera: 'Cámara en Vivo',
+    scanDropTitle: 'Arrastra una imagen QR aquí, o explora',
+    scanDropSubtitle: 'Compatible con PNG, JPG, WebP, SVG o presiona Ctrl+V',
+    scanBrowse: 'Elegir Imagen',
+    scanPaste: 'Pegar Portapapeles',
+    scanPointCamera: 'Apunta la cámara al código QR',
+    scanStopCamera: 'Detener Cámara',
+    scanResult: 'Resultado del Escaneo',
+    scanEmpty: 'Aún no se ha escaneado ningún código QR. Sube una imagen o inicia la cámara.',
+    scanCopy: 'Copiar Contenido',
+    scanCopied: '¡Copiado!',
+    scanNew: 'Escanear Otro',
+    scanOpenLink: 'Abrir Enlace ↗',
+    scanWifiTitle: 'Red Wi-Fi',
+    scanWifiPass: 'Contraseña',
+    scanCopyPass: 'Copiar Contraseña',
+    scanVcardDownload: 'Guardar Contacto (.vcf)',
+    scanPrivate: '100% Privado — El procesamiento se ejecuta localmente en tu navegador.'
   },
   pt: {
     siteName: 'Imglingo',
@@ -320,7 +366,30 @@ export const UI_TRANSLATIONS = {
     qrResolution: 'Resolução',
     qrFrames: 'Molduras',
     qrColors: 'Cores',
-    qrLogo: 'Logo'
+    qrLogo: 'Logo',
+
+    // QR Scanner UI
+    scanTitle: 'Leitor de QR Code',
+    scanSubtitle: 'Escaneie códigos QR instantaneamente a partir de arquivos, área de transferência ou câmera.',
+    scanModeUpload: 'Imagem',
+    scanModeCamera: 'Câmera ao Vivo',
+    scanDropTitle: 'Arraste a imagem QR aqui ou procure',
+    scanDropSubtitle: 'Compatível com PNG, JPG, WebP, SVG ou pressione Ctrl+V',
+    scanBrowse: 'Escolher Imagem',
+    scanPaste: 'Colar da Área de Transferência',
+    scanPointCamera: 'Aponte a câmera para o QR code',
+    scanStopCamera: 'Parar Câmera',
+    scanResult: 'Resultado do Escaneamento',
+    scanEmpty: 'Nenhum QR code escaneado ainda. Envie uma imagem ou inicie a câmera.',
+    scanCopy: 'Copiar Conteúdo',
+    scanCopied: 'Copiado!',
+    scanNew: 'Escanear Outro',
+    scanOpenLink: 'Abrir Link ↗',
+    scanWifiTitle: 'Rede Wi-Fi',
+    scanWifiPass: 'Senha',
+    scanCopyPass: 'Copiar Senha',
+    scanVcardDownload: 'Salvar Contato (.vcf)',
+    scanPrivate: '100% Privado — Processamento executado localmente no seu navegador.'
   },
   ko: {
     siteName: 'Imglingo',
@@ -427,6 +496,29 @@ export const UI_TRANSLATIONS = {
     qrResolution: '해상도',
     qrFrames: '프레임',
     qrColors: '색상',
-    qrLogo: '로고'
+    qrLogo: '로고',
+
+    // QR Scanner UI
+    scanTitle: 'QR 코드 스캐너',
+    scanSubtitle: '이미지 파일, 클립보드 붙여넣기(Ctrl+V) 또는 실시간 카메라로 QR 코드를 즉시 스캔하세요.',
+    scanModeUpload: '이미지',
+    scanModeCamera: '실시간 카메라',
+    scanDropTitle: 'QR 이미지를 끌어다 놓거나 선택하세요',
+    scanDropSubtitle: 'PNG, JPG, WebP, SVG 지원 및 Ctrl+V 붙여넣기 지원',
+    scanBrowse: '이미지 선택',
+    scanPaste: '클립보드 붙여넣기',
+    scanPointCamera: 'QR 코드를 카메라에 비춰주세요',
+    scanStopCamera: '카메라 끄기',
+    scanResult: '스캔 결과',
+    scanEmpty: '아직 스캔된 QR 코드가 없습니다. 이미지를 올리거나 카메라를 켜보세요.',
+    scanCopy: '내용 복사',
+    scanCopied: '복사 완료!',
+    scanNew: '새로 스캔',
+    scanOpenLink: '링크 열기 ↗',
+    scanWifiTitle: '와이파이 네트워크',
+    scanWifiPass: '비밀번호',
+    scanCopyPass: '비밀번호 복사',
+    scanVcardDownload: '연락처 저장 (.vcf)',
+    scanPrivate: '100% 프라이버시 — 모든 처리가 브라우저 내부에서 로컬로 실행됩니다.'
   }
 } as const;

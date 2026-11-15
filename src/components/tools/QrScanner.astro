@@ -11,136 +11,184 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="qr-scanner-app" data-locale={locale}>
+<div class="w-full max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8 overflow-x-hidden" id="qr-scanner-app" data-locale={locale} data-copy-text={t('scanCopy')} data-copied-text={t('scanCopied')}>
   <!-- Header Info -->
-  <div class="text-center max-w-3xl mx-auto mb-8" id="qr-intro-header">
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-3">
-      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-      3-in-1 Scanner • Smart Action Parsing • 100% In-Browser Privacy
-    </div>
-    <h1 class="heading-lg text-[#171717] mb-2">QR Code Scanner</h1>
-    <p class="text-sm text-[#4d4d4d]">
-      Scan QR codes instantly via file upload, Ctrl+V clipboard paste, or live webcam. Parses Wi-Fi, vCards, and URLs safely.
-    </p>
+  <div class="text-center max-w-2xl mx-auto mb-6">
+    <h1 class="heading-lg text-[#171717] mb-1.5">{t('scanTitle')}</h1>
+    <p class="text-xs sm:text-sm text-[#4d4d4d]">{t('scanSubtitle')}</p>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-    <!-- Left Column: Input Modes (7 cols) -->
-    <div class="lg:col-span-7 space-y-6">
-      <!-- Mode Tabs: File / Paste vs Live Camera -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+    <!-- Left Column: Input Modes (7 cols on lg) -->
+    <div class="lg:col-span-7 space-y-4">
       <div class="hairline-card p-4 sm:p-5 bg-white space-y-4">
-        <div class="flex items-center justify-between pb-3 border-b border-[#ebebeb]">
-          <span class="text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Choose Input Mode</span>
-          <div class="flex items-center gap-2">
-            <button type="button" id="scanner-mode-file" class="scanner-tab active btn-app-sm text-xs">File / Ctrl+V</button>
-            <button type="button" id="scanner-mode-cam" class="scanner-tab btn-ghost-sm text-xs">Live Camera</button>
-          </div>
+        <!-- Segmented Mode Switcher (Clean & easy for mobile & desktop) -->
+        <div class="grid grid-cols-2 gap-1.5 p-1 bg-[#fafafa] border border-[#ebebeb] rounded-xl" id="scanner-mode-switch">
+          <button type="button" id="scanner-mode-file" class="scanner-tab active h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-[#171717] text-white shadow-2xs">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+            </svg>
+            <span>{t('scanModeUpload')}</span>
+          </button>
+          <button type="button" id="scanner-mode-cam" class="scanner-tab h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer text-[#4d4d4d] hover:text-[#171717]">
+            <svg class="w-3.5 h-3.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z" />
+            </svg>
+            <span>{t('scanModeCamera')}</span>
+          </button>
         </div>
 
-        <!-- File Upload / Paste Box (Whole Box Clickable) -->
-        <div id="scanner-file-panel" class="space-y-4">
-          <div
-            id="scanner-dropzone"
-            class="p-8 sm:p-12 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer rounded-xl group relative select-none"
-          >
-            <input type="file" id="scanner-file-input" class="hidden" accept="image/*" />
-            <div class="flex flex-col items-center justify-center space-y-3 pointer-events-none">
-              <div class="w-14 h-14 rounded-full bg-white border border-[#ebebeb] flex items-center justify-center text-[#171717] group-hover:scale-105 transition-transform shadow-xs">
-                <svg class="w-6 h-6 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-                </svg>
-              </div>
-              <p class="text-sm font-medium text-[#171717]">Click to browse, drop QR image, or press <kbd class="px-1.5 py-0.5 bg-[#ebebeb] text-[11px] rounded font-mono">Ctrl+V</kbd> to paste</p>
-              <p class="text-xs text-[#8f8f8f]">PNG, JPG, WEBP, or paste any copied image / link</p>
-              
-              <div class="flex items-center gap-2 mt-2 pointer-events-auto">
-                <button type="button" id="scanner-browse-btn" class="btn-app-sm text-xs">
-                  Browse Folder
-                </button>
-                <button type="button" id="scanner-paste-btn" class="btn-ghost-sm text-xs">
-                  Paste Clipboard
-                </button>
-              </div>
-            </div>
-          </div>
+        <!-- Mode 1: File Upload / Drag & Drop / Paste Box -->
+        <div id="scanner-file-panel" class="space-y-3">
+          <input type="file" id="scanner-file-input" class="hidden" accept="image/png,image/jpeg,image/webp,image/svg+xml,image/*" />
 
-          <!-- Active Scanned Image Preview Card -->
-          <div id="scanner-preview-card" class="hidden space-y-3">
-            <div class="flex items-center justify-between pb-2 border-b border-[#ebebeb] text-xs font-mono text-[#8f8f8f]">
-              <span id="scanner-preview-info">Scanned QR Image</span>
-              <button type="button" id="scanner-upload-new-btn" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-medium bg-[#171717] text-white hover:bg-[#333333] transition-colors cursor-pointer shadow-xs">
-                <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+          <!-- Upload Dropzone Area (Hidden once an image is uploaded) -->
+          <div id="scanner-upload-area" class="space-y-3">
+            <!-- Mobile: Clean button (no drag-drop) -->
+            <div class="sm:hidden">
+              <button
+                type="button"
+                id="scanner-mobile-browse-btn"
+                class="w-full py-3.5 px-4 rounded-xl border border-[#ebebeb] bg-[#fafafa] active:bg-[#f0f0f0] flex items-center justify-center gap-2 text-xs font-semibold text-[#171717] shadow-2xs transition-colors cursor-pointer"
+              >
+                <svg class="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
                 </svg>
-                <span>Upload QR Image</span>
+                <span>{t('scanBrowse')}</span>
               </button>
             </div>
-            <div class="bg-[#fafafa] rounded-xl border border-[#ebebeb] p-4 flex items-center justify-center max-h-[340px] overflow-hidden">
-              <img id="scanner-preview-img" class="max-h-[300px] w-auto max-w-full object-contain rounded-lg shadow-xs pointer-events-none select-none" draggable="false" alt="Scanned QR code" />
+
+            <!-- Desktop: Drag & Drop / Paste Dropzone -->
+            <div
+              id="scanner-dropzone"
+              class="hidden sm:block p-6 sm:p-8 text-center border-2 border-dashed border-[#d4d4d4] hover:border-[#171717] transition-all bg-[#fafafa] hover:bg-white cursor-pointer rounded-xl group relative select-none"
+            >
+              <div class="flex flex-col items-center justify-center space-y-2.5 pointer-events-none">
+                <div class="w-12 h-12 rounded-xl bg-white border border-[#ebebeb] flex items-center justify-center text-[#171717] group-hover:scale-105 transition-transform shadow-2xs">
+                  <svg class="w-6 h-6 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
+                  </svg>
+                </div>
+                <div>
+                  <p class="text-xs sm:text-sm font-medium text-[#171717]">{t('scanDropTitle')}</p>
+                  <p class="text-[11px] text-[#8f8f8f] mt-0.5">{t('scanDropSubtitle')}</p>
+                </div>
+
+                <!-- Quick Action Pills -->
+                <div class="flex items-center gap-2 pt-1 pointer-events-auto">
+                  <button type="button" id="scanner-browse-btn" class="btn-pill-primary text-xs py-1.5 px-3.5">
+                    {t('scanBrowse')}
+                  </button>
+                  <button type="button" id="scanner-paste-btn" class="btn-pill-secondary text-xs py-1.5 px-3.5">
+                    {t('scanPaste')}
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Active Scanned Image Preview Card (Shown in place of upload box) -->
+          <div id="scanner-preview-card" class="hidden">
+            <div class="relative bg-[#fafafa] rounded-xl border border-[#ebebeb] p-3 flex items-center justify-center min-h-[160px] max-h-[300px] overflow-hidden">
+              <img id="scanner-preview-img" class="max-h-[270px] w-auto max-w-full object-contain rounded-lg shadow-2xs pointer-events-none select-none" draggable="false" alt="Scanned QR code" />
             </div>
           </div>
         </div>
 
-        <!-- Live Camera Stream Box -->
-        <div id="scanner-cam-panel" class="hidden space-y-4">
-          <div class="relative bg-black rounded-xl overflow-hidden aspect-video flex items-center justify-center">
+        <!-- Mode 2: Live Camera Stream Viewfinder -->
+        <div id="scanner-cam-panel" class="hidden space-y-3">
+          <div class="relative bg-black rounded-xl overflow-hidden aspect-[4/3] sm:aspect-video max-h-[300px] flex items-center justify-center">
             <video id="scanner-video" class="w-full h-full object-cover" playsinline></video>
-            <!-- Scan target overlay box -->
-            <div class="absolute w-48 h-48 border-2 border-emerald-400 rounded-lg pointer-events-none animate-pulse"></div>
-            <div id="cam-status" class="absolute bottom-3 left-3 bg-black/60 backdrop-blur-xs text-white text-[11px] font-mono px-2.5 py-1 rounded">
-              Point camera at QR code
+            
+            <!-- Scanner Viewfinder Reticle -->
+            <div class="absolute w-44 h-44 sm:w-52 sm:h-52 border-2 border-white/40 rounded-xl pointer-events-none flex items-center justify-center">
+              <div class="w-full h-0.5 bg-emerald-400/80 shadow-[0_0_8px_rgba(52,211,153,0.8)] animate-pulse"></div>
+            </div>
+
+            <div id="cam-status" class="absolute bottom-3 inset-x-3 text-center bg-black/60 backdrop-blur-xs text-white text-[11px] font-mono py-1 px-2 rounded-lg">
+              {t('scanPointCamera')}
             </div>
           </div>
-          <button type="button" id="stop-cam-btn" class="btn-ghost-sm text-xs text-[#ee0000] w-full">Stop Camera</button>
-        </div>
-      </div>
-    </div>
 
-    <!-- Right Column: Smart Parsed Results (5 cols) -->
-    <div class="lg:col-span-5 hairline-card p-6 bg-white space-y-6">
-      <div class="flex items-center justify-between border-b border-[#ebebeb] pb-3 text-xs font-mono text-[#8f8f8f]">
-        <span>Smart Parsed Action</span>
-        <div class="flex items-center gap-2">
-          <span id="scan-badge" class="px-2 py-0.5 rounded-full bg-[#f2f2f2] text-[#171717] font-semibold">Ready</span>
-          <button type="button" id="scan-start-new-btn" class="btn-ghost-sm text-[11px] h-6 px-2 text-[#171717]">
-            Start New ⎘
+          <button type="button" id="stop-cam-btn" class="w-full py-2 px-3 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-xs font-medium text-red-700 cursor-pointer transition-colors flex items-center justify-center gap-1.5">
+            <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+            <span>{t('scanStopCamera')}</span>
           </button>
         </div>
       </div>
+    </div>
 
-      <!-- Result Card -->
-      <div id="scan-result-card" class="min-h-[220px] flex flex-col justify-between space-y-4">
-        <!-- Empty State -->
-        <div id="scan-empty-state" class="py-12 text-center text-xs text-[#8f8f8f]">
-          <svg class="w-8 h-8 mx-auto text-[#d4d4d4] mb-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+    <!-- Right Column: Results & Smart Actions (5 cols on lg, sticky on desktop) -->
+    <div class="lg:col-span-5 hairline-card p-4 sm:p-5 bg-white space-y-4 lg:sticky lg:top-20" id="scan-result-panel">
+      <!-- Result Card Header: Group Title + Badge on left; distinct Scan Another button on right -->
+      <div class="flex items-center justify-between border-b border-[#ebebeb] pb-3 text-xs">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="font-semibold text-xs sm:text-sm text-[#171717]">{t('scanResult')}</span>
+          <span id="scan-badge" class="hidden px-2 py-0.5 rounded-full font-semibold text-[10px] tracking-wide"></span>
+        </div>
+        <button
+          type="button"
+          id="scan-start-new-btn"
+          class="hidden inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#4d4d4d] hover:text-[#171717] bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] rounded-lg transition-all shadow-2xs cursor-pointer"
+        >
+          <svg class="w-3.5 h-3.5 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
-          No QR code scanned yet.<br/>Click box to open folder, press Ctrl+V, or paste link.
-        </div>
-
-        <!-- Populated Result Content -->
-        <div id="scan-content-box" class="hidden space-y-4">
-          <div class="p-3.5 bg-[#fafafa] rounded-lg border border-[#ebebeb] break-all font-mono text-xs text-[#171717] select-all max-h-48 overflow-y-auto" id="scan-raw-text"></div>
-
-          <!-- Dynamic Action Buttons (Wi-Fi, vCard, URL) -->
-          <div id="scan-action-buttons" class="space-y-2">
-            <!-- Buttons injected based on QR type -->
-          </div>
-        </div>
-
-        <button type="button" id="copy-scan-btn" class="hidden btn-pill-secondary w-full justify-center text-xs">
-          Copy Content
+          <span>{t('scanNew')}</span>
         </button>
       </div>
 
-      <!-- Privacy Callout -->
-      <div class="p-3 bg-[#fafafa] rounded-lg border border-[#ebebeb] text-[11px] text-[#4d4d4d]">
-        <span class="font-semibold text-[#171717]">100% Private:</span> All QR decoding runs inside your browser via WebAssembly. Neither the camera stream nor image is ever sent to a server.
+      <!-- Result Container: Naturally flows without artificial gaps -->
+      <div id="scan-result-card" class="min-h-[140px] flex flex-col justify-center">
+        <!-- Empty Placeholder State -->
+        <div id="scan-empty-state" class="py-8 text-center text-xs text-[#8f8f8f] space-y-2">
+          <div class="w-10 h-10 mx-auto rounded-full bg-[#fafafa] border border-[#ebebeb] flex items-center justify-center text-[#8f8f8f]">
+            <svg class="w-5 h-5 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+          </div>
+          <p class="max-w-xs mx-auto leading-relaxed">{t('scanEmpty')}</p>
+        </div>
+
+        <!-- Populated Result Content -->
+        <div id="scan-content-box" class="hidden space-y-3">
+          <!-- Raw Scanned Content Box -->
+          <div class="p-3 bg-[#fafafa] rounded-lg border border-[#ebebeb] break-all font-mono text-xs text-[#171717] select-all max-h-40 overflow-y-auto leading-relaxed" id="scan-raw-text"></div>
+
+          <!-- Dynamic Action Injections & Copy Button (Grouped tightly together) -->
+          <div class="space-y-2 pt-0.5">
+            <div id="scan-action-buttons" class="space-y-2"></div>
+
+            <!-- Copy Raw Content Button -->
+            <button
+              type="button"
+              id="copy-scan-btn"
+              class="btn-pill-secondary w-full justify-center text-xs py-2.5 flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            >
+              <svg class="w-3.5 h-3.5 text-[#737373]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="copy-btn-text">{t('scanCopy')}</span>
+            </button>
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- Compact Eye-Catching Tools Strip at Bottom -->
+  <!-- Privacy Guarantee Footer -->
+  <div class="mt-6 mb-2 text-center">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#fafafa] border border-[#ebebeb] text-[11px] text-[#4d4d4d]">
+      <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+      </svg>
+      <span>{t('scanPrivate')}</span>
+    </div>
+  </div>
+
   <CompactToolsStrip locale={locale} currentToolId="qr-code-scanner" />
 </div>
 
@@ -149,21 +197,20 @@ const t = useTranslations(locale);
   import { consumeHandoffFiles } from '../../utils/handoff';
 
   function initScanner() {
-    const qrApp = document.getElementById('qr-scanner-app');
-    const introHeader = document.getElementById('qr-intro-header');
+    const appEl = document.getElementById('qr-scanner-app');
     const fileTab = document.getElementById('scanner-mode-file');
     const camTab = document.getElementById('scanner-mode-cam');
     const filePanel = document.getElementById('scanner-file-panel');
     const camPanel = document.getElementById('scanner-cam-panel');
     const fileInput = document.getElementById('scanner-file-input') as HTMLInputElement;
+    const mobileBrowseBtn = document.getElementById('scanner-mobile-browse-btn');
     const browseBtn = document.getElementById('scanner-browse-btn');
     const pasteBtn = document.getElementById('scanner-paste-btn');
     const startNewBtn = document.getElementById('scan-start-new-btn');
+    const uploadArea = document.getElementById('scanner-upload-area');
     const dropzone = document.getElementById('scanner-dropzone');
     const previewCard = document.getElementById('scanner-preview-card');
     const previewImg = document.getElementById('scanner-preview-img') as HTMLImageElement;
-    const previewInfo = document.getElementById('scanner-preview-info');
-    const uploadNewBtn = document.getElementById('scanner-upload-new-btn');
     const video = document.getElementById('scanner-video') as HTMLVideoElement;
     const stopCamBtn = document.getElementById('stop-cam-btn');
     const emptyState = document.getElementById('scan-empty-state');
@@ -171,14 +218,23 @@ const t = useTranslations(locale);
     const rawTextEl = document.getElementById('scan-raw-text');
     const actionBtns = document.getElementById('scan-action-buttons');
     const copyScanBtn = document.getElementById('copy-scan-btn');
+    const copyBtnText = document.getElementById('copy-btn-text');
     const scanBadge = document.getElementById('scan-badge');
+    const resultPanel = document.getElementById('scan-result-panel');
+
+    const copyLabel = appEl?.dataset.copyText || 'Copy Content';
+    const copiedLabel = appEl?.dataset.copiedText || 'Copied!';
 
     let stream: MediaStream | null = null;
     let scanningActive = false;
 
-    // Whole box container clickable to open folder directly
+    // Mobile browse button triggers file picker
+    mobileBrowseBtn?.addEventListener('click', () => {
+      fileInput?.click();
+    });
+
+    // Dropzone click triggers file picker
     dropzone?.addEventListener('click', (e) => {
-      // Don't trigger if clicked directly on the paste button
       if ((e.target as HTMLElement)?.closest('#scanner-paste-btn')) return;
       fileInput?.click();
     });
@@ -188,12 +244,6 @@ const t = useTranslations(locale);
       fileInput?.click();
     });
 
-    uploadNewBtn?.addEventListener('click', (e) => {
-      e.stopPropagation();
-      fileInput?.click();
-    });
-
-    // Start New button directly opens folder
     startNewBtn?.addEventListener('click', () => {
       if (fileInput) fileInput.value = '';
       resetResults();
@@ -201,40 +251,38 @@ const t = useTranslations(locale);
     });
 
     function resetResults() {
-      dropzone?.classList.remove('hidden');
+      uploadArea?.classList.remove('hidden');
       previewCard?.classList.add('hidden');
       if (previewImg) previewImg.src = '';
-      if (previewInfo) previewInfo.textContent = 'Scanned QR Image';
-
-      introHeader?.classList.remove('hidden');
-      if (qrApp) {
-        qrApp.classList.remove('pt-2', 'sm:pt-4');
-        qrApp.classList.add('py-10');
-      }
 
       emptyState?.classList.remove('hidden');
       contentBox?.classList.add('hidden');
-      copyScanBtn?.classList.add('hidden');
+      startNewBtn?.classList.add('hidden');
       if (scanBadge) {
-        scanBadge.textContent = 'Ready';
-        scanBadge.className = 'px-2 py-0.5 rounded-full bg-[#f2f2f2] text-[#171717] font-semibold';
+        scanBadge.textContent = '';
+        scanBadge.className = 'hidden px-2 py-0.5 rounded-full font-semibold text-[10px] tracking-wide';
       }
       if (actionBtns) actionBtns.innerHTML = '';
       if (rawTextEl) rawTextEl.textContent = '';
+      if (copyBtnText) copyBtnText.textContent = copyLabel;
     }
 
-    // Mode tabs
+    // Segmented Mode Switching
     fileTab?.addEventListener('click', () => {
       stopCamera();
-      fileTab.classList.replace('btn-ghost-sm', 'btn-app-sm');
-      camTab?.classList.replace('btn-app-sm', 'btn-ghost-sm');
+      fileTab.classList.add('bg-[#171717]', 'text-white', 'shadow-2xs');
+      fileTab.classList.remove('text-[#4d4d4d]');
+      camTab?.classList.remove('bg-[#171717]', 'text-white', 'shadow-2xs');
+      camTab?.classList.add('text-[#4d4d4d]');
       filePanel?.classList.remove('hidden');
       camPanel?.classList.add('hidden');
     });
 
     camTab?.addEventListener('click', () => {
-      camTab.classList.replace('btn-ghost-sm', 'btn-app-sm');
-      fileTab?.classList.replace('btn-app-sm', 'btn-ghost-sm');
+      camTab.classList.add('bg-[#171717]', 'text-white', 'shadow-2xs');
+      camTab.classList.remove('text-[#4d4d4d]');
+      fileTab?.classList.remove('bg-[#171717]', 'text-white', 'shadow-2xs');
+      fileTab?.classList.add('text-[#4d4d4d]');
       filePanel?.classList.add('hidden');
       camPanel?.classList.remove('hidden');
       startCamera();
@@ -245,12 +293,12 @@ const t = useTranslations(locale);
       fileTab?.click();
     });
 
-    // File events
+    // File input change
     fileInput?.addEventListener('change', () => {
       if (fileInput.files?.[0]) scanImageFile(fileInput.files[0]);
     });
 
-    // Dedicated Paste from Clipboard button
+    // Paste from Clipboard button
     pasteBtn?.addEventListener('click', async (e) => {
       e.stopPropagation();
       try {
@@ -264,7 +312,7 @@ const t = useTranslations(locale);
             return;
           }
         }
-      } catch (err) {
+      } catch {
         // Fallback to text
       }
 
@@ -275,14 +323,13 @@ const t = useTranslations(locale);
         } else {
           alert('Clipboard is empty or does not contain an image/link.');
         }
-      } catch (err) {
+      } catch {
         alert('Could not access clipboard. Please press Ctrl+V directly.');
       }
     });
 
-    // Global Ctrl+V handler: processes both images and copied links/text
+    // Global Ctrl+V handler
     window.addEventListener('paste', (e: ClipboardEvent) => {
-      // Don't intercept if user is typing in an input
       const target = e.target as HTMLElement;
       if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) {
         return;
@@ -313,32 +360,38 @@ const t = useTranslations(locale);
     });
 
     function handlePastedTextOrUrl(text: string) {
-      // If it looks like an image URL, attempt to load and scan the image
       if (/^https?:\/\/.*\.(png|jpg|jpeg|webp|gif|svg)(\?.*)?$/i.test(text)) {
         const img = new Image();
         img.crossOrigin = 'anonymous';
         img.onload = () => {
           if (previewImg) previewImg.src = text;
-          if (previewInfo) previewInfo.textContent = `Pasted Image URL (${img.naturalWidth}×${img.naturalHeight}px)`;
           scanFromImageElement(img);
         };
         img.onerror = () => {
-          // If image fails to load due to CORS or bad url, parse the URL directly as smart action!
           handleScanSuccess(text);
         };
         img.src = text;
       } else {
-        // Directly parse content from copied link or text string!
         handleScanSuccess(text);
       }
     }
 
+    dropzone?.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      dropzone.classList.add('border-[#171717]', 'bg-white');
+    });
+
+    dropzone?.addEventListener('dragleave', () => {
+      dropzone.classList.remove('border-[#171717]', 'bg-white');
+    });
+
     dropzone?.addEventListener('drop', (e) => {
       e.preventDefault();
+      dropzone.classList.remove('border-[#171717]', 'bg-white');
       if (e.dataTransfer?.files?.[0]) scanImageFile(e.dataTransfer.files[0]);
     });
 
-    // Global dynamic file-drop event listener
+    // Global dynamic file-drop
     window.addEventListener('imglingo:file-drop', ((e: CustomEvent) => {
       const droppedFiles = e.detail?.files as File[];
       if (droppedFiles?.[0]) {
@@ -346,7 +399,7 @@ const t = useTranslations(locale);
       }
     }) as EventListener);
 
-    // Check for handoff from homepage or other tools
+    // Handoff support
     consumeHandoffFiles()
       .then((handedFiles) => {
         if (handedFiles && handedFiles[0]) {
@@ -362,7 +415,6 @@ const t = useTranslations(locale);
         const img = new Image();
         img.onload = () => {
           if (previewImg) previewImg.src = dataUrl;
-          if (previewInfo) previewInfo.textContent = `${file.name} (${img.naturalWidth}×${img.naturalHeight}px)`;
           scanFromImageElement(img);
         };
         img.src = dataUrl;
@@ -384,14 +436,15 @@ const t = useTranslations(locale);
       if (code) {
         handleScanSuccess(code.data);
       } else {
-        // Try inverted or high contrast fallback
-        alert('No valid QR code detected in this image. Ensure high resolution and sharp focus.');
+        alert('No valid QR code detected in this image. Please ensure good lighting and clear focus.');
       }
     }
 
     async function startCamera() {
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+        stream = await navigator.mediaDevices.getUserMedia({
+          video: { facingMode: { ideal: 'environment' } }
+        });
         if (video) {
           video.srcObject = stream;
           video.setAttribute('playsinline', 'true');
@@ -401,6 +454,7 @@ const t = useTranslations(locale);
         }
       } catch (err) {
         alert('Camera access denied or unavailable: ' + err);
+        fileTab?.click();
       }
     }
 
@@ -429,6 +483,9 @@ const t = useTranslations(locale);
           inversionAttempts: 'attemptBoth',
         });
         if (code) {
+          try {
+            if (previewImg) previewImg.src = canvas.toDataURL('image/png');
+          } catch {}
           handleScanSuccess(code.data);
           stopCamera();
           fileTab?.click();
@@ -441,23 +498,18 @@ const t = useTranslations(locale);
     function handleScanSuccess(data: string) {
       if (!emptyState || !contentBox || !rawTextEl || !scanBadge || !copyScanBtn || !actionBtns) return;
 
+      // Hide upload box and show image preview cleanly
       if (previewImg && previewImg.src) {
-        dropzone?.classList.add('hidden');
+        uploadArea?.classList.add('hidden');
         previewCard?.classList.remove('hidden');
       }
 
-      introHeader?.classList.add('hidden');
-      if (qrApp) {
-        qrApp.classList.remove('py-10');
-        qrApp.classList.add('pt-2', 'sm:pt-4', 'pb-10');
-      }
-      window.scrollTo({ top: 0, behavior: 'instant' });
-
       emptyState.classList.add('hidden');
       contentBox.classList.remove('hidden');
-      copyScanBtn.classList.remove('hidden');
+      startNewBtn?.classList.remove('hidden');
       rawTextEl.textContent = data;
       actionBtns.innerHTML = '';
+      if (copyBtnText) copyBtnText.textContent = copyLabel;
 
       // Save to local free history
       saveToLocalHistory('qr_scan', `Scanned QR: ${data.slice(0, 50)}`, data);
@@ -465,7 +517,8 @@ const t = useTranslations(locale);
       // Smart Action Parsing:
       if (data.startsWith('WIFI:')) {
         scanBadge.textContent = 'Wi-Fi Network';
-        scanBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold';
+        scanBadge.className = 'px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold text-[10px] tracking-wide';
+        scanBadge.classList.remove('hidden');
 
         const ssidMatch = data.match(/S:([^;]+);/);
         const passMatch = data.match(/P:([^;]+);/);
@@ -473,38 +526,51 @@ const t = useTranslations(locale);
         const pass = passMatch ? passMatch[1] : '';
 
         const card = document.createElement('div');
-        card.className = 'p-3 bg-emerald-50 border border-emerald-200 rounded-lg space-y-2';
+        card.className = 'p-3 bg-emerald-50/60 border border-emerald-200 rounded-lg space-y-2';
         card.innerHTML = `
-          <div class="text-xs font-semibold text-emerald-900">📶 Wi-Fi Network Detected</div>
+          <div class="text-xs font-semibold text-emerald-900 flex items-center gap-1.5">
+            <span>📶</span>
+            <span>Wi-Fi Network Detected</span>
+          </div>
           <div class="text-xs text-emerald-800">SSID: <b>${escapeHtml(ssid)}</b></div>
           <div class="text-xs text-emerald-800">Password: <b class="font-mono">${escapeHtml(pass || 'None')}</b></div>
-          <button class="btn-app-sm text-xs mt-2 w-full copy-pass-btn">Copy Password</button>
+          <button type="button" class="btn-pill-primary text-xs py-2 w-full copy-pass-btn cursor-pointer justify-center shadow-2xs">Copy Password</button>
         `;
         card.querySelector('.copy-pass-btn')?.addEventListener('click', () => {
           navigator.clipboard.writeText(pass);
           alert('Wi-Fi Password copied to clipboard!');
         });
         actionBtns.appendChild(card);
+        copyScanBtn.className = 'btn-pill-secondary w-full justify-center text-xs py-2.5 flex items-center gap-1.5 cursor-pointer shadow-2xs';
 
       } else if (data.startsWith('http://') || data.startsWith('https://')) {
         scanBadge.textContent = 'Website URL';
-        scanBadge.className = 'px-2 py-0.5 rounded-full bg-blue-100 text-blue-800 font-semibold';
+        scanBadge.className = 'px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200 font-semibold text-[10px] tracking-wide';
+        scanBadge.classList.remove('hidden');
 
         const linkBtn = document.createElement('a');
         linkBtn.href = data;
         linkBtn.target = '_blank';
         linkBtn.rel = 'noopener noreferrer';
-        linkBtn.className = 'btn-pill-primary w-full text-xs justify-center flex items-center gap-1.5';
-        linkBtn.innerHTML = `Open Link in New Tab ↗`;
+        linkBtn.className = 'btn-pill-primary w-full text-xs justify-center flex items-center gap-1.5 py-2.5 shadow-2xs';
+        linkBtn.innerHTML = `
+          <span>Open Link in New Tab</span>
+          <svg class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+          </svg>
+        `;
         actionBtns.appendChild(linkBtn);
+        copyScanBtn.className = 'btn-pill-secondary w-full justify-center text-xs py-2.5 flex items-center gap-1.5 cursor-pointer shadow-2xs';
 
       } else if (data.includes('BEGIN:VCARD')) {
-        scanBadge.textContent = 'Contact Card (vCard)';
-        scanBadge.className = 'px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-semibold';
+        scanBadge.textContent = 'Contact Card';
+        scanBadge.className = 'px-2 py-0.5 rounded-full bg-purple-50 text-purple-700 border border-purple-200 font-semibold text-[10px] tracking-wide';
+        scanBadge.classList.remove('hidden');
 
         const downloadVcfBtn = document.createElement('button');
-        downloadVcfBtn.className = 'btn-app-sm w-full justify-center text-xs';
-        downloadVcfBtn.textContent = 'Download Contact Card (.vcf)';
+        downloadVcfBtn.type = 'button';
+        downloadVcfBtn.className = 'btn-pill-primary w-full justify-center text-xs py-2.5 cursor-pointer shadow-2xs';
+        downloadVcfBtn.textContent = 'Save Contact (.vcf)';
         downloadVcfBtn.addEventListener('click', () => {
           const blob = new Blob([data], { type: 'text/vcard' });
           const url = URL.createObjectURL(blob);
@@ -515,17 +581,27 @@ const t = useTranslations(locale);
           URL.revokeObjectURL(url);
         });
         actionBtns.appendChild(downloadVcfBtn);
+        copyScanBtn.className = 'btn-pill-secondary w-full justify-center text-xs py-2.5 flex items-center gap-1.5 cursor-pointer shadow-2xs';
 
       } else {
-        scanBadge.textContent = 'Plain Text';
-        scanBadge.className = 'px-2 py-0.5 rounded-full bg-[#f2f2f2] text-[#171717] font-semibold';
+        scanBadge.textContent = 'Text';
+        scanBadge.className = 'px-2 py-0.5 rounded-full bg-neutral-100 text-neutral-600 border border-neutral-200 font-semibold text-[10px] tracking-wide';
+        scanBadge.classList.remove('hidden');
+        copyScanBtn.className = 'btn-pill-primary w-full justify-center text-xs py-2.5 flex items-center gap-1.5 cursor-pointer shadow-2xs';
       }
 
       copyScanBtn.onclick = () => {
         navigator.clipboard.writeText(data);
-        copyScanBtn.textContent = 'Copied!';
-        setTimeout(() => { copyScanBtn.textContent = 'Copy Content'; }, 1500);
+        if (copyBtnText) copyBtnText.textContent = copiedLabel;
+        setTimeout(() => {
+          if (copyBtnText) copyBtnText.textContent = copyLabel;
+        }, 1500);
       };
+
+      // Smooth scroll to result on mobile so user sees the scanned content immediately
+      if (window.innerWidth < 1024 && resultPanel) {
+        resultPanel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
     }
 
     function saveToLocalHistory(type: string, summary: string, data: string) {
@@ -540,7 +616,7 @@ const t = useTranslations(locale);
           timestamp: new Date().toISOString()
         });
         localStorage.setItem('imglingo_history', JSON.stringify(list.slice(0, 20)));
-      } catch (e) {}
+      } catch {}
     }
 
     function escapeHtml(str: string) {
