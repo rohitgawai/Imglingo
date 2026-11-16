@@ -41,7 +41,11 @@ const t = useTranslations(locale);
           <p class="text-base font-semibold text-[#171717] mb-1">Click anywhere to upload files or drop multiple images</p>
           <p class="text-xs text-[#8f8f8f]">PNG, JPG, WEBP, BMP, GIF. Drag cards to reorder pages before exporting.</p>
         </div>
-        <button type="button" id="pdf-browse-btn" class="btn-app-sm pointer-events-auto">Upload Files</button>
+        <div class="pt-1 pointer-events-auto">
+          <button type="button" id="pdf-browse-btn" class="btn-pill-primary text-xs py-2 px-5 shadow-xs cursor-pointer">
+            Upload Files
+          </button>
+        </div>
       </div>
     </div>
 

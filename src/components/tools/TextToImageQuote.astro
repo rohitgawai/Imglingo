@@ -11,168 +11,194 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-10" id="quote-app" data-locale={locale}>
+<div class="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-6 sm:py-8" id="quote-app" data-locale={locale}>
   <!-- Header Info -->
-  <div class="text-center max-w-3xl mx-auto mb-8">
-    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-purple-50 border border-purple-200 text-purple-800 text-[11px] font-mono mb-3">
-      <span class="w-2 h-2 rounded-full bg-purple-600"></span>
-      100% Client-Side Canvas • Ultra-HD Retina Typography • Social Aspect Ratios
-    </div>
-    <h1 class="heading-lg text-[#171717] mb-2">Text to Image (Social Quote Generator)</h1>
-    <p class="text-sm text-[#4d4d4d]">
-      Design stunning typography cards for Twitter/X, LinkedIn, and Instagram with modern gradients and ultra-crisp 2K resolution export.
+  <div class="text-center max-w-2xl mx-auto mb-6 sm:mb-8">
+    <h1 class="heading-lg text-[#171717] mb-2">Text to Image Quote</h1>
+    <p class="text-xs sm:text-sm text-[#4d4d4d]">
+      Design typography cards for Twitter/X, LinkedIn, and Instagram with instant lossless HD export.
     </p>
   </div>
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-    <!-- Left Column: Controls (5 cols) -->
-    <div class="lg:col-span-5 space-y-6">
-      <!-- Quote Content Card -->
-      <div class="hairline-card p-5 sm:p-6 bg-white space-y-4">
-        <div class="flex items-center justify-between">
-          <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Quote Content</label>
-          <button type="button" id="quote-random-btn" class="text-xs font-mono text-[#0070f3] hover:underline cursor-pointer">
-            Random Quote ⚄
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 items-start">
+    <!-- Left Column: Unified Controls Workstation (5 cols on lg, order-2 on mobile) -->
+    <div class="lg:col-span-5 order-2 lg:order-1 hairline-card p-4 sm:p-5 bg-white space-y-4 rounded-xl border border-[#ebebeb] shadow-xs">
+      <!-- Section 1: Quote Content & Attribution -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between pb-0.5">
+          <span class="text-xs font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider">Quote Content</span>
+          <button
+            type="button"
+            id="quote-random-btn"
+            class="text-[11px] font-medium text-[#4d4d4d] hover:text-[#171717] bg-[#fafafa] hover:bg-[#f0f0f0] border border-[#ebebeb] px-2 py-1 rounded-md transition-colors cursor-pointer flex items-center gap-1 shadow-2xs"
+            title="Load an inspiring quote"
+          >
+            <span>Random Quote</span>
+            <span>⚄</span>
           </button>
         </div>
-        <div>
-          <label for="quote-text" class="block text-xs font-medium text-[#171717] mb-1.5">Text / Quote</label>
+
+        <div class="space-y-1">
+          <label for="quote-text" class="block text-xs font-medium text-[#171717]">Text / Quote</label>
           <textarea
             id="quote-text"
             rows="3"
-            class="w-full px-3 py-2 text-sm bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717] resize-none"
+            class="w-full px-3 py-2 text-xs sm:text-sm bg-[#fafafa] border border-[#ebebeb] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white resize-none transition-colors leading-relaxed"
             placeholder="Type your quote or thought here..."
           >Change the world by being yourself.</textarea>
         </div>
-        <div>
-          <label for="quote-author" class="block text-xs font-medium text-[#171717] mb-1.5">Author / Attribution</label>
+
+        <div class="space-y-1">
+          <label for="quote-author" class="block text-xs font-medium text-[#171717]">Author / Attribution</label>
           <input
             type="text"
             id="quote-author"
-            class="w-full px-3 py-2 text-xs bg-[#fafafa] border border-[#ebebeb] rounded-lg focus:outline-none focus:ring-1 focus:ring-[#171717]"
+            class="w-full h-9 px-3 text-xs sm:text-sm bg-[#fafafa] border border-[#ebebeb] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors"
+            placeholder="e.g. Steve Jobs"
             value="Amy Poehler"
           />
         </div>
       </div>
 
-      <!-- Gradient Themes Card -->
-      <div class="hairline-card p-5 sm:p-6 bg-white space-y-4">
-        <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold">Gradient Backdrop</label>
-        <div class="grid grid-cols-3 gap-2.5" id="gradient-presets">
-          <button type="button" class="grad-btn active p-2.5 rounded-lg border-2 border-[#171717] text-xs font-medium bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 text-white cursor-pointer" data-grad="ocean">Ocean</button>
-          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-orange-400 via-rose-500 to-purple-600 text-white cursor-pointer" data-grad="sunset">Sunset</button>
-          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-emerald-400 to-teal-700 text-white cursor-pointer" data-grad="emerald">Emerald</button>
-          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-pink-500 via-red-500 to-amber-400 text-white cursor-pointer" data-grad="hyper">Hyper</button>
-          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-gradient-to-tr from-zinc-800 to-zinc-950 text-white cursor-pointer" data-grad="midnight">Midnight</button>
-          <button type="button" class="grad-btn p-2.5 rounded-lg border border-[#ebebeb] text-xs font-medium bg-[#f2f2f2] text-[#171717] cursor-pointer" data-grad="minimal">Minimal</button>
+      <!-- Divider -->
+      <div class="border-t border-[#ebebeb]"></div>
+
+      <!-- Section 2: Aspect Ratio (Clean Segmented Bar) -->
+      <div class="space-y-2">
+        <span class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider">Aspect Ratio</span>
+        <div class="grid grid-cols-3 gap-1.5 p-1 bg-[#fafafa] border border-[#ebebeb] rounded-xl" id="ratio-selector">
+          <button type="button" class="ratio-btn active h-9 rounded-lg text-xs font-semibold flex items-center justify-center gap-1.5 transition-all cursor-pointer bg-[#171717] text-white shadow-2xs" data-ratio="1:1">
+            <span>1:1</span>
+            <span class="text-[10px] opacity-75 font-normal">Square</span>
+          </button>
+          <button type="button" class="ratio-btn h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer text-[#4d4d4d] hover:text-[#171717] bg-transparent" data-ratio="16:9">
+            <span>16:9</span>
+            <span class="text-[10px] opacity-60 font-normal">Social</span>
+          </button>
+          <button type="button" class="ratio-btn h-9 rounded-lg text-xs font-medium flex items-center justify-center gap-1.5 transition-all cursor-pointer text-[#4d4d4d] hover:text-[#171717] bg-transparent" data-ratio="9:16">
+            <span>9:16</span>
+            <span class="text-[10px] opacity-60 font-normal">Story</span>
+          </button>
         </div>
       </div>
 
-      <!-- Aspect Ratio & Layout Card (Spacious, well-padded layout per Point 2) -->
-      <div class="hairline-card p-5 sm:p-6 bg-white space-y-5">
-        <div>
-          <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold mb-2">Aspect Ratio & Canvas Sizing</label>
-          <div class="grid grid-cols-3 gap-2" id="ratio-selector">
-            <button type="button" class="ratio-btn active flex flex-col items-center justify-center p-2 rounded-lg bg-[#171717] text-white border border-[#171717] transition-all cursor-pointer" data-ratio="1:1">
-              <span class="text-xs font-semibold">1:1 Square</span>
-              <span class="text-[10px] opacity-75">1600 × 1600</span>
+      <!-- Divider -->
+      <div class="border-t border-[#ebebeb]"></div>
+
+      <!-- Section 3: Backdrop Gradient Presets (Sleek Swatches) -->
+      <div class="space-y-2">
+        <span class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider">Backdrop Gradient</span>
+        <div class="grid grid-cols-6 gap-2" id="gradient-presets">
+          <button type="button" class="grad-btn active h-8 sm:h-9 rounded-xl transition-all cursor-pointer ring-2 ring-offset-2 ring-[#171717] bg-gradient-to-tr from-cyan-400 via-blue-500 to-purple-600 shadow-2xs hover:scale-105" data-grad="ocean" title="Ocean" aria-label="Ocean"></button>
+          <button type="button" class="grad-btn h-8 sm:h-9 rounded-xl transition-all cursor-pointer hover:scale-105 bg-gradient-to-tr from-orange-400 via-rose-500 to-purple-600 shadow-2xs" data-grad="sunset" title="Sunset" aria-label="Sunset"></button>
+          <button type="button" class="grad-btn h-8 sm:h-9 rounded-xl transition-all cursor-pointer hover:scale-105 bg-gradient-to-tr from-emerald-400 to-teal-700 shadow-2xs" data-grad="emerald" title="Emerald" aria-label="Emerald"></button>
+          <button type="button" class="grad-btn h-8 sm:h-9 rounded-xl transition-all cursor-pointer hover:scale-105 bg-gradient-to-tr from-pink-500 via-red-500 to-amber-400 shadow-2xs" data-grad="hyper" title="Hyper" aria-label="Hyper"></button>
+          <button type="button" class="grad-btn h-8 sm:h-9 rounded-xl transition-all cursor-pointer hover:scale-105 bg-gradient-to-tr from-zinc-800 to-zinc-950 shadow-2xs" data-grad="midnight" title="Midnight" aria-label="Midnight"></button>
+          <button type="button" class="grad-btn h-8 sm:h-9 rounded-xl transition-all cursor-pointer hover:scale-105 bg-[#f0f0f0] border border-[#d4d4d4] shadow-2xs" data-grad="minimal" title="Minimal" aria-label="Minimal"></button>
+        </div>
+      </div>
+
+      <!-- Divider -->
+      <div class="border-t border-[#ebebeb]"></div>
+
+      <!-- Section 4: Card Theme & Font Size -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 items-end">
+        <!-- Card Theme Custom Dropdown (100% in-bounds) -->
+        <div class="relative" id="card-theme-dropdown-wrapper">
+          <label class="block text-xs font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider mb-1.5">Card Theme</label>
+          <select id="card-theme" class="hidden">
+            <option value="dark" selected>Dark Glass</option>
+            <option value="light">Light Glass</option>
+            <option value="solid-dark">Solid Black</option>
+            <option value="solid-light">Solid White</option>
+          </select>
+          <button
+            type="button"
+            id="card-theme-dropdown-btn"
+            class="w-full h-9 px-3 text-xs font-semibold bg-[#fafafa] border border-[#ebebeb] rounded-xl flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors shadow-2xs"
+            aria-haspopup="listbox"
+            aria-expanded="false"
+          >
+            <span id="card-theme-label" class="truncate font-semibold">Dark Glass</span>
+            <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="card-theme-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div
+            id="card-theme-dropdown-menu"
+            class="hidden absolute left-0 right-0 top-full mt-1.5 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
+            role="listbox"
+          >
+            <button type="button" class="card-theme-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer transition-colors" data-val="dark" data-label="Dark Glass">
+              <span class="font-medium">Dark Glass</span>
+              <span class="check-icon text-emerald-600 font-bold">✓</span>
             </button>
-            <button type="button" class="ratio-btn flex flex-col items-center justify-center p-2 rounded-lg bg-[#fafafa] hover:bg-[#f0f0f0] text-[#171717] border border-[#ebebeb] transition-all cursor-pointer" data-ratio="16:9">
-              <span class="text-xs font-semibold">16:9 Social</span>
-              <span class="text-[10px] text-[#8f8f8f]">1920 × 1080</span>
+            <button type="button" class="card-theme-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer transition-colors" data-val="light" data-label="Light Glass">
+              <span class="font-medium">Light Glass</span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
             </button>
-            <button type="button" class="ratio-btn flex flex-col items-center justify-center p-2 rounded-lg bg-[#fafafa] hover:bg-[#f0f0f0] text-[#171717] border border-[#ebebeb] transition-all cursor-pointer" data-ratio="9:16">
-              <span class="text-xs font-semibold">9:16 Story</span>
-              <span class="text-[10px] text-[#8f8f8f]">1080 × 1920</span>
+            <button type="button" class="card-theme-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer transition-colors" data-val="solid-dark" data-label="Solid Black">
+              <span class="font-medium">Solid Black</span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
+            </button>
+            <button type="button" class="card-theme-opt w-full px-3.5 py-2.5 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer transition-colors" data-val="solid-light" data-label="Solid White">
+              <span class="font-medium">Solid White</span>
+              <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
             </button>
           </div>
         </div>
 
-        <!-- Typography & Theme Sub-section with generous spacing -->
-        <div class="pt-4 border-t border-[#ebebeb] space-y-4">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div class="relative" id="card-theme-dropdown-wrapper">
-              <label class="block text-xs font-medium text-[#171717] mb-1.5">Card Theme</label>
-              <select id="card-theme" class="hidden">
-                <option value="dark" selected>Dark Glass</option>
-                <option value="light">Light Glass</option>
-                <option value="solid-dark">Solid Black</option>
-                <option value="solid-light">Solid White</option>
-              </select>
-              <button
-                type="button"
-                id="card-theme-dropdown-btn"
-                class="w-full h-9 px-3 text-xs font-medium bg-[#fafafa] border border-[#ebebeb] rounded-lg flex items-center justify-between text-[#171717] cursor-pointer hover:bg-[#f5f5f5] transition-colors"
-                aria-haspopup="listbox"
-                aria-expanded="false"
-              >
-                <span id="card-theme-label" class="truncate font-medium">Dark Glass</span>
-                <svg class="w-3.5 h-3.5 text-[#8f8f8f] transition-transform duration-200 shrink-0" id="card-theme-arrow" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
-                </svg>
-              </button>
-              <div
-                id="card-theme-dropdown-menu"
-                class="hidden absolute left-0 right-0 top-full mt-1 w-full bg-white border border-[#ebebeb] rounded-xl shadow-lg z-50 overflow-hidden divide-y divide-[#ebebeb]/60"
-                role="listbox"
-              >
-                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="dark" data-label="Dark Glass">
-                  <span class="font-medium">Dark Glass</span>
-                  <span class="check-icon text-emerald-600 font-bold">✓</span>
-                </button>
-                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="light" data-label="Light Glass">
-                  <span class="font-medium">Light Glass</span>
-                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
-                </button>
-                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="solid-dark" data-label="Solid Black">
-                  <span class="font-medium">Solid Black</span>
-                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
-                </button>
-                <button type="button" class="card-theme-opt w-full px-3 py-2 text-xs flex items-center justify-between hover:bg-[#fafafa] text-left cursor-pointer" data-val="solid-light" data-label="Solid White">
-                  <span class="font-medium">Solid White</span>
-                  <span class="check-icon hidden text-emerald-600 font-bold">✓</span>
-                </button>
-              </div>
-            </div>
-            <div>
-              <div class="flex items-center justify-between mb-1.5">
-                <label for="font-size-slider" class="text-xs font-medium text-[#171717]">Font Size</label>
-                <span id="font-size-val" class="font-mono text-xs text-[#0070f3] font-semibold">80px</span>
-              </div>
-              <input type="range" id="font-size-slider" min="44" max="128" value="80" class="w-full accent-[#171717] cursor-pointer mt-1" />
-            </div>
+        <!-- Font Size Slider -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="font-size-slider" class="text-xs font-mono uppercase text-[#8f8f8f] font-semibold tracking-wider">Font Size</label>
+            <span id="font-size-val" class="font-mono text-xs text-[#171717] font-semibold bg-[#fafafa] px-2 py-0.5 rounded-md border border-[#ebebeb]">80px</span>
           </div>
+          <input type="range" id="font-size-slider" min="44" max="128" value="80" class="w-full accent-[#171717] cursor-pointer h-9 py-2" />
         </div>
       </div>
     </div>
 
-    <!-- Right Column: Live High-Res Canvas Preview (7 cols) -->
-    <div class="lg:col-span-7 hairline-card p-6 bg-white space-y-5 flex flex-col items-center">
-      <div class="w-full flex items-center justify-between border-b border-[#ebebeb] pb-3 text-xs font-mono text-[#8f8f8f]">
-        <span>Live Canvas Card Preview</span>
+    <!-- Right Column: Live High-Res Canvas Preview (7 cols on lg, order-1 on mobile) -->
+    <div class="lg:col-span-7 order-1 lg:order-2 hairline-card p-4 sm:p-5 bg-white space-y-4 rounded-xl border border-[#ebebeb] shadow-xs lg:sticky lg:top-20">
+      <!-- Preview Header -->
+      <div class="flex items-center justify-between pb-3 border-b border-[#ebebeb]">
         <div class="flex items-center gap-2">
-          <span class="text-emerald-600 font-semibold" id="res-badge">1600 × 1600 Ultra HD</span>
-          <button type="button" id="quote-reset-btn" class="btn-ghost-sm text-[11px] h-6 px-2">
-            Reset ⎘
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-xs font-semibold text-[#171717]">Live Preview</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-mono text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200" id="res-badge">1600 × 1600 Ultra HD</span>
+          <button type="button" id="quote-reset-btn" class="btn-ghost-sm text-xs h-7 px-2.5 flex items-center gap-1 font-medium text-[#4d4d4d] hover:text-[#171717]">
+            <span>Reset</span>
+            <span>⎘</span>
           </button>
         </div>
       </div>
 
-      <div class="w-full flex items-center justify-center p-4 bg-[#fafafa] rounded-xl border border-[#ebebeb] overflow-hidden min-h-[460px]">
-        <canvas id="quote-canvas" class="max-w-full max-h-[520px] object-contain rounded-xl shadow-md"></canvas>
+      <!-- Canvas Frame -->
+      <div class="relative w-full bg-[#fafafa] rounded-xl border border-[#ebebeb] flex items-center justify-center p-3 sm:p-4 min-h-[280px] sm:min-h-[420px] max-h-[480px] sm:max-h-[540px] overflow-hidden">
+        <canvas id="quote-canvas" class="max-w-full max-h-[420px] sm:max-h-[500px] w-auto h-auto object-contain rounded-xl shadow-md transition-all"></canvas>
       </div>
 
-      <!-- Action buttons -->
-      <div class="w-full flex flex-wrap items-center justify-between gap-3 pt-2">
-        <div class="flex items-center gap-3">
-          <button type="button" id="copy-quote-img" class="btn-pill-primary text-xs h-9 px-5">
-            Copy Ultra-HD Image
-          </button>
-          <button type="button" id="download-quote-btn" class="btn-pill-secondary text-xs h-9 px-5">
-            Download PNG (Ultra HD)
-          </button>
-        </div>
-        <span class="text-xs font-mono text-[#8f8f8f]">Zero Watermarks • 100% Free</span>
+      <!-- Action Buttons -->
+      <div class="flex flex-col sm:flex-row items-center gap-2.5 pt-1">
+        <button type="button" id="download-quote-btn" class="btn-pill-primary w-full sm:flex-1 justify-center py-2.5 px-4 text-xs sm:text-sm font-semibold shadow-xs cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span>Download HD PNG</span>
+        </button>
+        <button type="button" id="copy-quote-img" class="btn-pill-secondary w-full sm:w-auto justify-center py-2.5 px-4 text-xs sm:text-sm font-medium shadow-2xs cursor-pointer flex items-center gap-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span id="copy-btn-text">Copy Image</span>
+        </button>
+      </div>
+
+      <div class="text-center sm:text-left text-[11px] font-mono text-[#8f8f8f] pt-0.5">
+        100% Client-Side Canvas • Zero Watermarks • Lossless HD Export
       </div>
     </div>
   </div>
@@ -194,6 +220,7 @@ const t = useTranslations(locale);
     const resBadge = document.getElementById('res-badge');
     const downloadBtn = document.getElementById('download-quote-btn');
     const copyBtn = document.getElementById('copy-quote-img');
+    const copyBtnText = document.getElementById('copy-btn-text');
     const randomBtn = document.getElementById('quote-random-btn');
     const resetBtn = document.getElementById('quote-reset-btn');
 
@@ -228,13 +255,38 @@ const t = useTranslations(locale);
       themeOpts.forEach(o => {
         o.querySelector('.check-icon')?.classList.toggle('hidden', o.getAttribute('data-val') !== 'dark');
       });
+
+      // Reset gradient to ocean
+      currentGrad = 'ocean';
+      gradBtns.forEach(b => {
+        const isOcean = b.getAttribute('data-grad') === 'ocean';
+        b.classList.toggle('ring-2', isOcean);
+        b.classList.toggle('ring-offset-2', isOcean);
+        b.classList.toggle('ring-[#171717]', isOcean);
+        b.classList.toggle('active', isOcean);
+      });
+
+      // Reset ratio to 1:1
+      currentRatio = '1:1';
+      ratioBtns.forEach(b => {
+        const isSquare = b.getAttribute('data-ratio') === '1:1';
+        b.classList.toggle('bg-[#171717]', isSquare);
+        b.classList.toggle('text-white', isSquare);
+        b.classList.toggle('shadow-2xs', isSquare);
+        b.classList.toggle('active', isSquare);
+        b.classList.toggle('text-[#4d4d4d]', !isSquare);
+        b.classList.toggle('bg-transparent', !isSquare);
+      });
+
       drawCanvas();
     });
 
     gradBtns.forEach(btn => {
       btn.addEventListener('click', () => {
-        gradBtns.forEach(b => b.classList.remove('border-[#171717]', 'border-2'));
-        btn.classList.add('border-[#171717]', 'border-2');
+        gradBtns.forEach(b => {
+          b.classList.remove('ring-2', 'ring-offset-2', 'ring-[#171717]', 'active');
+        });
+        btn.classList.add('ring-2', 'ring-offset-2', 'ring-[#171717]', 'active');
         currentGrad = btn.getAttribute('data-grad') || 'ocean';
         drawCanvas();
       });
@@ -243,11 +295,11 @@ const t = useTranslations(locale);
     ratioBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         ratioBtns.forEach(b => {
-          b.classList.remove('bg-[#171717]', 'text-white', 'border-[#171717]', 'active');
-          b.classList.add('bg-[#fafafa]', 'text-[#171717]', 'border-[#ebebeb]');
+          b.classList.remove('bg-[#171717]', 'text-white', 'shadow-2xs', 'active');
+          b.classList.add('text-[#4d4d4d]', 'bg-transparent');
         });
-        btn.classList.remove('bg-[#fafafa]', 'text-[#171717]', 'border-[#ebebeb]');
-        btn.classList.add('bg-[#171717]', 'text-white', 'border-[#171717]', 'active');
+        btn.classList.remove('text-[#4d4d4d]', 'bg-transparent');
+        btn.classList.add('bg-[#171717]', 'text-white', 'shadow-2xs', 'active');
         currentRatio = btn.getAttribute('data-ratio') || '1:1';
         drawCanvas();
       });
@@ -485,8 +537,10 @@ const t = useTranslations(locale);
           navigator.clipboard.write([
             new ClipboardItem({ 'image/png': blob })
           ]);
-          copyBtn.textContent = 'Copied Ultra-HD!';
-          setTimeout(() => { copyBtn.textContent = 'Copy Ultra-HD Image'; }, 1500);
+          if (copyBtnText) copyBtnText.textContent = 'Copied!';
+          setTimeout(() => {
+            if (copyBtnText) copyBtnText.textContent = 'Copy Image';
+          }, 1500);
         } catch (e) {
           alert('Clipboard image copy not supported in this browser. Use Download instead.');
         }
