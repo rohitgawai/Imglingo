@@ -26,19 +26,52 @@
 
 /* Base resets & Geist typography rules from DESIGN.md */
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --bg-canvas: #fafafa;
   --bg-card: #ffffff;
+  --bg-subtle: #f5f5f5;
   --border-hairline: #ebebeb;
+  --color-ink: #171717;
+  --color-body: #4d4d4d;
+  --color-mute: #8f8f8f;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg-canvas: #0a0a0a;
+    --bg-card: #121212;
+    --bg-subtle: #181818;
+    --border-hairline: #262626;
+    --color-ink: #ededed;
+    --color-body: #a1a1a1;
+    --color-mute: #737373;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg-canvas: #0a0a0a;
+  --bg-card: #121212;
+  --bg-subtle: #181818;
+  --border-hairline: #262626;
+  --color-ink: #ededed;
+  --color-body: #a1a1a1;
+  --color-mute: #737373;
 }
 
 html {
   background-color: var(--bg-canvas);
-  color: #171717;
+  color: var(--color-ink);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   scroll-behavior: smooth;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
 
 body {
@@ -46,6 +79,8 @@ body {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  background-color: var(--bg-canvas);
+  color: var(--color-ink);
 }
 
 /* Vercel Geist display typography tracking */
@@ -198,4 +233,249 @@ body {
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #a3a3a3;
+}
+
+/* =========================================================================
+   DARK THEME RULES (Device prefers-color-scheme: dark or [data-theme="dark"])
+   ========================================================================= */
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    color-scheme: dark;
+    background-color: #0a0a0a;
+    color: #ededed;
+
+    /* Backgrounds */
+    .bg-\[\#fafafa\] { background-color: #0a0a0a !important; }
+    .bg-\[\#fafafa\]\/90 { background-color: rgba(10, 10, 10, 0.9) !important; }
+    .bg-white { background-color: #121212 !important; }
+    .bg-white\/90 { background-color: rgba(18, 18, 18, 0.9) !important; }
+    .bg-white\/95 { background-color: rgba(18, 18, 18, 0.95) !important; }
+    .bg-\[\#f5f5f5\], .bg-\[\#f0f0f0\] { background-color: #181818 !important; }
+    .bg-\[\#ebebeb\], .bg-\[\#f2f2f2\] { background-color: #222222 !important; }
+
+    /* Borders */
+    .border-\[\#ebebeb\], .border-\[\#e5e5e5\] { border-color: #262626 !important; }
+    .border-\[\#d4d4d4\] { border-color: #333333 !important; }
+    header { border-bottom-color: #262626 !important; }
+    footer { border-top-color: #262626 !important; }
+
+    /* Text Colors */
+    .text-\[\#171717\] { color: #ededed !important; }
+    .text-\[\#4d4d4d\] { color: #a1a1a1 !important; }
+    .text-\[\#8f8f8f\], .text-\[\#737373\] { color: #888888 !important; }
+    .text-emerald-700 { color: #34d399 !important; }
+
+    /* Hover States */
+    .hover\:bg-\[\#fafafa\]:hover { background-color: #1a1a1a !important; }
+    .hover\:bg-white:hover { background-color: #1f1f1f !important; }
+    .hover\:bg-\[\#f5f5f5\]:hover, .hover\:bg-\[\#f0f0f0\]:hover { background-color: #262626 !important; }
+    .hover\:border-\[\#171717\]:hover { border-color: #ededed !important; }
+    .hover\:text-\[\#171717\]:hover { color: #ffffff !important; }
+
+    /* Hairline Cards */
+    .hairline-card {
+      background-color: #121212 !important;
+      border-color: #262626 !important;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    }
+    .hairline-card:hover {
+      border-color: #404040 !important;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+    }
+
+    /* Buttons */
+    .btn-pill-primary, .btn-app-sm {
+      background-color: #ededed !important;
+      color: #0a0a0a !important;
+      border-color: transparent !important;
+    }
+    .btn-pill-primary:hover, .btn-app-sm:hover {
+      background-color: #ffffff !important;
+    }
+
+    .btn-pill-secondary, .btn-ghost-sm {
+      background-color: #141414 !important;
+      color: #ededed !important;
+      border-color: #2e2e2e !important;
+    }
+    .btn-pill-secondary:hover, .btn-ghost-sm:hover {
+      background-color: #1f1f1f !important;
+      border-color: #404040 !important;
+    }
+
+    /* Brand logo badge */
+    .brand-logo-badge {
+      background-color: #ffffff !important;
+      color: #0a0a0a !important;
+    }
+
+    /* Active filter & tool tabs */
+    .active.bg-\[\#171717\],
+    .filter-pill.active,
+    .format-tab.active,
+    .drop-mode-toggle.active,
+    .qr-type-btn.active,
+    .qr-frame-btn.active,
+    .preset-icon-btn.active,
+    .ratio-btn.active,
+    .scanner-tab.active,
+    .invert-mode-tab.active {
+      background-color: #ededed !important;
+      color: #0a0a0a !important;
+      border-color: #ededed !important;
+    }
+
+    /* Form inputs, textareas, selects */
+    input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+    textarea,
+    select {
+      background-color: #141414 !important;
+      color: #ededed !important;
+      border-color: #262626 !important;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #ededed !important;
+    }
+
+    /* Overlays */
+    #global-drag-drop {
+      background-color: rgba(10, 10, 10, 0.94) !important;
+      color: #ffffff !important;
+    }
+    #drag-overlay {
+      background-color: rgba(18, 18, 18, 0.95) !important;
+      color: #ededed !important;
+      border-color: #262626 !important;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar-track { background: #0a0a0a !important; }
+    ::-webkit-scrollbar-thumb { background: #2e2e2e !important; }
+    ::-webkit-scrollbar-thumb:hover { background: #444444 !important; }
+
+    /* Hero Mesh Gradient */
+    .hero-mesh-gradient {
+      background: radial-gradient(circle at 50% 20%, rgba(80, 227, 194, 0.12) 0%, rgba(0, 112, 243, 0.15) 30%, rgba(121, 40, 202, 0.12) 55%, rgba(255, 0, 128, 0.08) 75%, transparent 100%) !important;
+    }
+  }
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background-color: #0a0a0a;
+  color: #ededed;
+
+  /* Backgrounds */
+  .bg-\[\#fafafa\] { background-color: #0a0a0a !important; }
+  .bg-\[\#fafafa\]\/90 { background-color: rgba(10, 10, 10, 0.9) !important; }
+  .bg-white { background-color: #121212 !important; }
+  .bg-white\/90 { background-color: rgba(18, 18, 18, 0.9) !important; }
+  .bg-white\/95 { background-color: rgba(18, 18, 18, 0.95) !important; }
+  .bg-\[\#f5f5f5\], .bg-\[\#f0f0f0\] { background-color: #181818 !important; }
+  .bg-\[\#ebebeb\], .bg-\[\#f2f2f2\] { background-color: #222222 !important; }
+
+  /* Borders */
+  .border-\[\#ebebeb\], .border-\[\#e5e5e5\] { border-color: #262626 !important; }
+  .border-\[\#d4d4d4\] { border-color: #333333 !important; }
+  header { border-bottom-color: #262626 !important; }
+  footer { border-top-color: #262626 !important; }
+
+  /* Text Colors */
+  .text-\[\#171717\] { color: #ededed !important; }
+  .text-\[\#4d4d4d\] { color: #a1a1a1 !important; }
+  .text-\[\#8f8f8f\], .text-\[\#737373\] { color: #888888 !important; }
+  .text-emerald-700 { color: #34d399 !important; }
+
+  /* Hover States */
+  .hover\:bg-\[\#fafafa\]:hover { background-color: #1a1a1a !important; }
+  .hover\:bg-white:hover { background-color: #1f1f1f !important; }
+  .hover\:bg-\[\#f5f5f5\]:hover, .hover\:bg-\[\#f0f0f0\]:hover { background-color: #262626 !important; }
+  .hover\:border-\[\#171717\]:hover { border-color: #ededed !important; }
+  .hover\:text-\[\#171717\]:hover { color: #ffffff !important; }
+
+  /* Hairline Cards */
+  .hairline-card {
+    background-color: #121212 !important;
+    border-color: #262626 !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+  }
+  .hairline-card:hover {
+    border-color: #404040 !important;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.5) !important;
+  }
+
+  /* Buttons */
+  .btn-pill-primary, .btn-app-sm {
+    background-color: #ededed !important;
+    color: #0a0a0a !important;
+    border-color: transparent !important;
+  }
+  .btn-pill-primary:hover, .btn-app-sm:hover {
+    background-color: #ffffff !important;
+  }
+
+  .btn-pill-secondary, .btn-ghost-sm {
+    background-color: #141414 !important;
+    color: #ededed !important;
+    border-color: #2e2e2e !important;
+  }
+  .btn-pill-secondary:hover, .btn-ghost-sm:hover {
+    background-color: #1f1f1f !important;
+    border-color: #404040 !important;
+  }
+
+  /* Brand logo badge */
+  .brand-logo-badge {
+    background-color: #ffffff !important;
+    color: #0a0a0a !important;
+  }
+
+  /* Active filter & tool tabs */
+  .active.bg-\[\#171717\],
+  .filter-pill.active,
+  .format-tab.active,
+  .drop-mode-toggle.active,
+  .qr-type-btn.active,
+  .qr-frame-btn.active,
+  .preset-icon-btn.active,
+  .ratio-btn.active,
+  .scanner-tab.active,
+  .invert-mode-tab.active {
+    background-color: #ededed !important;
+    color: #0a0a0a !important;
+    border-color: #ededed !important;
+  }
+
+  /* Form inputs, textareas, selects */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  textarea,
+  select {
+    background-color: #141414 !important;
+    color: #ededed !important;
+    border-color: #262626 !important;
+  }
+  input:focus, textarea:focus, select:focus {
+    border-color: #ededed !important;
+  }
+
+  /* Overlays */
+  #global-drag-drop {
+    background-color: rgba(10, 10, 10, 0.94) !important;
+    color: #ffffff !important;
+  }
+  #drag-overlay {
+    background-color: rgba(18, 18, 18, 0.95) !important;
+    color: #ededed !important;
+    border-color: #262626 !important;
+  }
+
+  /* Scrollbars */
+  ::-webkit-scrollbar-track { background: #0a0a0a !important; }
+  ::-webkit-scrollbar-thumb { background: #2e2e2e !important; }
+  ::-webkit-scrollbar-thumb:hover { background: #444444 !important; }
+
+  /* Hero Mesh Gradient */
+  .hero-mesh-gradient {
+    background: radial-gradient(circle at 50% 20%, rgba(80, 227, 194, 0.12) 0%, rgba(0, 112, 243, 0.15) 30%, rgba(121, 40, 202, 0.12) 55%, rgba(255, 0, 128, 0.08) 75%, transparent 100%) !important;
+  }
 }

@@ -15,7 +15,7 @@ const currentPath = Astro.url.pathname;
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
     <!-- Brand Logo -->
     <a href={`/${locale}/`} class="flex items-center gap-2.5 group">
-      <div class="w-8 h-8 rounded-lg bg-[#171717] flex items-center justify-center text-white font-mono font-semibold text-sm shadow-xs transition-transform group-hover:scale-105">
+      <div class="brand-logo-badge w-8 h-8 rounded-lg bg-[#171717] flex items-center justify-center text-white font-mono font-semibold text-sm shadow-xs transition-transform group-hover:scale-105">
         IL
       </div>
       <div class="flex flex-col">
@@ -25,22 +25,13 @@ const currentPath = Astro.url.pathname;
     </a>
 
     <!-- Nav Items -->
-    <nav class="hidden md:flex items-center gap-6 text-sm font-medium text-[#4d4d4d]">
+    <nav class="flex items-center gap-4 sm:gap-6 text-xs sm:text-sm font-medium text-[#4d4d4d]">
       <a href={`/${locale}/#tools`} class="hover:text-[#171717] transition-colors">{t('navTools')}</a>
-      <a href={`/${locale}/#why-non-ai`} class="hover:text-[#171717] transition-colors">{t('navPricing')}</a>
-      <button id="open-history-header-btn" class="hover:text-[#171717] transition-colors flex items-center gap-1.5 cursor-pointer">
-        <svg class="w-4 h-4 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <span>{t('navHistory')}</span>
-      </button>
-      <a href="https://github.com/imglingo" target="_blank" rel="noopener noreferrer" class="hover:text-[#171717] transition-colors">
-        GitHub
-      </a>
+      <a href={`/${locale}/#why-non-ai`} class="hover:text-[#171717] transition-colors hidden sm:inline-block">{t('navPricing')}</a>
     </nav>
 
-    <!-- Language Selector & Action -->
-    <div class="flex items-center gap-3">
+    <!-- Language Selector & Theme Toggle -->
+    <div class="flex items-center gap-2 sm:gap-3">
       <!-- Locale Switcher Dropdown -->
       <div class="relative group">
         <button type="button" class="btn-ghost-sm text-xs font-mono flex items-center gap-1.5 px-2.5 h-8">
@@ -73,31 +64,87 @@ const currentPath = Astro.url.pathname;
         </div>
       </div>
 
-      <!-- Quick History Trigger on Mobile -->
-      <button id="open-history-mobile-btn" class="md:hidden btn-ghost-sm p-1.5 h-8 w-8" aria-label="History">
-        <svg class="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+      <!-- Theme Switcher (System / Dark / Light) -->
+      <button
+        id="theme-toggle-btn"
+        type="button"
+        class="btn-ghost-sm h-8 w-8 p-0 flex items-center justify-center cursor-pointer transition-colors"
+        aria-label="Toggle dark/light theme"
+        title="Toggle dark/light theme (Auto-adapts to device)"
+      >
+        <!-- Sun icon (visible in dark mode to switch to light) -->
+        <svg id="theme-icon-sun" class="w-4 h-4 text-[#8f8f8f] hover:text-[#171717] hidden" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <!-- Moon icon (visible in light mode to switch to dark) -->
+        <svg id="theme-icon-moon" class="w-4 h-4 text-[#8f8f8f] hover:text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
         </svg>
       </button>
-
-      <!-- Primary Action CTA -->
-      <div class="hidden sm:inline-flex">
-        <a href={`/${locale}/#tools`} class="btn-pill-primary text-xs h-8 px-3.5">
-          Explore 8 Tools
-        </a>
-      </div>
     </div>
   </div>
 </header>
 
 <script>
-  function setupHeaderTriggers() {
-    const headerBtn = document.getElementById('open-history-header-btn');
-    const mobileBtn = document.getElementById('open-history-mobile-btn');
-    const trigger = () => window.dispatchEvent(new CustomEvent('open-history-drawer'));
-    headerBtn?.addEventListener('click', trigger);
-    mobileBtn?.addEventListener('click', trigger);
+  function setupThemeToggle() {
+    const btn = document.getElementById('theme-toggle-btn');
+    const sunIcon = document.getElementById('theme-icon-sun');
+    const moonIcon = document.getElementById('theme-icon-moon');
+
+    function updateIcons() {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+        (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      if (isDark) {
+        sunIcon?.classList.remove('hidden');
+        moonIcon?.classList.add('hidden');
+      } else {
+        sunIcon?.classList.add('hidden');
+        moonIcon?.classList.remove('hidden');
+      }
+    }
+
+    updateIcons();
+
+    btn?.addEventListener('click', () => {
+      const isCurrentlyDark = document.documentElement.getAttribute('data-theme') === 'dark' ||
+        (!document.documentElement.getAttribute('data-theme') && window.matchMedia('(prefers-color-scheme: dark)').matches);
+
+      const nextTheme = isCurrentlyDark ? 'light' : 'dark';
+      localStorage.setItem('theme', nextTheme);
+      document.documentElement.setAttribute('data-theme', nextTheme);
+      document.documentElement.classList.toggle('dark', nextTheme === 'dark');
+
+      const meta = document.querySelector('meta[name="color-scheme"]') as HTMLMetaElement | null;
+      if (meta) meta.content = nextTheme;
+
+      updateIcons();
+    });
+
+    // Listen for device theme preference changes if user hasn't pinned an explicit theme
+    const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const handleDeviceChange = (e: MediaQueryListEvent) => {
+      if (!localStorage.getItem('theme')) {
+        const newTheme = e.matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', newTheme);
+        document.documentElement.classList.toggle('dark', e.matches);
+        updateIcons();
+      }
+    };
+    mediaQuery.removeEventListener('change', handleDeviceChange);
+    mediaQuery.addEventListener('change', handleDeviceChange);
+
+    // Sync across tabs
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'theme') {
+        const theme = e.newValue || (window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.toggle('dark', theme === 'dark');
+        updateIcons();
+      }
+    });
   }
-  setupHeaderTriggers();
-  document.addEventListener('astro:page-load', setupHeaderTriggers);
+
+  setupThemeToggle();
+  document.addEventListener('astro:page-load', setupThemeToggle);
 </script>
