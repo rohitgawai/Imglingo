@@ -1,131 +1,203 @@
 ---
 import type { SupportedLocale } from '../i18n/tools';
 import { getToolsForLocale } from '../i18n/tools';
-import { useTranslations, getToolUrl } from '../i18n/utils';
+import { getToolUrl } from '../i18n/utils';
 
 interface Props {
   locale: SupportedLocale;
 }
 
 const { locale } = Astro.props;
-const t = useTranslations(locale);
 const tools = getToolsForLocale(locale);
+
+const TOOL_VISUALS: Record<string, { bg: string; iconPath: string }> = {
+  'image-to-text': {
+    bg: 'bg-[#4f46e5]',
+    iconPath: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
+  },
+  'image-translator': {
+    bg: 'bg-[#0284c7]',
+    iconPath: 'M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129',
+  },
+  'qr-code-generator': {
+    bg: 'bg-[#0d9488]',
+    iconPath: 'M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z',
+  },
+  'qr-code-scanner': {
+    bg: 'bg-[#059669]',
+    iconPath: 'M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z M15 13a3 3 0 11-6 0 3 3 0 016 0z',
+  },
+  'invert-image': {
+    bg: 'bg-[#7c3aed]',
+    iconPath: 'M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z',
+  },
+  'image-to-pdf': {
+    bg: 'bg-[#ea580c]',
+    iconPath: 'M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z',
+  },
+  'handwriting-to-text': {
+    bg: 'bg-[#2563eb]',
+    iconPath: 'M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z',
+  },
+  'text-to-image-quote': {
+    bg: 'bg-[#db2777]',
+    iconPath: 'M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z',
+  },
+};
+
+function getDisplayCategory(toolId: string, originalCategory: string) {
+  if (toolId === 'text-to-image-quote') return 'document';
+  return originalCategory;
+}
 ---
 
-<section id="tools" class="py-16 md:py-24 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-  <div class="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-4">
-    <div>
-      <span class="mono-eyebrow block mb-2">{t('allTools')}</span>
-      <h2 class="heading-lg text-[#171717]">Engineered for Zero Server Cost & Maximum Speed</h2>
-    </div>
-
-    <!-- Category filter pills per DESIGN.md button-category-pill -->
-    <div class="flex flex-wrap items-center gap-2" id="category-filter">
-      <button class="filter-pill active px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#171717] bg-[#171717] text-white transition-all cursor-pointer" data-category="all">
-        All Tools (8)
-      </button>
-      <button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer" data-category="vision">
-        Vision & OCR
-      </button>
-      <button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer" data-category="utility">
-        Client Utilities
-      </button>
-      <button class="filter-pill px-3.5 py-1.5 rounded-full text-xs font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer" data-category="document">
-        Documents
-      </button>
-    </div>
+<section id="tools" class="pb-16 pt-4 md:pb-20 max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- Category Filter Pills -->
+  <div class="flex flex-wrap items-center justify-center gap-2 mb-8" id="category-filter" role="tablist" aria-label="Tool Categories">
+    <button
+      type="button"
+      class="filter-pill active px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#171717] bg-[#171717] text-white transition-all cursor-pointer"
+      data-category="all"
+    >
+      All
+    </button>
+    <button
+      type="button"
+      class="filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer"
+      data-category="vision"
+    >
+      Image & Text Tools
+    </button>
+    <button
+      type="button"
+      class="filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer"
+      data-category="document"
+    >
+      PDF & Quote Tools
+    </button>
+    <button
+      type="button"
+      class="filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer"
+      data-category="utility"
+    >
+      QR & Color Tools
+    </button>
   </div>
 
-  <!-- 8 Tools Grid -->
-  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="tools-container">
+  <!-- Clean 4-Column Tool Grid -->
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4" id="tools-container">
     {tools.map((tool) => {
       const url = getToolUrl(tool.id, locale);
-      const isActive = tool.status === 'active';
+      const visual = TOOL_VISUALS[tool.id] || { bg: 'bg-[#171717]', iconPath: 'M13 10V3L4 14h7v7l9-11h-7z' };
+      const displayCategory = getDisplayCategory(tool.id, tool.category);
+      const searchBlob = `${tool.name} ${tool.shortDesc} ${tool.id}`.toLowerCase();
+
       return (
-        <div class="tool-card group hairline-card p-6 flex flex-col justify-between" data-category={tool.category}>
-          <div>
-            <div class="flex items-center justify-between mb-4">
-              <span class="font-mono text-xs text-[#8f8f8f] font-semibold">
-                {String(tool.number).padStart(2, '0')}
-              </span>
-              <div class="flex items-center gap-1.5">
-                {tool.isClientSideOnly ? (
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200">
-                    Client-Side Only
-                  </span>
-                ) : (
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 border border-blue-200">
-                    OpenCV + Tesseract
-                  </span>
-                )}
-                {isActive && (
-                  <span class="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#171717] text-white">
-                    Live
-                  </span>
-                )}
-              </div>
-            </div>
-
-            <h3 class="text-lg font-semibold text-[#171717] mb-2 group-hover:text-[#0070f3] transition-colors">
-              {tool.name}
-            </h3>
-
-            <p class="text-sm text-[#4d4d4d] leading-relaxed mb-4">
-              {tool.shortDesc}
-            </p>
-
-            <p class="text-xs font-mono text-[#8f8f8f] border-t border-[#ebebeb] pt-3">
-              {tool.tagline}
-            </p>
+        <a
+          href={url}
+          class="tool-card group hairline-card p-5 flex flex-col justify-start hover:border-[#171717] transition-colors text-left"
+          data-category={displayCategory}
+          data-search={searchBlob}
+        >
+          <div class={`w-10 h-10 rounded-lg ${visual.bg} text-white flex items-center justify-center mb-4 shrink-0`}>
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d={visual.iconPath} />
+            </svg>
           </div>
 
-          <div class="mt-6 pt-4 border-t border-[#ebebeb] flex items-center justify-between">
-            {isActive ? (
-              <a href={url} class="btn-app-sm w-full justify-between">
-                <span>Launch Tool</span>
-                <span>→</span>
-              </a>
-            ) : (
-              <span class="text-xs font-mono text-[#8f8f8f] flex items-center gap-1.5">
-                <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
-                In Development
-              </span>
-            )}
-          </div>
-        </div>
+          <h2 class="text-base font-semibold text-[#171717] mb-1.5 group-hover:text-[#0070f3] transition-colors">
+            {tool.name}
+          </h2>
+
+          <p class="text-xs text-[#4d4d4d] leading-relaxed line-clamp-3">
+            {tool.shortDesc}
+          </p>
+        </a>
       );
     })}
+  </div>
+
+  <!-- Empty Search State -->
+  <div id="catalog-empty-state" class="hidden py-12 text-center hairline-card p-8 mt-4">
+    <p class="text-sm font-semibold text-[#171717] mb-1">No matching tools found</p>
+    <p class="text-xs text-[#4d4d4d] mb-4">Try searching for OCR, QR, PDF, Translate, Invert, or Quote.</p>
+    <button id="empty-reset-btn" type="button" class="btn-pill-secondary text-xs h-9 px-4">
+      Show All Tools
+    </button>
   </div>
 </section>
 
 <script>
-  function setupToolFilter() {
-    const pills = document.querySelectorAll('.filter-pill');
-    const cards = document.querySelectorAll('.tool-card');
+  function setupToolCatalog() {
+    const pills = document.querySelectorAll<HTMLButtonElement>('.filter-pill');
+    const cards = document.querySelectorAll<HTMLElement>('.tool-card');
+    const searchInput = document.getElementById('tool-catalog-search') as HTMLInputElement | null;
+    const emptyResetBtn = document.getElementById('empty-reset-btn');
+    const emptyState = document.getElementById('catalog-empty-state');
+
+    let activeCategory = 'all';
+    let searchQuery = '';
+
+    function applyFilters() {
+      const q = searchQuery.trim().toLowerCase();
+      let visibleCount = 0;
+
+      cards.forEach((card) => {
+        const cardCat = card.getAttribute('data-category') || '';
+        const blob = card.getAttribute('data-search') || '';
+        const matchesCat = activeCategory === 'all' || cardCat === activeCategory;
+        const matchesQuery = !q || blob.includes(q);
+
+        if (matchesCat && matchesQuery) {
+          card.style.display = 'flex';
+          visibleCount++;
+        } else {
+          card.style.display = 'none';
+        }
+      });
+
+      if (emptyState) {
+        emptyState.classList.toggle('hidden', visibleCount > 0);
+      }
+    }
+
+    function setActiveCategory(cat: string) {
+      activeCategory = cat;
+      pills.forEach((p) => {
+        const isSelected = p.getAttribute('data-category') === cat;
+        p.classList.toggle('active', isSelected);
+        p.classList.toggle('bg-[#171717]', isSelected);
+        p.classList.toggle('text-white', isSelected);
+        p.classList.toggle('border-[#171717]', isSelected);
+        p.classList.toggle('bg-white', !isSelected);
+        p.classList.toggle('text-[#4d4d4d]', !isSelected);
+        p.classList.toggle('border-[#ebebeb]', !isSelected);
+      });
+      applyFilters();
+    }
+
+    function resetAll() {
+      searchQuery = '';
+      if (searchInput) searchInput.value = '';
+      setActiveCategory('all');
+    }
 
     pills.forEach((pill) => {
       pill.addEventListener('click', () => {
-        pills.forEach(p => {
-          p.classList.remove('bg-[#171717]', 'text-white', 'border-[#171717]');
-          p.classList.add('bg-white', 'text-[#4d4d4d]', 'border-[#ebebeb]');
-        });
-        pill.classList.remove('bg-white', 'text-[#4d4d4d]', 'border-[#ebebeb]');
-        pill.classList.add('bg-[#171717]', 'text-white', 'border-[#171717]');
-
-        const category = pill.getAttribute('data-category');
-
-        cards.forEach((card) => {
-          const cardCategory = card.getAttribute('data-category');
-          if (category === 'all' || cardCategory === category) {
-            (card as HTMLElement).style.display = 'flex';
-          } else {
-            (card as HTMLElement).style.display = 'none';
-          }
-        });
+        setActiveCategory(pill.getAttribute('data-category') || 'all');
       });
     });
+
+    searchInput?.addEventListener('input', (e) => {
+      searchQuery = (e.target as HTMLInputElement).value;
+      applyFilters();
+    });
+
+    emptyResetBtn?.addEventListener('click', resetAll);
+
+    applyFilters();
   }
 
-  setupToolFilter();
-  document.addEventListener('astro:page-load', setupToolFilter);
+  setupToolCatalog();
+  document.addEventListener('astro:page-load', setupToolCatalog);
 </script>

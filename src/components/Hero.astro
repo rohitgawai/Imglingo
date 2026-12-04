@@ -1,6 +1,6 @@
 ---
 import type { SupportedLocale } from '../i18n/tools';
-import { useTranslations, getToolUrl } from '../i18n/utils';
+import { useTranslations } from '../i18n/utils';
 
 interface Props {
   locale: SupportedLocale;
@@ -10,65 +10,31 @@ const { locale } = Astro.props;
 const t = useTranslations(locale);
 ---
 
-<section class="relative pt-20 pb-16 md:pt-28 md:pb-24 overflow-hidden border-b border-[#ebebeb]">
-  <!-- Decorative Hero Mesh Gradient bloom from DESIGN.md -->
-  <div class="absolute inset-0 pointer-events-none hero-mesh-gradient opacity-80" aria-hidden="true"></div>
-  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[350px] bg-gradient-to-tr from-[#50e3c2]/10 via-[#0070f3]/10 to-[#7928ca]/10 blur-3xl -z-10 rounded-full pointer-events-none"></div>
-
-  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-    <!-- Eyebrow Badge -->
-    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#ebebeb] shadow-xs mb-6 animate-fade-in">
-      <span class="w-2 h-2 rounded-full bg-[#0070f3]"></span>
-      <span class="font-mono text-xs text-[#171717] font-medium tracking-wide uppercase">
-        {t('heroBadge')}
-      </span>
-    </div>
-
-    <!-- Display XL Headline with tight Geist tracking -->
-    <h1 class="display-xl text-[#171717] max-w-4xl mx-auto mb-6">
-      {t('tagline')}
+<section class="pt-10 pb-6 md:pt-14 md:pb-8">
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight leading-[1.12] text-[#171717] max-w-3xl mx-auto mb-3">
+      Fast, private image and document tools
     </h1>
 
-    <!-- Subtitle -->
-    <p class="text-base sm:text-lg text-[#4d4d4d] max-w-2xl mx-auto mb-10 leading-relaxed font-normal">
-      {t('subheadline')}
+    <p class="text-sm sm:text-base text-[#4d4d4d] max-w-xl mx-auto mb-6 leading-relaxed">
+      Extract text, translate images, build PDFs, and create QR codes directly in your browser.
     </p>
 
-    <!-- Marketing Pill CTA Buttons from DESIGN.md -->
-    <div class="flex flex-wrap items-center justify-center gap-4">
-      <a href={getToolUrl('image-to-text', locale)} class="btn-pill-primary shadow-xs">
-        <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+    <!-- Clean Search Input -->
+    <div class="relative max-w-md mx-auto">
+      <label for="tool-catalog-search" class="sr-only">{t('searchPlaceholder')}</label>
+      <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
+        <svg class="w-4 h-4 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
         </svg>
-        <span>Image to Text (OCR)</span>
-      </a>
-
-      <a href={getToolUrl('qr-code-generator', locale)} class="btn-pill-secondary">
-        <svg class="w-4 h-4 text-[#171717]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-        </svg>
-        <span>Lifetime QR Generator</span>
-      </a>
-    </div>
-
-    <!-- Guarantees Strip -->
-    <div class="mt-12 pt-8 border-t border-[#ebebeb]/60 flex flex-wrap items-center justify-center gap-6 sm:gap-10 text-xs font-mono text-[#8f8f8f]">
-      <div class="flex items-center gap-2">
-        <span class="text-emerald-600 font-bold">✓</span>
-        <span>Zero Server Bandwidth Bills</span>
       </div>
-      <div class="flex items-center gap-2">
-        <span class="text-emerald-600 font-bold">✓</span>
-        <span>100% In-Browser Privacy</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-emerald-600 font-bold">✓</span>
-        <span>No Expiring QR Trap Links</span>
-      </div>
-      <div class="flex items-center gap-2">
-        <span class="text-emerald-600 font-bold">✓</span>
-        <span>No Paywalled Tables</span>
-      </div>
+      <input
+        id="tool-catalog-search"
+        type="search"
+        placeholder="Search tools (OCR, PDF, QR, Translate...)"
+        class="w-full h-11 pl-10 pr-4 rounded-lg bg-white border border-[#ebebeb] text-sm text-[#171717] placeholder-[#8f8f8f] focus:outline-none focus:border-[#171717] transition-colors"
+        autocomplete="off"
+      />
     </div>
   </div>
 </section>

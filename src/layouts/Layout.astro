@@ -33,23 +33,8 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Native Dark/Light Device Theme Support & FOUC Prevention -->
-    <meta name="color-scheme" content="light dark" />
-    <script is:inline>
-      (function() {
-        try {
-          const stored = localStorage.getItem('theme');
-          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (stored === 'dark' || (!stored && prefersDark)) {
-            document.documentElement.setAttribute('data-theme', 'dark');
-            document.documentElement.classList.add('dark');
-          } else if (stored === 'light' || (!stored && !prefersDark)) {
-            document.documentElement.setAttribute('data-theme', 'light');
-            document.documentElement.classList.remove('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <!-- Light Theme Only -->
+    <meta name="color-scheme" content="light" />
 
     <!-- SEO Meta Tags -->
     <title>{title}</title>
