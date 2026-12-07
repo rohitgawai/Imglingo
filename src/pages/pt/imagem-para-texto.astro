@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ImageToText from '../../components/tools/ImageToText.astro';
+import { IMAGE_TO_TEXT_SEO, getImageToTextJsonLd } from '../../i18n/seo/imageToText';
+
+const seo = IMAGE_TO_TEXT_SEO.pt;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getImageToTextJsonLd('pt', canonicalUrl);
 ---
 
 <Layout
   locale="pt"
-  title="Imagem para Texto (OCR) — Tabelas Markdown, HTML, CSV e DOCX Grátis | Imglingo"
-  description="Extraia texto limpo, tabelas estruturadas, CSV e DOCX 100% grátis com Tesseract v5 e OpenCV. Zero armazenamento em servidores externos."
+  title={seo.title}
+  description={seo.description}
   currentToolId="image-to-text"
+  jsonLd={jsonLd}
 >
   <ImageToText locale="pt" />
 </Layout>

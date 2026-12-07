@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QrGenerator from '../../components/tools/QrGenerator.astro';
+import { QR_GENERATOR_SEO, getQrGeneratorJsonLd } from '../../i18n/seo/qrGenerator';
+
+const seo = QR_GENERATOR_SEO.es;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getQrGeneratorJsonLd('es', canonicalUrl);
 ---
 
 <Layout
   locale="es"
-  title="Generador de Códigos QR Vitalicios — 100% Estático, Sin Expiración, SVG y PNG | Imglingo"
-  description="Genera códigos QR estáticos vitalicios para URLs, Wi-Fi, vCard y texto. 100% en tu navegador, sin enlaces caducados, descargas vectoriales gratuitas."
+  title={seo.title}
+  description={seo.description}
   currentToolId="qr-code-generator"
+  jsonLd={jsonLd}
 >
   <QrGenerator locale="es" />
 </Layout>

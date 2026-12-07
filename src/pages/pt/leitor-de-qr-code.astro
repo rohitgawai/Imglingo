@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QrScanner from '../../components/tools/QrScanner.astro';
+import { QR_SCANNER_SEO, getQrScannerJsonLd } from '../../i18n/seo/qrScanner';
+
+const seo = QR_SCANNER_SEO.pt;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getQrScannerJsonLd('pt', canonicalUrl);
 ---
 
 <Layout
   locale="pt"
-  title="Leitor de QR Code — Arquivo, Área de Transferência e Câmera | Imglingo"
-  description="Leitor 3 em 1: envio de arquivo, colar com Ctrl+V e câmera ao vivo. Leitura com conexão Wi-Fi e vCard instantâneos."
+  title={seo.title}
+  description={seo.description}
   currentToolId="qr-code-scanner"
+  jsonLd={jsonLd}
 >
   <QrScanner locale="pt" />
 </Layout>

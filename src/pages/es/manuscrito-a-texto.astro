@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import HandwritingToText from '../../components/tools/HandwritingToText.astro';
+import { HANDWRITING_TO_TEXT_SEO, getHandwritingToTextJsonLd } from '../../i18n/seo/handwritingToText';
+
+const seo = HANDWRITING_TO_TEXT_SEO.es;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getHandwritingToTextJsonLd('es', canonicalUrl);
 ---
 
 <Layout
   locale="es"
-  title="Manuscrito a Texto — Umbral Adaptativo para Apuntes y Facturas | Imglingo"
-  description="Segmentación de líneas y filtros adaptativos para apuntes escolares y facturas con autocorrección ortográfica local."
+  title={seo.title}
+  description={seo.description}
   currentToolId="handwriting-to-text"
+  jsonLd={jsonLd}
 >
   <HandwritingToText locale="es" />
 </Layout>

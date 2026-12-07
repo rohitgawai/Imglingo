@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ImageTranslator from '../../components/tools/ImageTranslator.astro';
+import { IMAGE_TRANSLATOR_SEO, getImageTranslatorJsonLd } from '../../i18n/seo/imageTranslator';
+
+const seo = IMAGE_TRANSLATOR_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getImageTranslatorJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="이미지 번역기 — Telea 배경 인페인팅 및 인브라우저 편집 레이어 | Imglingo"
-  description="어색한 흰색 상자 없이 배경을 자연스럽게 복원하여 이미지를 번역합니다. 실시간 편집 레이어 지원."
+  title={seo.title}
+  description={seo.description}
   currentToolId="image-translator"
+  jsonLd={jsonLd}
 >
   <ImageTranslator locale="ko" />
 </Layout>

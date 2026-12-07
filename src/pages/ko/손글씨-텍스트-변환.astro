@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import HandwritingToText from '../../components/tools/HandwritingToText.astro';
+import { HANDWRITING_TO_TEXT_SEO, getHandwritingToTextJsonLd } from '../../i18n/seo/handwritingToText';
+
+const seo = HANDWRITING_TO_TEXT_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getHandwritingToTextJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="손글씨 텍스트 변환기 — 필기 노트 및 영수증 자동 교정 | Imglingo"
-  description="필기 노트 및 영수증을 위한 가우시안 적응형 그림자 제거 및 사전 기반 철자 자동 교정 추출."
+  title={seo.title}
+  description={seo.description}
   currentToolId="handwriting-to-text"
+  jsonLd={jsonLd}
 >
   <HandwritingToText locale="ko" />
 </Layout>

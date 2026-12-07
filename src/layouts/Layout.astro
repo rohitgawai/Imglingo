@@ -12,6 +12,7 @@ interface Props {
   description?: string;
   locale?: SupportedLocale;
   currentToolId?: string;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
@@ -19,7 +20,15 @@ const {
   description = 'Free, private, zero-server-cost visual and document tools. Image to text OCR, static lifetime QR codes, inpainting translator, and more.',
   locale = 'en',
   currentToolId,
+  jsonLd,
 } = Astro.props;
+
+const ogLocaleMap: Record<SupportedLocale, string> = {
+  en: 'en_US',
+  es: 'es_ES',
+  pt: 'pt_BR',
+  ko: 'ko_KR',
+};
 
 const t = useTranslations(locale);
 const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
@@ -55,6 +64,7 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
 
     <!-- Open Graph / Social Cards -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content={ogLocaleMap[locale]} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
@@ -62,6 +72,10 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
 
     <!-- Google Fonts: Geist & Geist Mono font family fallback -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />

@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ImageTranslator from '../../components/tools/ImageTranslator.astro';
+import { IMAGE_TRANSLATOR_SEO, getImageTranslatorJsonLd } from '../../i18n/seo/imageTranslator';
+
+const seo = IMAGE_TRANSLATOR_SEO.en;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getImageTranslatorJsonLd('en', canonicalUrl);
 ---
 
 <Layout
   locale="en"
-  title="Image Translator — Natural Inpainting & In-Browser Edit Layer | Imglingo"
-  description="Translate text in images with clean background inpainting without white boxes. 100% offline local translation."
+  title={seo.title}
+  description={seo.description}
   currentToolId="image-translator"
+  jsonLd={jsonLd}
 >
   <ImageTranslator locale="en" />
 </Layout>

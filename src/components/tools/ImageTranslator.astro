@@ -1,6 +1,7 @@
 ---
 import type { SupportedLocale } from '../../i18n/tools';
-import { useTranslations } from '../../i18n/utils';
+import { getToolUrl, useTranslations } from '../../i18n/utils';
+import { IMAGE_TRANSLATOR_SEO } from '../../i18n/seo/imageTranslator';
 import CompactToolsStrip from '../CompactToolsStrip.astro';
 
 interface Props {
@@ -9,6 +10,8 @@ interface Props {
 
 const { locale } = Astro.props;
 const t = useTranslations(locale);
+const seo = IMAGE_TRANSLATOR_SEO[locale];
+const ocrToolUrl = getToolUrl('image-to-text', locale);
 
 const SOURCE_LANGUAGES = [
   { val: 'auto', label: 'Auto-Detect' },
@@ -73,12 +76,10 @@ const TARGET_LANGUAGES = [
   <div id="trans-intro-header" class="text-center max-w-3xl mx-auto mb-8">
     <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-[11px] font-mono mb-3">
       <span class="w-2 h-2 rounded-full bg-blue-600"></span>
-      100% Free • Non-Destructive Canvas • Instant In-Place Translation
+      {seo.badgeText}
     </div>
-    <h1 class="heading-lg text-[#171717] mb-2">Image Translator</h1>
-    <p class="text-sm text-[#4d4d4d]">
-      Translate text inside images in real-time while preserving 100% of the original photo quality, textures, and content.
-    </p>
+    <h1 class="heading-lg text-[#171717] mb-2">{seo.h1}</h1>
+    <p class="text-sm text-[#4d4d4d]">{seo.subtitle}</p>
   </div>
 
   <div class="space-y-6">
@@ -304,6 +305,97 @@ const TARGET_LANGUAGES = [
       </div>
     </div>
   </div>
+
+  <!-- SEO Content: How-To, Comparison vs Paid Image Translators, Languages & FAQ -->
+  <section class="mt-16 pt-12 border-t border-[#ebebeb] space-y-14" aria-label="About Image Translator">
+    <!-- 3-Step How-To -->
+    <div>
+      <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] tracking-tight mb-6 text-center">
+        {seo.howToTitle}
+      </h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        {seo.howToSteps.map((step) => (
+          <div class="hairline-card p-5 bg-white rounded-xl border border-[#ebebeb]">
+            <h3 class="text-sm font-semibold text-[#171717] mb-2">{step.title}</h3>
+            <p class="text-xs sm:text-sm text-[#4d4d4d] leading-relaxed">{step.desc}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- Why Imglingo vs Paid Image Translators -->
+    <div>
+      <div class="text-center max-w-2xl mx-auto mb-6">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] tracking-tight mb-2">
+          {seo.whySectionTitle}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d]">{seo.whySectionSubtitle}</p>
+      </div>
+
+      <div class="hairline-card bg-white rounded-xl border border-[#ebebeb] overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-[#ebebeb] bg-[#fafafa]">
+              <th class="py-3 px-4 text-xs font-mono uppercase tracking-wider text-[#737373]">{seo.comparisonHeaders.feature}</th>
+              <th class="py-3 px-4 text-xs font-mono uppercase tracking-wider text-emerald-700 bg-emerald-50/50">{seo.comparisonHeaders.imglingo}</th>
+              <th class="py-3 px-4 text-xs font-mono uppercase tracking-wider text-[#737373]">{seo.comparisonHeaders.competitors}</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#ebebeb] text-xs sm:text-sm">
+            {seo.comparisonRows.map((row) => (
+              <tr>
+                <td class="py-3 px-4 font-medium text-[#171717]">{row.feature}</td>
+                <td class="py-3 px-4 font-medium text-emerald-800 bg-emerald-50/30">{row.imglingo}</td>
+                <td class="py-3 px-4 text-[#737373]">{row.competitors}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Supported Language Pairs Highlight -->
+      <div class="mt-6 hairline-card p-5 bg-[#fafafa] rounded-xl border border-[#ebebeb] text-center">
+        <h3 class="text-sm font-semibold text-[#171717] mb-1.5">{seo.languagesNoteTitle}</h3>
+        <p class="text-xs sm:text-sm text-[#4d4d4d] max-w-3xl mx-auto leading-relaxed">{seo.languagesNoteBody}</p>
+      </div>
+
+      <!-- Contextual Internal Link to Image to Text OCR -->
+      <div class="mt-4 flex flex-wrap items-center justify-center gap-2 text-xs text-[#4d4d4d]">
+        <span>{seo.crossLinkNote}</span>
+        <a href={ocrToolUrl} class="font-semibold text-[#171717] underline underline-offset-4 hover:text-[#0070f3]">
+          {seo.crossLinkLabel}
+        </a>
+      </div>
+    </div>
+
+    <!-- FAQ Accordion -->
+    <div class="max-w-3xl mx-auto">
+      <div class="text-center mb-6">
+        <h2 class="text-xl sm:text-2xl font-semibold text-[#171717] tracking-tight mb-2">
+          {seo.faqTitle}
+        </h2>
+        <p class="text-xs sm:text-sm text-[#4d4d4d]">{seo.faqSubtitle}</p>
+      </div>
+
+      <div class="space-y-2.5">
+        {seo.faqs.map((faq) => (
+          <details class="group hairline-card bg-white rounded-xl border border-[#ebebeb] overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-4 cursor-pointer list-none text-xs sm:text-sm font-semibold text-[#171717] hover:bg-[#fafafa] transition-colors">
+              <span>{faq.question}</span>
+              <span class="shrink-0 text-[#8f8f8f] group-open:rotate-180 transition-transform">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </summary>
+            <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[#4d4d4d] leading-relaxed border-t border-[#f5f5f5]">
+              {faq.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
 
   <CompactToolsStrip locale={locale} currentToolId="image-translator" />
 </div>

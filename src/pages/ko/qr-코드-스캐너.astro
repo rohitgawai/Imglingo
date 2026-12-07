@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QrScanner from '../../components/tools/QrScanner.astro';
+import { QR_SCANNER_SEO, getQrScannerJsonLd } from '../../i18n/seo/qrScanner';
+
+const seo = QR_SCANNER_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getQrScannerJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="QR 코드 스캐너 — 파일, 클립보드 붙여넣기 및 실시간 카메라 3-in-1 | Imglingo"
-  description="파일 업로드, Ctrl+V 붙여넣기, 웹캠 실시간 인식. Wi-Fi 연결 및 전자명함(vCard) 스마트 파싱 지원."
+  title={seo.title}
+  description={seo.description}
   currentToolId="qr-code-scanner"
+  jsonLd={jsonLd}
 >
   <QrScanner locale="ko" />
 </Layout>

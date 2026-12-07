@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TextToImageQuote from '../../components/tools/TextToImageQuote.astro';
+import { TEXT_TO_IMAGE_SEO, getTextToImageJsonLd } from '../../i18n/seo/textToImage';
+
+const seo = TEXT_TO_IMAGE_SEO.en;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getTextToImageJsonLd('en', canonicalUrl);
 ---
 
 <Layout
   locale="en"
-  title="Text to Image (Social Quote Generator) — Ray.so Typography | Imglingo"
-  description="Generate aesthetic typography cards for Twitter, Instagram, and LinkedIn with modern gradients and aspect ratios."
+  title={seo.title}
+  description={seo.description}
   currentToolId="text-to-image-quote"
+  jsonLd={jsonLd}
 >
   <TextToImageQuote locale="en" />
 </Layout>

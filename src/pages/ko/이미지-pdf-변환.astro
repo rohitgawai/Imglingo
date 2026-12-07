@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ImageToPdf from '../../components/tools/ImageToPdf.astro';
+import { IMAGE_TO_PDF_SEO, getImageToPdfJsonLd } from '../../i18n/seo/imageToPdf';
+
+const seo = IMAGE_TO_PDF_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getImageToPdfJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="이미지 PDF 변환기 — 100% 브라우저 기반 안전 결합 | Imglingo"
-  description="드래그 앤 드롭 순서 변경 및 A4/Letter 규격 지원. 외부 서버 업로드 없이 브라우저에서 100% 안전하게 생성."
+  title={seo.title}
+  description={seo.description}
   currentToolId="image-to-pdf"
+  jsonLd={jsonLd}
 >
   <ImageToPdf locale="ko" />
 </Layout>

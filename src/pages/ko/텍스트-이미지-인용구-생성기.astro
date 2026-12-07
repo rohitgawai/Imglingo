@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TextToImageQuote from '../../components/tools/TextToImageQuote.astro';
+import { TEXT_TO_IMAGE_SEO, getTextToImageJsonLd } from '../../i18n/seo/textToImage';
+
+const seo = TEXT_TO_IMAGE_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getTextToImageJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="텍스트 이미지 인용구 생성기 — 감각적인 Ray.so 스타일 카드 | Imglingo"
-  description="모던한 그라디언트 배경과 SNS 규격을 지원하는 감각적인 텍스트 카드 디자이너. 인스타그램, 트위터, 링크드인 고화질 다운로드."
+  title={seo.title}
+  description={seo.description}
   currentToolId="text-to-image-quote"
+  jsonLd={jsonLd}
 >
   <TextToImageQuote locale="ko" />
 </Layout>

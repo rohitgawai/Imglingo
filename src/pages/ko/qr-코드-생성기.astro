@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QrGenerator from '../../components/tools/QrGenerator.astro';
+import { QR_GENERATOR_SEO, getQrGeneratorJsonLd } from '../../i18n/seo/qrGenerator';
+
+const seo = QR_GENERATOR_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getQrGeneratorJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="평생 무제한 QR 코드 생성기 — 100% 정적, 만료 없음, 벡터 SVG & PNG | Imglingo"
-  description="평생 만료되지 않는 100% 정적 QR 코드. 리다이렉트 낚시 없음, 브라우저에서 직접 생성되는 안전한 고화질 SVG/PNG 무료 다운로드."
+  title={seo.title}
+  description={seo.description}
   currentToolId="qr-code-generator"
+  jsonLd={jsonLd}
 >
   <QrGenerator locale="ko" />
 </Layout>

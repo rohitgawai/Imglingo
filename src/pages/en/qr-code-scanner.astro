@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QrScanner from '../../components/tools/QrScanner.astro';
+import { QR_SCANNER_SEO, getQrScannerJsonLd } from '../../i18n/seo/qrScanner';
+
+const seo = QR_SCANNER_SEO.en;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getQrScannerJsonLd('en', canonicalUrl);
 ---
 
 <Layout
   locale="en"
-  title="QR Code Scanner — 3-in-1 File, Clipboard & Camera | Imglingo"
-  description="Scan QR codes instantly via file upload, Ctrl+V clipboard paste, or webcam. Smart action parsing for Wi-Fi and vCards."
+  title={seo.title}
+  description={seo.description}
   currentToolId="qr-code-scanner"
+  jsonLd={jsonLd}
 >
   <QrScanner locale="en" />
 </Layout>

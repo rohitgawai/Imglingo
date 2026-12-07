@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ImageToText from '../../components/tools/ImageToText.astro';
+import { IMAGE_TO_TEXT_SEO, getImageToTextJsonLd } from '../../i18n/seo/imageToText';
+
+const seo = IMAGE_TO_TEXT_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getImageToTextJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="이미지 글자 추출 (OCR) — 표, 마크다운, CSV, DOCX 무료 추출 | Imglingo"
-  description="Tesseract v5 및 OpenCV 기반 고정밀 비(非)AI OCR. 표와 서식을 마크다운, HTML, CSV, DOCX로 무료 추출하며 서버 업로드 없이 100% 안전합니다."
+  title={seo.title}
+  description={seo.description}
   currentToolId="image-to-text"
+  jsonLd={jsonLd}
 >
   <ImageToText locale="ko" />
 </Layout>

@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import QrScanner from '../../components/tools/QrScanner.astro';
+import { QR_SCANNER_SEO, getQrScannerJsonLd } from '../../i18n/seo/qrScanner';
+
+const seo = QR_SCANNER_SEO.es;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getQrScannerJsonLd('es', canonicalUrl);
 ---
 
 <Layout
   locale="es"
-  title="Escáner de Códigos QR — Archivo, Portapapeles y Cámara | Imglingo"
-  description="Escanea códigos QR al instante subiendo archivo, pegando con Ctrl+V o con cámara. Conexión Wi-Fi y vCard rápida."
+  title={seo.title}
+  description={seo.description}
   currentToolId="qr-code-scanner"
+  jsonLd={jsonLd}
 >
   <QrScanner locale="es" />
 </Layout>

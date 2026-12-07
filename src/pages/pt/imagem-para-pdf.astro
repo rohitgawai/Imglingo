@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ImageToPdf from '../../components/tools/ImageToPdf.astro';
+import { IMAGE_TO_PDF_SEO, getImageToPdfJsonLd } from '../../i18n/seo/imageToPdf';
+
+const seo = IMAGE_TO_PDF_SEO.pt;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getImageToPdfJsonLd('pt', canonicalUrl);
 ---
 
 <Layout
   locale="pt"
-  title="Imagem para PDF — Conversão 100% no Navegador | Imglingo"
-  description="Conversão de imagens para PDF com reordenação de miniaturas e predefinições A4 e Carta. Privacidade total."
+  title={seo.title}
+  description={seo.description}
   currentToolId="image-to-pdf"
+  jsonLd={jsonLd}
 >
   <ImageToPdf locale="pt" />
 </Layout>

@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import HandwritingToText from '../../components/tools/HandwritingToText.astro';
+import { HANDWRITING_TO_TEXT_SEO, getHandwritingToTextJsonLd } from '../../i18n/seo/handwritingToText';
+
+const seo = HANDWRITING_TO_TEXT_SEO.pt;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getHandwritingToTextJsonLd('pt', canonicalUrl);
 ---
 
 <Layout
   locale="pt"
-  title="Manuscrito para Texto — Filtros Adaptativos para Anotações | Imglingo"
-  description="Segmentação de linhas e filtros adaptativos para anotações de aula e recibos com autocorreção local por dicionário."
+  title={seo.title}
+  description={seo.description}
   currentToolId="handwriting-to-text"
+  jsonLd={jsonLd}
 >
   <HandwritingToText locale="pt" />
 </Layout>

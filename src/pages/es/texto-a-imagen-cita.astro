@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import TextToImageQuote from '../../components/tools/TextToImageQuote.astro';
+import { TEXT_TO_IMAGE_SEO, getTextToImageJsonLd } from '../../i18n/seo/textToImage';
+
+const seo = TEXT_TO_IMAGE_SEO.es;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getTextToImageJsonLd('es', canonicalUrl);
 ---
 
 <Layout
   locale="es"
-  title="Texto a Imagen (Creador de Citas) — Tarjetas Estéticas Ray.so | Imglingo"
-  description="Diseña tarjetas tipográficas estéticas estilo Ray.so con gradientes modernos para Twitter, Instagram y LinkedIn."
+  title={seo.title}
+  description={seo.description}
   currentToolId="text-to-image-quote"
+  jsonLd={jsonLd}
 >
   <TextToImageQuote locale="es" />
 </Layout>

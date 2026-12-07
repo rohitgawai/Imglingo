@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import InvertImage from '../../components/tools/InvertImage.astro';
+import { INVERT_IMAGE_SEO, getInvertImageJsonLd } from '../../i18n/seo/invertImage';
+
+const seo = INVERT_IMAGE_SEO.es;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getInvertImageJsonLd('es', canonicalUrl);
 ---
 
 <Layout
   locale="es"
-  title="Invertir Imagen y Binarizar — Inversión en Tiempo Real | Imglingo"
-  description="Inversión fotográfica de colores y binarización de alto contraste para OCR con envío directo en 1 clic."
+  title={seo.title}
+  description={seo.description}
   currentToolId="invert-image"
+  jsonLd={jsonLd}
 >
   <InvertImage locale="es" />
 </Layout>

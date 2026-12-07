@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import ImageTranslator from '../../components/tools/ImageTranslator.astro';
+import { IMAGE_TRANSLATOR_SEO, getImageTranslatorJsonLd } from '../../i18n/seo/imageTranslator';
+
+const seo = IMAGE_TRANSLATOR_SEO.pt;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getImageTranslatorJsonLd('pt', canonicalUrl);
 ---
 
 <Layout
   locale="pt"
-  title="Tradutor de Imagens — Inpainting Limpo e Camada Editável | Imglingo"
-  description="Traduza texto em imagens com restauração de fundo sem caixas brancas. Tradução offline e camada editável interativa."
+  title={seo.title}
+  description={seo.description}
   currentToolId="image-translator"
+  jsonLd={jsonLd}
 >
   <ImageTranslator locale="pt" />
 </Layout>

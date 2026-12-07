@@ -1,13 +1,19 @@
 ---
 import Layout from '../../layouts/Layout.astro';
 import InvertImage from '../../components/tools/InvertImage.astro';
+import { INVERT_IMAGE_SEO, getInvertImageJsonLd } from '../../i18n/seo/invertImage';
+
+const seo = INVERT_IMAGE_SEO.ko;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getInvertImageJsonLd('ko', canonicalUrl);
 ---
 
 <Layout
   locale="ko"
-  title="이미지 색상 반전 및 고대비 이진화 — 실시간 캔버스 연산 | Imglingo"
-  description="사진 네거티브 반전 및 OCR 인식률 극대화를 위한 고대비 이진화. 1클릭 OCR 즉시 연동."
+  title={seo.title}
+  description={seo.description}
   currentToolId="invert-image"
+  jsonLd={jsonLd}
 >
   <InvertImage locale="ko" />
 </Layout>
