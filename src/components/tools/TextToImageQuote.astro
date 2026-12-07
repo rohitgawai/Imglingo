@@ -2,6 +2,7 @@
 import type { SupportedLocale } from '../../i18n/tools';
 import { getToolUrl, useTranslations } from '../../i18n/utils';
 import { TEXT_TO_IMAGE_SEO } from '../../i18n/seo/textToImage';
+import { getQuoteDefaults } from '../../i18n/quoteDefaults';
 import CompactToolsStrip from '../CompactToolsStrip.astro';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 const { locale } = Astro.props;
 const t = useTranslations(locale);
 const seo = TEXT_TO_IMAGE_SEO[locale];
+const quoteDefaults = getQuoteDefaults(locale);
 const imageToTextUrl = getToolUrl('image-to-text', locale);
 ---
 
@@ -50,7 +52,7 @@ const imageToTextUrl = getToolUrl('image-to-text', locale);
             rows="3"
             class="w-full px-3 py-2 text-xs sm:text-sm bg-[#fafafa] border border-[#ebebeb] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white resize-none transition-colors leading-relaxed"
             placeholder="Type your quote or thought here..."
-          >Change the world by being yourself.</textarea>
+          >{quoteDefaults.defaultQuote}</textarea>
         </div>
 
         <div class="space-y-1">
@@ -60,7 +62,7 @@ const imageToTextUrl = getToolUrl('image-to-text', locale);
             id="quote-author"
             class="w-full h-9 px-3 text-xs sm:text-sm bg-[#fafafa] border border-[#ebebeb] rounded-xl focus:outline-none focus:ring-1 focus:ring-[#171717] focus:bg-white transition-colors"
             placeholder="e.g. Steve Jobs"
-            value="Amy Poehler"
+            value={quoteDefaults.defaultAuthor}
           />
         </div>
       </div>
@@ -298,7 +300,11 @@ const imageToTextUrl = getToolUrl('image-to-text', locale);
 </div>
 
 <script>
+  import { getQuoteDefaults } from '../../i18n/quoteDefaults';
+
   function initQuoteGenerator() {
+    const appEl = document.getElementById('quote-app');
+    const quoteDefaults = getQuoteDefaults(appEl?.getAttribute('data-locale'));
     const canvas = document.getElementById('quote-canvas') as HTMLCanvasElement;
     const textInput = document.getElementById('quote-text') as HTMLTextAreaElement;
     const authorInput = document.getElementById('quote-author') as HTMLInputElement;
@@ -317,14 +323,7 @@ const imageToTextUrl = getToolUrl('image-to-text', locale);
     let currentGrad = 'ocean';
     let currentRatio = '1:1';
 
-    const sampleQuotes = [
-      { text: "Change the world by being yourself.", author: "Amy Poehler" },
-      { text: "Simplicity is prerequisite for reliability.", author: "Edsger W. Dijkstra" },
-      { text: "We see things they will never see.", author: "Oasis" },
-      { text: "Make it work, make it right, make it fast.", author: "Kent Beck" },
-      { text: "Focus is saying no to 1,000 other good ideas.", author: "Steve Jobs" },
-      { text: "Choose to be optimistic, it feels better.", author: "Dalai Lama" }
-    ];
+    const sampleQuotes = quoteDefaults.samples;
 
     randomBtn?.addEventListener('click', () => {
       const pick = sampleQuotes[Math.floor(Math.random() * sampleQuotes.length)];
@@ -334,8 +333,8 @@ const imageToTextUrl = getToolUrl('image-to-text', locale);
     });
 
     resetBtn?.addEventListener('click', () => {
-      if (textInput) textInput.value = 'Change the world by being yourself.';
-      if (authorInput) authorInput.value = 'Amy Poehler';
+      if (textInput) textInput.value = quoteDefaults.defaultQuote;
+      if (authorInput) authorInput.value = quoteDefaults.defaultAuthor;
       if (fontSlider) {
         fontSlider.value = '80';
         if (fontVal) fontVal.textContent = '80px';
@@ -563,7 +562,7 @@ const imageToTextUrl = getToolUrl('image-to-text', locale);
 
       const paddingX = Math.round(cardW * 0.1);
       const maxTextWidth = cardW - paddingX * 2;
-      const text = textInput.value || 'Type your quote here...';
+      const text = textInput.value || quoteDefaults.emptyFallback;
       const lines = wrapText(ctx, `“${text}”`, maxTextWidth);
 
       const lineHeight = fontSize * 1.35;
