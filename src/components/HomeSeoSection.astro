@@ -1,0 +1,56 @@
+---
+import type { SupportedLocale } from '../i18n/tools';
+import { HOME_SEO } from '../i18n/seo/home';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const seo = HOME_SEO[locale];
+---
+
+<section class="py-14 md:py-16 max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-14" aria-label={seo.pillarsTitle}>
+  <!-- 3 Architecture Pillars -->
+  <div>
+    <div class="text-center max-w-2xl mx-auto mb-8">
+      <h2 class="heading-lg text-[#171717] mb-2">{seo.pillarsTitle}</h2>
+      <p class="text-xs sm:text-sm text-[#4d4d4d]">{seo.pillarsSubtitle}</p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {seo.pillars.map((pillar) => (
+        <div class="hairline-card p-5 bg-white rounded-xl border border-[#ebebeb]">
+          <h3 class="text-sm font-semibold text-[#171717] mb-2">{pillar.title}</h3>
+          <p class="text-xs sm:text-sm text-[#4d4d4d] leading-relaxed">{pillar.desc}</p>
+        </div>
+      ))}
+    </div>
+  </div>
+
+  <!-- FAQ Accordion -->
+  <div class="max-w-3xl mx-auto">
+    <div class="text-center mb-6">
+      <h2 class="heading-lg text-[#171717] mb-2">{seo.faqTitle}</h2>
+      <p class="text-xs sm:text-sm text-[#4d4d4d]">{seo.faqSubtitle}</p>
+    </div>
+
+    <div class="space-y-2.5">
+      {seo.faqs.map((faq) => (
+        <details class="group hairline-card bg-white rounded-xl border border-[#ebebeb] overflow-hidden">
+          <summary class="flex items-center justify-between gap-4 p-4 cursor-pointer list-none text-xs sm:text-sm font-semibold text-[#171717] hover:bg-[#fafafa] transition-colors">
+            <span>{faq.question}</span>
+            <span class="shrink-0 text-[#8f8f8f] group-open:rotate-180 transition-transform">
+              <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </span>
+          </summary>
+          <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[#4d4d4d] leading-relaxed border-t border-[#f5f5f5]">
+            {faq.answer}
+          </div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>

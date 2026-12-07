@@ -1,28 +1,33 @@
 ---
 import type { SupportedLocale } from '../i18n/tools';
-import { useTranslations } from '../i18n/utils';
+import { HOME_SEO } from '../i18n/seo/home';
 
 interface Props {
   locale: SupportedLocale;
 }
 
 const { locale } = Astro.props;
-const t = useTranslations(locale);
+const seo = HOME_SEO[locale].hero;
 ---
 
 <section class="pt-10 pb-6 md:pt-14 md:pb-8">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-800 text-[11px] font-mono mb-4">
+      <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+      {seo.badge}
+    </div>
+
     <h1 class="text-3xl sm:text-4xl lg:text-[2.75rem] font-semibold tracking-tight leading-[1.12] text-[#171717] max-w-3xl mx-auto mb-3">
-      Fast, private image and document tools
+      {seo.h1}
     </h1>
 
     <p class="text-sm sm:text-base text-[#4d4d4d] max-w-xl mx-auto mb-6 leading-relaxed">
-      Extract text, translate images, build PDFs, and create QR codes directly in your browser.
+      {seo.subtitle}
     </p>
 
     <!-- Clean Search Input -->
     <div class="relative max-w-md mx-auto">
-      <label for="tool-catalog-search" class="sr-only">{t('searchPlaceholder')}</label>
+      <label for="tool-catalog-search" class="sr-only">{seo.searchPlaceholder}</label>
       <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3.5">
         <svg class="w-4 h-4 text-[#8f8f8f]" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
@@ -31,7 +36,7 @@ const t = useTranslations(locale);
       <input
         id="tool-catalog-search"
         type="search"
-        placeholder="Search tools (OCR, PDF, QR, Translate...)"
+        placeholder={seo.searchPlaceholder}
         class="w-full h-11 pl-10 pr-4 rounded-lg bg-white border border-[#ebebeb] text-sm text-[#171717] placeholder-[#8f8f8f] focus:outline-none focus:border-[#171717] transition-colors"
         autocomplete="off"
       />

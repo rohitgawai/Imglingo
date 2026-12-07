@@ -1,19 +1,21 @@
 ---
 import type { SupportedLocale } from '../i18n/tools';
+import { HOME_SEO } from '../i18n/seo/home';
 
 interface Props {
   locale: SupportedLocale;
 }
 
 const { locale } = Astro.props;
+const comparison = HOME_SEO[locale].comparison;
 ---
 
 <section id="why-non-ai" class="py-14 md:py-20 bg-[#ffffff] border-t border-b border-[#ebebeb]">
   <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8">
     <div class="text-center max-w-2xl mx-auto mb-10">
-      <h2 class="heading-lg text-[#171717] mb-2">Built to run in your browser</h2>
+      <h2 class="heading-lg text-[#171717] mb-2">{comparison.title}</h2>
       <p class="text-sm text-[#4d4d4d]">
-        Everything processes locally on your device—no file uploads, no account walls, and no usage limits.
+        {comparison.subtitle}
       </p>
     </div>
 
@@ -21,32 +23,21 @@ const { locale } = Astro.props;
       <table class="w-full text-left text-xs sm:text-sm border-collapse">
         <thead>
           <tr class="border-b border-[#ebebeb] text-[#8f8f8f] font-mono text-[11px] uppercase tracking-wider">
-            <th class="py-3 px-4">Feature</th>
-            <th class="py-3 px-4 text-[#8f8f8f]">Typical Online Tools</th>
-            <th class="py-3 px-4 text-[#171717] font-semibold bg-[#fafafa] rounded-t-lg">Imglingo</th>
+            <th class="py-3 px-4">{comparison.headers.feature}</th>
+            <th class="py-3 px-4 text-[#8f8f8f]">{comparison.headers.competitors}</th>
+            <th class="py-3 px-4 text-[#171717] font-semibold bg-[#fafafa] rounded-t-lg">{comparison.headers.imglingo}</th>
           </tr>
         </thead>
         <tbody class="divide-y divide-[#ebebeb] text-[#4d4d4d]">
-          <tr>
-            <td class="py-3.5 px-4 font-medium text-[#171717]">File Privacy</td>
-            <td class="py-3.5 px-4 text-[#8f8f8f]">Uploaded to remote servers</td>
-            <td class="py-3.5 px-4 font-medium text-emerald-700 bg-[#fafafa]">Processed locally in browser</td>
-          </tr>
-          <tr>
-            <td class="py-3.5 px-4 font-medium text-[#171717]">Table & Document Exports</td>
-            <td class="py-3.5 px-4 text-[#8f8f8f]">Paid tier required</td>
-            <td class="py-3.5 px-4 font-medium text-emerald-700 bg-[#fafafa]">Free Markdown, HTML, CSV, DOCX</td>
-          </tr>
-          <tr>
-            <td class="py-3.5 px-4 font-medium text-[#171717]">QR Codes</td>
-            <td class="py-3.5 px-4 text-[#8f8f8f]">Dynamic redirects that can expire</td>
-            <td class="py-3.5 px-4 font-medium text-emerald-700 bg-[#fafafa]">Static codes that never expire</td>
-          </tr>
-          <tr>
-            <td class="py-3.5 px-4 font-medium text-[#171717]">Account & Limits</td>
-            <td class="py-3.5 px-4 text-[#8f8f8f]">Daily caps or sign-up prompts</td>
-            <td class="py-3.5 px-4 font-medium text-emerald-700 bg-[#fafafa] rounded-b-lg">No sign-up, no limits</td>
-          </tr>
+          {comparison.rows.map((row, idx) => (
+            <tr>
+              <td class="py-3.5 px-4 font-medium text-[#171717]">{row.feature}</td>
+              <td class="py-3.5 px-4 text-[#8f8f8f]">{row.competitors}</td>
+              <td class={`py-3.5 px-4 font-medium text-emerald-700 bg-[#fafafa] ${idx === comparison.rows.length - 1 ? 'rounded-b-lg' : ''}`}>
+                {row.imglingo}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
     </div>

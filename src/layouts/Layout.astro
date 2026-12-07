@@ -12,6 +12,7 @@ interface Props {
   description?: string;
   locale?: SupportedLocale;
   currentToolId?: string;
+  canonicalUrl?: string;
   jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
@@ -20,6 +21,7 @@ const {
   description = 'Free, private, zero-server-cost visual and document tools. Image to text OCR, static lifetime QR codes, inpainting translator, and more.',
   locale = 'en',
   currentToolId,
+  canonicalUrl: customCanonicalUrl,
   jsonLd,
 } = Astro.props;
 
@@ -31,7 +33,8 @@ const ogLocaleMap: Record<SupportedLocale, string> = {
 };
 
 const t = useTranslations(locale);
-const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const canonicalUrl = customCanonicalUrl ?? new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const ogImageUrl = 'https://imglingo.com/web-app-manifest-512x512.png';
 ---
 
 <!doctype html>
@@ -49,10 +52,12 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
 
     <!-- Light Theme Only -->
     <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#fafafa" />
 
     <!-- SEO Meta Tags -->
     <title>{title}</title>
     <meta name="description" content={description} />
+    <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
     <link rel="canonical" href={canonicalUrl} />
 
     <!-- Multilingual Hreflang Tags for Global SEO -->
@@ -65,13 +70,21 @@ const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
     <!-- Open Graph / Social Cards -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content={ogLocaleMap[locale]} />
+    {supportedLocales
+      .filter((loc) => loc !== locale)
+      .map((loc) => <meta property="og:locale:alternate" content={ogLocaleMap[loc]} />)}
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:site_name" content="Imglingo" />
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
 
     {jsonLd && (
       <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />

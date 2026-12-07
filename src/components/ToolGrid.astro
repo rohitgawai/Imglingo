@@ -2,6 +2,7 @@
 import type { SupportedLocale } from '../i18n/tools';
 import { getToolsForLocale } from '../i18n/tools';
 import { getToolUrl } from '../i18n/utils';
+import { HOME_SEO } from '../i18n/seo/home';
 
 interface Props {
   locale: SupportedLocale;
@@ -9,6 +10,7 @@ interface Props {
 
 const { locale } = Astro.props;
 const tools = getToolsForLocale(locale);
+const categories = HOME_SEO[locale].categories;
 
 const TOOL_VISUALS: Record<string, { bg: string; iconPath: string }> = {
   'image-to-text': {
@@ -59,28 +61,28 @@ function getDisplayCategory(toolId: string, originalCategory: string) {
       class="filter-pill active px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#171717] bg-[#171717] text-white transition-all cursor-pointer"
       data-category="all"
     >
-      All
+      {categories.all}
     </button>
     <button
       type="button"
       class="filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer"
       data-category="vision"
     >
-      Image & Text Tools
+      {categories.vision}
     </button>
     <button
       type="button"
       class="filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer"
       data-category="document"
     >
-      PDF & Quote Tools
+      {categories.document}
     </button>
     <button
       type="button"
       class="filter-pill px-4 py-1.5 rounded-full text-xs sm:text-sm font-medium border border-[#ebebeb] bg-white text-[#4d4d4d] hover:border-[#171717] transition-all cursor-pointer"
       data-category="utility"
     >
-      QR & Color Tools
+      {categories.utility}
     </button>
   </div>
 
@@ -136,7 +138,11 @@ function getDisplayCategory(toolId: string, originalCategory: string) {
     const emptyState = document.getElementById('catalog-empty-state');
 
     let activeCategory = 'all';
-    let searchQuery = '';
+    const initialQuery = new URLSearchParams(window.location.search).get('q') || '';
+    let searchQuery = initialQuery;
+    if (searchInput && initialQuery) {
+      searchInput.value = initialQuery;
+    }
 
     function applyFilters() {
       const q = searchQuery.trim().toLowerCase();

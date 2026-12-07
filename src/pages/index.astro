@@ -1,17 +1,25 @@
 ---
-// In Astro with prefixDefaultLocale: true & redirectToDefaultLocale: true,
-// the root index automatically handles default locale redirection.
+import Layout from '../layouts/Layout.astro';
+import Hero from '../components/Hero.astro';
+import ToolGrid from '../components/ToolGrid.astro';
+import ComparisonSection from '../components/ComparisonSection.astro';
+import HomeSeoSection from '../components/HomeSeoSection.astro';
+import { HOME_SEO, getHomeJsonLd } from '../i18n/seo/home';
+
+const seo = HOME_SEO.en;
+const canonicalUrl = 'https://imglingo.com/';
+const jsonLd = getHomeJsonLd('en', canonicalUrl);
 ---
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta http-equiv="refresh" content="0;url=/en/" />
-    <title>Redirecting to Imglingo...</title>
-    <link rel="canonical" href="https://imglingo.com/en/" />
-  </head>
-  <body class="bg-[#fafafa] flex items-center justify-center min-h-screen text-xs font-mono text-[#8f8f8f]">
-    <p>Redirecting to <a href="/en/" class="text-[#0070f3] underline">Imglingo English</a>...</p>
-  </body>
-</html>
+<Layout
+  locale="en"
+  title={seo.title}
+  description={seo.description}
+  canonicalUrl={canonicalUrl}
+  jsonLd={jsonLd}
+>
+  <Hero locale="en" />
+  <ToolGrid locale="en" />
+  <ComparisonSection locale="en" />
+  <HomeSeoSection locale="en" />
+</Layout>

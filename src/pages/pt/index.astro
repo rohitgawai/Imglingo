@@ -3,14 +3,22 @@ import Layout from '../../layouts/Layout.astro';
 import Hero from '../../components/Hero.astro';
 import ToolGrid from '../../components/ToolGrid.astro';
 import ComparisonSection from '../../components/ComparisonSection.astro';
+import HomeSeoSection from '../../components/HomeSeoSection.astro';
+import { HOME_SEO, getHomeJsonLd } from '../../i18n/seo/home';
+
+const seo = HOME_SEO.pt;
+const canonicalUrl = new URL(Astro.url.pathname, 'https://imglingo.com').href;
+const jsonLd = getHomeJsonLd('pt', canonicalUrl);
 ---
 
 <Layout
   locale="pt"
-  title="Imglingo — Ferramentas Visuais e Documentais 100% Sem IA de Alto Desempenho"
-  description="Ferramentas em WebAssembly com zero custos de servidor, privacidade total, sem assinaturas nem paywalls enganosos."
+  title={seo.title}
+  description={seo.description}
+  jsonLd={jsonLd}
 >
   <Hero locale="pt" />
   <ToolGrid locale="pt" />
   <ComparisonSection locale="pt" />
+  <HomeSeoSection locale="pt" />
 </Layout>

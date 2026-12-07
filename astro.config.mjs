@@ -10,7 +10,7 @@ export default defineConfig({
     locales: ['en', 'es', 'pt', 'ko'],
     routing: {
       prefixDefaultLocale: true,
-      redirectToDefaultLocale: true,
+      redirectToDefaultLocale: false,
     },
   },
   devToolbar: {
