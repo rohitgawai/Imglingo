@@ -1,0 +1,35 @@
+---
+import Layout from '../layouts/Layout.astro';
+---
+
+<Layout
+  locale="en"
+  title="500 — Server Error | Imglingo"
+  description="An unexpected error occurred while loading this page on Imglingo."
+  noindex={true}
+>
+  <section class="py-20 md:py-28 max-w-2xl mx-auto px-4 sm:px-6 text-center">
+    <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white border border-[#ebebeb] text-xs font-mono text-[#8f8f8f] mb-6">
+      ERROR 500
+    </div>
+    <h1 class="heading-lg text-[#171717] mb-3">Something went wrong</h1>
+    <p class="text-sm sm:text-base text-[#4d4d4d] leading-relaxed mb-8">
+      We encountered an unexpected error while rendering this page. Please refresh your browser or return to the Imglingo home page.
+    </p>
+
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a
+        href="/en/"
+        class="px-5 py-2.5 rounded-lg bg-[#171717] text-white text-sm font-medium hover:bg-[#2e2e2e] transition-colors"
+      >
+        Return to Home
+      </a>
+      <a
+        href="/en/contact-us/"
+        class="px-5 py-2.5 rounded-lg bg-white border border-[#d4d4d4] text-[#171717] text-sm font-medium hover:bg-[#fafafa] transition-colors"
+      >
+        Report Issue
+      </a>
+    </div>
+  </section>
+</Layout>

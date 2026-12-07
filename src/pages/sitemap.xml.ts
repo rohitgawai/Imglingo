@@ -4,6 +4,7 @@ import { ALL_INFO_PAGE_IDS, getInfoPageUrl } from '../i18n/infoPages';
 import { getToolUrl, supportedLocales } from '../i18n/utils';
 
 const SITE = 'https://imglingo.com';
+const LASTMOD = new Date().toISOString().slice(0, 10);
 
 function buildAlternates(links: { hreflang: string; href: string }[]): string {
   return links
@@ -28,6 +29,7 @@ export const GET: APIRoute = () => {
   // Root home page
   urls.push(`  <url>
     <loc>${SITE}/</loc>
+    <lastmod>${LASTMOD}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
 ${buildAlternates(homeAlternates)}
@@ -37,6 +39,7 @@ ${buildAlternates(homeAlternates)}
   for (const loc of supportedLocales) {
     urls.push(`  <url>
     <loc>${SITE}/${loc}/</loc>
+    <lastmod>${LASTMOD}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
 ${buildAlternates(homeAlternates)}
@@ -60,6 +63,7 @@ ${buildAlternates(homeAlternates)}
       const locUrl = new URL(getToolUrl(toolId, loc), SITE).href;
       urls.push(`  <url>
     <loc>${locUrl}</loc>
+    <lastmod>${LASTMOD}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
 ${buildAlternates(toolAlternates)}
@@ -86,6 +90,7 @@ ${buildAlternates(toolAlternates)}
       const locUrl = new URL(getInfoPageUrl(pageId, loc), SITE).href;
       urls.push(`  <url>
     <loc>${locUrl}</loc>
+    <lastmod>${LASTMOD}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${priority}</priority>
 ${buildAlternates(pageAlternates)}

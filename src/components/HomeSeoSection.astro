@@ -28,6 +28,21 @@ const seo = HOME_SEO[locale];
     </div>
   </div>
 
+  <!-- 600-Word Editorial SEO Guide -->
+  <article class="hairline-card bg-white rounded-xl border border-[#ebebeb] p-6 sm:p-8 md:p-10 space-y-6">
+    <h2 class="heading-lg text-[#171717]">{seo.editorialTitle}</h2>
+    <div class="space-y-6">
+      {seo.editorialBlocks.map((block) => (
+        <div class="space-y-2.5">
+          <h3 class="heading-md text-[#171717]">{block.heading}</h3>
+          {block.paragraphs.map((p) => (
+            <p class="text-sm text-[#4d4d4d] leading-relaxed">{p}</p>
+          ))}
+        </div>
+      ))}
+    </div>
+  </article>
+
   <!-- FAQ Accordion -->
   <div class="max-w-3xl mx-auto">
     <div class="text-center mb-6">
