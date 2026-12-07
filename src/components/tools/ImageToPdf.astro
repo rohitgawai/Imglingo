@@ -423,6 +423,9 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
     </div>
   </div>
 
+  <!-- Compact Other Free Tools Strip -->
+  <CompactToolsStrip locale={locale} currentToolId="image-to-pdf" />
+
   <!-- SEO Content: How-To, Comparison vs Server-Based PDF Sites & FAQ -->
   <section class="mt-16 pt-12 border-t border-[#ebebeb] space-y-14" aria-label="About Image to PDF Converter">
     <!-- 3-Step How-To -->
@@ -507,8 +510,6 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
       </div>
     </div>
   </section>
-
-  <CompactToolsStrip locale={locale} currentToolId="image-to-pdf" />
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>

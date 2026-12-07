@@ -196,6 +196,9 @@ const qrGeneratorUrl = getToolUrl('qr-code-generator', locale);
     </div>
   </div>
 
+  <!-- Compact Other Free Tools Strip -->
+  <CompactToolsStrip locale={locale} currentToolId="qr-code-scanner" />
+
   <!-- SEO Content: How-To, Comparison vs Basic Camera-Only Scanners & FAQ -->
   <section class="mt-16 pt-12 border-t border-[#ebebeb] space-y-14" aria-label="About QR Code Scanner">
     <!-- 3-Step How-To -->
@@ -280,8 +283,6 @@ const qrGeneratorUrl = getToolUrl('qr-code-generator', locale);
       </div>
     </div>
   </section>
-
-  <CompactToolsStrip locale={locale} currentToolId="qr-code-scanner" />
 </div>
 
 <script>

@@ -347,6 +347,9 @@ const handwritingToolUrl = getToolUrl('handwriting-to-text', locale);
     </div>
   </div>
 
+  <!-- Compact Other Free Tools Strip -->
+  <CompactToolsStrip locale={locale} currentToolId="image-to-text" />
+
   <!-- SEO Content: How-To, Comparison vs Freemium OCR & FAQ -->
   <section class="mt-16 pt-12 border-t border-[#ebebeb] space-y-14" aria-label="About Image to Text Converter">
     <!-- 3-Step How-To -->
@@ -435,9 +438,6 @@ const handwritingToolUrl = getToolUrl('handwriting-to-text', locale);
       </div>
     </div>
   </section>
-
-  <!-- Compact Other Free Tools Strip -->
-  <CompactToolsStrip locale={locale} currentToolId="image-to-text" />
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>

@@ -222,6 +222,9 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
     </div>
   </div>
 
+  <!-- Compact Other Free Tools Strip -->
+  <CompactToolsStrip locale={locale} currentToolId="handwriting-to-text" />
+
   <!-- SEO Content: How-To, Comparison vs Paid Transcription Platforms & FAQ -->
   <section class="mt-16 pt-12 border-t border-[#ebebeb] space-y-14" aria-label="About Handwriting to Text Converter">
     <!-- 3-Step How-To -->
@@ -306,9 +309,6 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
       </div>
     </div>
   </section>
-
-  <!-- Compact Eye-Catching Tools Strip at Bottom -->
-  <CompactToolsStrip locale={locale} currentToolId="handwriting-to-text" />
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>

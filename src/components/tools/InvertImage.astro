@@ -349,7 +349,9 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
     </div>
   </div>
 
-  <!-- Compact Tools Strip at Bottom -->
+  <!-- Compact Other Free Tools Strip -->
+  <CompactToolsStrip locale={locale} currentToolId="invert-image" />
+
   <!-- SEO Content: How-To, Comparison vs Legacy Color Inverters & FAQ -->
   <section class="mt-16 pt-12 border-t border-[#ebebeb] space-y-14" aria-label="About Invert Image Colors">
     <!-- 3-Step How-To -->
@@ -434,8 +436,6 @@ const ocrToolUrl = getToolUrl('image-to-text', locale);
       </div>
     </div>
   </section>
-
-  <CompactToolsStrip locale={locale} currentToolId="invert-image" />
 </div>
 
 <script>
