@@ -1,0 +1,403 @@
+---
+import type { SupportedLocale } from '../i18n/tools';
+import {
+  ALL_INFO_PAGE_IDS,
+  INFO_PAGES_CONFIG,
+  getInfoPageUrl,
+} from '../i18n/infoPages';
+import { getInfoContent } from '../i18n/infoContent';
+
+interface Props {
+  locale: SupportedLocale;
+}
+
+const { locale } = Astro.props;
+const meta = INFO_PAGES_CONFIG.contact[locale];
+const content = getInfoContent(locale);
+const contact = content.contact;
+const siblingPages = ALL_INFO_PAGE_IDS.filter((id) => id !== 'contact');
+---
+
+<article class="py-10 md:py-14 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#8f8f8f] flex items-center gap-2">
+    <a href={`/${locale}/`} class="hover:text-[#171717] transition-colors">
+      {content.homeBreadcrumb}
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-[#171717] font-medium">{meta.navLabel}</span>
+  </nav>
+
+  <!-- Header -->
+  <header class="mb-8 pb-8 border-b border-[#ebebeb]">
+    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white border border-[#ebebeb] text-[11px] font-mono uppercase tracking-wider text-[#4d4d4d] mb-4">
+      {meta.eyebrow}
+    </div>
+    <h1 class="heading-lg text-[#171717] mb-3">{meta.h1}</h1>
+    <p class="text-sm sm:text-base text-[#4d4d4d] leading-relaxed max-w-3xl">
+      {meta.subtitle}
+    </p>
+  </header>
+
+  <div class="space-y-8">
+    <!-- Intro Section -->
+    {contact.introSections.map((section) => (
+      <section class="hairline-card bg-white rounded-xl border border-[#ebebeb] p-6 sm:p-8 space-y-3">
+        <h2 class="heading-md text-[#171717]">{section.heading}</h2>
+        {section.paragraphs.map((p) => (
+          <p class="text-sm text-[#4d4d4d] leading-relaxed">{p}</p>
+        ))}
+      </section>
+    ))}
+
+    <!-- Direct Email Channels -->
+    <section class="grid grid-cols-1 md:grid-cols-2 gap-4">
+      {contact.channels.map((channel) => (
+        <div class="hairline-card bg-white rounded-xl border border-[#ebebeb] p-6 space-y-2">
+          <div class="font-mono text-xs uppercase tracking-wider text-[#8f8f8f]">
+            {channel.label}
+          </div>
+          <a
+            href={`mailto:${channel.email}`}
+            class="inline-block text-base font-semibold text-[#0070f3] hover:underline break-all"
+          >
+            {channel.email}
+          </a>
+          <p class="text-xs sm:text-sm text-[#4d4d4d] leading-relaxed">
+            {channel.description}
+          </p>
+        </div>
+      ))}
+    </section>
+
+    <!-- Accessible Contact Form -->
+    <section class="hairline-card bg-white rounded-xl border border-[#ebebeb] p-6 sm:p-8">
+      <h2 id="contact-form-heading" class="heading-md text-[#171717] mb-1">
+        {contact.form.heading}
+      </h2>
+      <p class="text-xs sm:text-sm text-[#4d4d4d] mb-2">{contact.form.subtitle}</p>
+      <p class="text-xs text-[#8f8f8f] mb-6">{contact.form.requiredNote}</p>
+
+      <form
+        id="imglingo-contact-form"
+        aria-labelledby="contact-form-heading"
+        class="space-y-5"
+        novalidate
+      >
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+          <!-- Name -->
+          <div class="flex flex-col gap-1.5">
+            <label for="contact-name" class="text-xs font-medium text-[#171717]">
+              {contact.form.nameLabel} <span aria-hidden="true" class="text-[#ee0000]">*</span>
+            </label>
+            <input
+              type="text"
+              id="contact-name"
+              name="name"
+              autocomplete="name"
+              enterkeyhint="next"
+              placeholder={contact.form.namePlaceholder}
+              required
+              minlength="2"
+              data-error="contact-name-error"
+              class="contact-input w-full min-h-[48px] px-3.5 py-2.5 text-base bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-[#171717] placeholder:text-[#a1a1a1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f3]"
+            />
+            <p id="contact-name-error" class="field-error hidden text-xs text-[#ee0000]">
+              {contact.form.errors.nameRequired}
+            </p>
+          </div>
+
+          <!-- Email -->
+          <div class="flex flex-col gap-1.5">
+            <label for="contact-email" class="text-xs font-medium text-[#171717]">
+              {contact.form.emailLabel} <span aria-hidden="true" class="text-[#ee0000]">*</span>
+            </label>
+            <input
+              type="email"
+              id="contact-email"
+              name="email"
+              autocomplete="email"
+              autocorrect="off"
+              autocapitalize="none"
+              spellcheck="false"
+              enterkeyhint="next"
+              placeholder={contact.form.emailPlaceholder}
+              required
+              data-error="contact-email-error"
+              class="contact-input w-full min-h-[48px] px-3.5 py-2.5 text-base bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-[#171717] placeholder:text-[#a1a1a1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f3]"
+            />
+            <p id="contact-email-error" class="field-error hidden text-xs text-[#ee0000]">
+              {contact.form.errors.emailInvalid}
+            </p>
+          </div>
+        </div>
+
+        <!-- Topic -->
+        <div class="flex flex-col gap-1.5">
+          <label for="contact-topic" class="text-xs font-medium text-[#171717]">
+            {contact.form.topicLabel}
+          </label>
+          <select
+            id="contact-topic"
+            name="topic"
+            class="contact-input w-full min-h-[48px] px-3.5 py-2.5 text-base bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-[#171717] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f3]"
+          >
+            {contact.form.topics.map((topic) => (
+              <option value={topic.value}>{topic.label}</option>
+            ))}
+          </select>
+        </div>
+
+        <!-- Message -->
+        <div class="flex flex-col gap-1.5">
+          <label for="contact-message" class="text-xs font-medium text-[#171717]">
+            {contact.form.messageLabel} <span aria-hidden="true" class="text-[#ee0000]">*</span>
+          </label>
+          <textarea
+            id="contact-message"
+            name="message"
+            rows="5"
+            required
+            minlength="10"
+            placeholder={contact.form.messagePlaceholder}
+            data-error="contact-message-error"
+            class="contact-input w-full min-h-[120px] px-3.5 py-2.5 text-base bg-[#fafafa] border border-[#d4d4d4] rounded-lg text-[#171717] placeholder:text-[#a1a1a1] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0070f3] resize-y"
+          ></textarea>
+          <p id="contact-message-error" class="field-error hidden text-xs text-[#ee0000]">
+            {contact.form.errors.messageTooShort}
+          </p>
+        </div>
+
+        <!-- Actions -->
+        <div class="flex flex-wrap items-center gap-3 pt-1">
+          <button
+            type="submit"
+            class="min-h-[48px] px-5 py-2.5 rounded-lg bg-[#171717] text-white text-sm font-medium hover:bg-[#2e2e2e] transition-colors cursor-pointer"
+          >
+            {contact.form.submitLabel}
+          </button>
+          <button
+            type="button"
+            id="contact-copy-btn"
+            class="min-h-[48px] px-4 py-2.5 rounded-lg bg-white border border-[#d4d4d4] text-[#171717] text-sm font-medium hover:bg-[#fafafa] transition-colors cursor-pointer"
+          >
+            {contact.form.copyFallbackLabel}
+          </button>
+          <span
+            id="contact-copy-status"
+            class="hidden text-xs font-medium text-[#0070f3]"
+            role="status"
+          >
+            {contact.form.copiedFeedback}
+          </span>
+        </div>
+
+        <!-- Success Banner -->
+        <div
+          id="contact-success-banner"
+          class="hidden p-4 rounded-lg bg-[#fafafa] border border-[#0070f3]/30 space-y-1"
+          role="status"
+        >
+          <div class="text-sm font-semibold text-[#171717]">{contact.form.successTitle}</div>
+          <p class="text-xs sm:text-sm text-[#4d4d4d] leading-relaxed">{contact.form.successBody}</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- Contact FAQ -->
+    <section class="pt-4">
+      <h2 class="heading-md text-[#171717] mb-4">{contact.faqHeading}</h2>
+      <div class="space-y-2.5">
+        {contact.faqs.map((faq) => (
+          <details class="group hairline-card bg-white rounded-xl border border-[#ebebeb] overflow-hidden">
+            <summary class="flex items-center justify-between gap-4 p-4 cursor-pointer list-none text-xs sm:text-sm font-semibold text-[#171717] hover:bg-[#fafafa] transition-colors">
+              <span>{faq.question}</span>
+              <span class="shrink-0 text-[#8f8f8f] group-open:rotate-180 transition-transform">
+                <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+              </span>
+            </summary>
+            <div class="px-4 pb-4 pt-1 text-xs sm:text-sm text-[#4d4d4d] leading-relaxed border-t border-[#f5f5f5]">
+              {faq.answer}
+            </div>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+
+  <!-- Related Legal & Info Links -->
+  <aside class="mt-12 pt-8 border-t border-[#ebebeb]">
+    <h2 class="font-mono text-xs uppercase tracking-wider text-[#8f8f8f] mb-4">
+      {content.relatedPagesTitle}
+    </h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+      {siblingPages.map((id) => {
+        const siblingMeta = INFO_PAGES_CONFIG[id][locale];
+        return (
+          <a
+            href={getInfoPageUrl(id, locale)}
+            class="px-3.5 py-2.5 rounded-lg bg-white border border-[#ebebeb] text-xs font-medium text-[#4d4d4d] hover:text-[#171717] hover:border-[#d4d4d4] transition-colors text-center"
+          >
+            {siblingMeta.navLabel}
+          </a>
+        );
+      })}
+    </div>
+  </aside>
+</article>
+
+<style>
+  .contact-input:user-invalid {
+    border-color: #ee0000;
+  }
+
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+</style>
+
+<script>
+  const form = document.getElementById('imglingo-contact-form') as HTMLFormElement | null;
+  const copyBtn = document.getElementById('contact-copy-btn') as HTMLButtonElement | null;
+  const copyStatus = document.getElementById('contact-copy-status') as HTMLElement | null;
+  const successBanner = document.getElementById('contact-success-banner') as HTMLElement | null;
+
+  if (form) {
+    const announcer = document.createElement('div');
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.classList.add('visually-hidden');
+    document.body.append(announcer);
+
+    let announceTimer: number | undefined;
+    const flagged = new WeakSet<Element>();
+    const announced = new WeakSet<Element>();
+
+    const toggleErrorDisplay = (el: HTMLElement, shown: boolean) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const errorEl = document.getElementById(errorId);
+      if (errorEl) {
+        errorEl.classList.toggle('hidden', !shown);
+      }
+      const ids = (el.getAttribute('aria-describedby') || '')
+        .split(/\s+/)
+        .filter((id) => id && id !== errorId);
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    const announceError = (el: HTMLInputElement | HTMLTextAreaElement) => {
+      const errorId = el.dataset.error;
+      if (!errorId) return;
+      const errorEl = document.getElementById(errorId);
+      if (!errorEl) return;
+      const labelText = el.labels?.[0]?.textContent?.replace('*', '').trim() ?? '';
+      clearTimeout(announceTimer);
+      announcer.textContent = '';
+      announceTimer = window.setTimeout(() => {
+        announcer.textContent = `${labelText ? `${labelText}: ` : ''}${errorEl.textContent?.trim() ?? ''}`;
+      }, 400);
+    };
+
+    const syncAria = (el: EventTarget | null, announce = false) => {
+      if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement)) {
+        return;
+      }
+      const invalid = el.matches(':user-invalid') || (flagged.has(el) && !el.checkValidity());
+      if (invalid) {
+        if (announce && !announced.has(el) && !(el instanceof HTMLSelectElement)) {
+          announceError(el);
+          announced.add(el);
+        }
+        el.setAttribute('aria-invalid', 'true');
+        toggleErrorDisplay(el, true);
+        flagged.add(el);
+      } else {
+        el.setAttribute('aria-invalid', 'false');
+        toggleErrorDisplay(el, false);
+        flagged.delete(el);
+        announced.delete(el);
+      }
+    };
+
+    form.querySelectorAll('input, select, textarea').forEach((el) => {
+      el.setAttribute('aria-invalid', 'false');
+    });
+
+    form.addEventListener('blur', (e) => syncAria(e.target, true), true);
+    form.addEventListener('input', (e) => {
+      const target = e.target;
+      if (target instanceof HTMLElement && target.getAttribute('aria-invalid') === 'true') {
+        syncAria(target, false);
+      }
+    });
+
+    const buildMailPayload = () => {
+      const name = (document.getElementById('contact-name') as HTMLInputElement).value.trim();
+      const email = (document.getElementById('contact-email') as HTMLInputElement).value.trim();
+      const topicSelect = document.getElementById('contact-topic') as HTMLSelectElement;
+      const topicLabel = topicSelect.options[topicSelect.selectedIndex]?.text ?? topicSelect.value;
+      const message = (document.getElementById('contact-message') as HTMLTextAreaElement).value.trim();
+      const recipient = topicSelect.value === 'privacy' ? 'privacy@imglingo.com' : 'support@imglingo.com';
+      const subject = `[Imglingo] ${topicLabel} - ${name || 'User'}`;
+      const body = `Name: ${name}\nEmail: ${email}\nTopic: ${topicLabel}\n\nMessage:\n${message}`;
+      return { recipient, subject, body };
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fields = Array.from(form.querySelectorAll('input, textarea')) as (
+        | HTMLInputElement
+        | HTMLTextAreaElement
+      )[];
+
+      let firstInvalid: HTMLInputElement | HTMLTextAreaElement | null = null;
+      for (const field of fields) {
+        if (!field.checkValidity()) {
+          flagged.add(field);
+          announced.add(field);
+          field.setAttribute('aria-invalid', 'true');
+          toggleErrorDisplay(field, true);
+          if (!firstInvalid) firstInvalid = field;
+        } else {
+          syncAria(field, false);
+        }
+      }
+
+      if (firstInvalid) {
+        firstInvalid.focus();
+        return;
+      }
+
+      const { recipient, subject, body } = buildMailPayload();
+      const mailtoUrl = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      window.location.href = mailtoUrl;
+      successBanner?.classList.remove('hidden');
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      const { recipient, subject, body } = buildMailPayload();
+      const fullText = `To: ${recipient}\nSubject: ${subject}\n\n${body}`;
+      try {
+        await navigator.clipboard.writeText(fullText);
+        if (copyStatus) {
+          copyStatus.classList.remove('hidden');
+          window.setTimeout(() => copyStatus.classList.add('hidden'), 3000);
+        }
+      } catch {
+        // Ignore clipboard errors in restricted contexts
+      }
+    });
+  }
+</script>

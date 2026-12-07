@@ -1,5 +1,6 @@
 import { UI_TRANSLATIONS } from './ui';
 import { TOOLS_CONFIG, type SupportedLocale, ALL_TOOL_KEYS } from './tools';
+import { getInfoPageBySlug, getInfoPageUrl } from './infoPages';
 
 export const defaultLocale: SupportedLocale = 'en';
 export const supportedLocales: SupportedLocale[] = ['en', 'es', 'pt', 'ko'];
@@ -54,6 +55,13 @@ export function getEquivalentUrl(currentPathname: string, targetLocale: Supporte
   const matchedTool = getToolBySlug(currentSlug, currentLocale || defaultLocale);
   if (matchedTool) {
     return getToolUrl(matchedTool.id, targetLocale);
+  }
+
+  // Find info/legal page by current slug (decode URI component for non-ASCII slugs like Korean)
+  const decodedSlug = decodeURIComponent(currentSlug);
+  const matchedInfoPage = getInfoPageBySlug(decodedSlug, currentLocale || defaultLocale);
+  if (matchedInfoPage) {
+    return getInfoPageUrl(matchedInfoPage, targetLocale);
   }
 
   return `/${targetLocale}/`;

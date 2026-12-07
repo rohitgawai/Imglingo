@@ -1,0 +1,100 @@
+---
+import type { SupportedLocale } from '../i18n/tools';
+import {
+  ALL_INFO_PAGE_IDS,
+  INFO_PAGES_CONFIG,
+  getInfoPageUrl,
+  type InfoPageId,
+} from '../i18n/infoPages';
+import { getInfoContent } from '../i18n/infoContent';
+
+interface Props {
+  locale: SupportedLocale;
+  pageId: Exclude<InfoPageId, 'contact'>;
+}
+
+const { locale, pageId } = Astro.props;
+const meta = INFO_PAGES_CONFIG[pageId][locale];
+const content = getInfoContent(locale);
+const body = content[pageId];
+const siblingPages = ALL_INFO_PAGE_IDS.filter((id) => id !== pageId);
+---
+
+<article class="py-10 md:py-14 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+  <!-- Breadcrumb -->
+  <nav aria-label="Breadcrumb" class="mb-6 text-xs text-[#8f8f8f] flex items-center gap-2">
+    <a href={`/${locale}/`} class="hover:text-[#171717] transition-colors">
+      {content.homeBreadcrumb}
+    </a>
+    <span aria-hidden="true">/</span>
+    <span class="text-[#171717] font-medium">{meta.navLabel}</span>
+  </nav>
+
+  <!-- Header Card -->
+  <header class="mb-8 pb-8 border-b border-[#ebebeb]">
+    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white border border-[#ebebeb] text-[11px] font-mono uppercase tracking-wider text-[#4d4d4d] mb-4">
+      {meta.eyebrow}
+    </div>
+    <h1 class="heading-lg text-[#171717] mb-3">{meta.h1}</h1>
+    <p class="text-sm sm:text-base text-[#4d4d4d] leading-relaxed max-w-3xl">
+      {meta.subtitle}
+    </p>
+    {meta.lastUpdated && (
+      <p class="mt-4 text-xs font-mono text-[#8f8f8f]">
+        {content.lastUpdatedLabel}: <time>{meta.lastUpdated}</time>
+      </p>
+    )}
+  </header>
+
+  <!-- Main Content Sections -->
+  <div class="space-y-8">
+    {body.sections.map((section) => (
+      <section class="hairline-card bg-white rounded-xl border border-[#ebebeb] p-6 sm:p-8 space-y-4">
+        <h2 class="heading-md text-[#171717]">{section.heading}</h2>
+
+        {section.paragraphs.map((paragraph) => (
+          <p class="text-sm text-[#4d4d4d] leading-relaxed">{paragraph}</p>
+        ))}
+
+        {section.bullets && section.bullets.length > 0 && (
+          <ul class="space-y-2.5 pt-1 pl-5 list-disc text-sm text-[#4d4d4d] leading-relaxed marker:text-[#8f8f8f]">
+            {section.bullets.map((bullet) => (
+              <li>{bullet}</li>
+            ))}
+          </ul>
+        )}
+
+        {section.callout && (
+          <aside class="mt-4 p-4 rounded-lg bg-[#fafafa] border border-[#ebebeb]">
+            <div class="text-xs font-mono uppercase tracking-wider text-[#171717] font-semibold mb-1">
+              {section.callout.title}
+            </div>
+            <p class="text-xs sm:text-sm text-[#4d4d4d] leading-relaxed">
+              {section.callout.body}
+            </p>
+          </aside>
+        )}
+      </section>
+    ))}
+  </div>
+
+  <!-- Related Legal & Info Links -->
+  <aside class="mt-12 pt-8 border-t border-[#ebebeb]">
+    <h2 class="font-mono text-xs uppercase tracking-wider text-[#8f8f8f] mb-4">
+      {content.relatedPagesTitle}
+    </h2>
+    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">
+      {siblingPages.map((id) => {
+        const siblingMeta = INFO_PAGES_CONFIG[id][locale];
+        return (
+          <a
+            href={getInfoPageUrl(id, locale)}
+            class="px-3.5 py-2.5 rounded-lg bg-white border border-[#ebebeb] text-xs font-medium text-[#4d4d4d] hover:text-[#171717] hover:border-[#d4d4d4] transition-colors text-center"
+          >
+            {siblingMeta.navLabel}
+          </a>
+        );
+      })}
+    </div>
+  </aside>
+</article>

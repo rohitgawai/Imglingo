@@ -2,6 +2,7 @@
 import type { SupportedLocale } from '../i18n/tools';
 import { useTranslations, getToolUrl } from '../i18n/utils';
 import { ALL_TOOL_KEYS, TOOLS_CONFIG } from '../i18n/tools';
+import { ALL_INFO_PAGE_IDS, INFO_PAGES_CONFIG, getInfoPageUrl } from '../i18n/infoPages';
 
 interface Props {
   locale: SupportedLocale;
@@ -88,8 +89,20 @@ const t = useTranslations(locale);
       </div>
     </div>
 
+    <!-- Company & Legal Links -->
+    <nav aria-label="Company and Legal" class="pt-6 pb-5 border-t border-[#ebebeb] flex flex-wrap items-center justify-center sm:justify-start gap-x-6 gap-y-2.5 text-xs">
+      {ALL_INFO_PAGE_IDS.map((pageId) => (
+        <a
+          href={getInfoPageUrl(pageId, locale)}
+          class="text-[#4d4d4d] hover:text-[#171717] transition-colors font-medium"
+        >
+          {INFO_PAGES_CONFIG[pageId][locale].navLabel}
+        </a>
+      ))}
+    </nav>
+
     <!-- Bottom Copyright -->
-    <div class="pt-6 border-t border-[#ebebeb] flex flex-col sm:flex-row items-center justify-between gap-4 text-[#8f8f8f]">
+    <div class="pt-5 border-t border-[#ebebeb] flex flex-col sm:flex-row items-center justify-between gap-4 text-[#8f8f8f]">
       <div>{t('footerCopyright')}</div>
       <div class="text-right text-[11px] font-mono">
         Domain: <span class="text-[#171717] font-semibold">imglingo.com</span>

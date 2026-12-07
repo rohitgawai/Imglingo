@@ -1,5 +1,6 @@
 import type { APIRoute } from 'astro';
 import { ALL_TOOL_KEYS } from '../i18n/tools';
+import { ALL_INFO_PAGE_IDS, getInfoPageUrl } from '../i18n/infoPages';
 import { getToolUrl, supportedLocales } from '../i18n/utils';
 
 const SITE = 'https://imglingo.com';
@@ -62,6 +63,32 @@ ${buildAlternates(homeAlternates)}
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
 ${buildAlternates(toolAlternates)}
+  </url>`);
+    }
+  }
+
+  // Localized info & legal pages
+  for (const pageId of ALL_INFO_PAGE_IDS) {
+    const pageAlternates = [
+      ...supportedLocales.map((loc) => ({
+        hreflang: loc,
+        href: new URL(getInfoPageUrl(pageId, loc), SITE).href,
+      })),
+      {
+        hreflang: 'x-default',
+        href: new URL(getInfoPageUrl(pageId, 'en'), SITE).href,
+      },
+    ];
+
+    const priority = pageId === 'about' || pageId === 'contact' ? '0.7' : '0.5';
+
+    for (const loc of supportedLocales) {
+      const locUrl = new URL(getInfoPageUrl(pageId, loc), SITE).href;
+      urls.push(`  <url>
+    <loc>${locUrl}</loc>
+    <changefreq>monthly</changefreq>
+    <priority>${priority}</priority>
+${buildAlternates(pageAlternates)}
   </url>`);
     }
   }
